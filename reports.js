@@ -1,6 +1,6 @@
 const express = require('express');
 const { requireSchoolAuth, requirePermission } = require('./auth-middleware');
-const { MODULES } = require('./course-catalog');
+const { MODULES, rotuloNivel } = require('./course-catalog');
 
 const router = express.Router();
 router.use(requireSchoolAuth);
@@ -8,9 +8,9 @@ router.use(requirePermission('relatorios'));
 
 const TOTAL_LESSONS = MODULES.reduce((a, m) => a + m.lessonCount, 0); // 24 (6 módulos x 4 aulas)
 
-function moduleLabel(moduleId) {
+function moduleLabel(moduleId, lang) {
   const m = MODULES.find((mm) => mm.id === moduleId);
-  return m ? m.levelLabel : moduleId;
+  return m ? rotuloNivel(m, lang) : moduleId;
 }
 
 // GET /api/reports/school
@@ -26,7 +26,7 @@ router.get('/school', async (req, res) => {
         id: s.id,
         name: s.name,
         enrolledModule: s.enrolledModule || 'm1',
-        enrolledModuleLabel: moduleLabel(s.enrolledModule || 'm1'),
+        enrolledModuleLabel: moduleLabel(s.enrolledModule || 'm1', req.lang),
         completed,
         totalLessons: TOTAL_LESSONS,
         pct: TOTAL_LESSONS ? Math.round((completed / TOTAL_LESSONS) * 100) : 0,
@@ -58,7 +58,7 @@ router.get('/search', async (req, res) => {
           id: s.id, name: s.name, username: s.username,
           className: klass.name, classId: klass.id,
           enrolledModule: s.enrolledModule || 'm1',
-          enrolledModuleLabel: moduleLabel(s.enrolledModule || 'm1'),
+          enrolledModuleLabel: moduleLabel(s.enrolledModule || 'm1', req.lang),
           completed, totalLessons: TOTAL_LESSONS,
           pct: TOTAL_LESSONS ? Math.round((completed / TOTAL_LESSONS) * 100) : 0,
           assessments: s.assessments || {},

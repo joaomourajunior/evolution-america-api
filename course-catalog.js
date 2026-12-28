@@ -34,4 +34,12 @@ function nextModuleId(moduleId) {
   return MODULES[idx + 1].id;
 }
 
-module.exports = { MODULES, moduleIndex, lessonKeys, allLessonKeysUpTo, nextModuleId };
+// rótulos no idioma pedido (o site manda X-Lang)
+const IDADE = {
+  en: { '7-10 anos': 'ages 7-10', '11-14 anos': 'ages 11-14', '15-16 anos': 'ages 15-16', '17+ anos': 'ages 17+', 'Especialização': 'Specialization', 'Formação de formadores': 'Train-the-trainer' },
+  es: { '7-10 anos': '7-10 años', '11-14 anos': '11-14 años', '15-16 anos': '15-16 años', '17+ anos': '17+ años', 'Especialização': 'Especialización', 'Formação de formadores': 'Formación de formadores' },
+};
+function rotuloNivel(m, lang) { return lang === 'en' ? m.levelLabel.replace(/^IA /, 'AI ') : m.levelLabel; }
+function faixaEtaria(m, lang) { return (IDADE[lang] && IDADE[lang][m.ageRange]) || m.ageRange; }
+
+module.exports = { rotuloNivel, faixaEtaria, MODULES, moduleIndex, lessonKeys, allLessonKeysUpTo, nextModuleId };

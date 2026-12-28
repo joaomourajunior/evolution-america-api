@@ -4,7 +4,7 @@ const tokenLib = require('./token');
 const { requireStudentAuth } = require('./student-auth-middleware');
 const { getDb, hash } = require('./db');
 const S = require('./seguranca');
-const { MODULES, moduleIndex, lessonKeys, nextModuleId } = require('./course-catalog');
+const { MODULES, moduleIndex, lessonKeys, nextModuleId, rotuloNivel, faixaEtaria } = require('./course-catalog');
 const { quizPara } = require('./quiz-data');
 
 const router = express.Router();
@@ -37,7 +37,7 @@ router.post('/login', async (req, res) => {
   });
 });
 
-function computeModuleStatus(student) {
+function computeModuleStatus(student, lang) {
   const currentIdx = moduleIndex(student.enrolledModule || 'm1');
   return MODULES.map((m, idx) => {
     const keys = lessonKeys(m.id);
@@ -48,7 +48,7 @@ function computeModuleStatus(student) {
     else if (idx === currentIdx) status = 'atual';
     else status = 'bloqueado';
     return {
-      id: m.id, level: m.level, levelLabel: m.levelLabel, ageRange: m.ageRange,
+      id: m.id, level: m.level, levelLabel: rotuloNivel(m, lang), ageRange: faixaEtaria(m, lang),
       status,
       totalLessons: keys.length,
       completedLessons: completedCount,
@@ -60,7 +60,7 @@ function computeModuleStatus(student) {
 
 // GET /api/students/me — perfil + trilha com bloqueio calculado
 router.get('/me', requireStudentAuth, async (req, res) => {
-  const modules = computeModuleStatus(req.student);
+  const modules = computeModuleStatus(req.student, req.lang);
   const totalLessons = MODULES.reduce((a, m) => a + m.lessonCount, 0);
   const totalDone = Object.values(req.student.progress || {}).filter(Boolean).length;
   res.json({
@@ -101,7 +101,7 @@ router.post('/lessons/:lessonKey/complete', requireStudentAuth, async (req, res)
   const db = req.db;
   req.student.progress = { ...progress, [lessonKey]: true };
   await db.write();
-  res.json({ ok: true, modules: computeModuleStatus(req.student) });
+  res.json({ ok: true, modules: computeModuleStatus(req.student, req.lang) });
 });
 
 // GET /api/students/assessment/:moduleId — perguntas (sem a resposta certa)
@@ -160,7 +160,7 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
   res.json({
     passed, score, correctCount, total: quiz.questions.length,
     advanced, nextModule: advanced ? req.student.enrolledModule : null,
-    modules: computeModuleStatus(req.student),
+    modules: computeModuleStatus(req.student, req.lang),
   });
 });
 
