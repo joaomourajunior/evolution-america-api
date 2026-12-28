@@ -40,7 +40,7 @@
         const pct = m.totalLessons ? Math.round((m.completedLessons || 0) / m.totalLessons * 100) : 0;
         const rot = st === 'ok' ? t('concl') : st === 'atual' ? t('atual') + ' · ' + pct + '%' : st === 'pausa' ? t('pausado') : m.status === 'nao_liberado' ? t('foraEscola') : t('abreApos', { c: ant });
         const n = Number(String(m.id).replace(/\D/g, '')) || i + 1;
-        const img = 'assets/cursos-ic/m' + n + '-' + (st === 'bloq' || st === 'pausa' ? 'bloq' : 'livre') + '.webp?v=1';
+        const img = 'assets/cursos-ic/m' + n + '-' + (st === 'bloq' || st === 'pausa' ? 'bloq' : 'livre') + '.webp?v=2';
         return (i ? `<span class="rc-liga ${st === 'bloq' || st === 'pausa' ? '' : 'on'}"></span>` : '') +
           `<button type="button" class="rc-no ${st}" data-st="${st}" title="${e(m.levelLabel + ' · ' + rot)}">
             <span class="rc-circ"><img src="${img}" alt="" loading="lazy" decoding="async"><b>${e(m.levelLabel)}</b>${st === 'ok' ? '<span class="rc-ok">✓</span>' : ''}</span>
@@ -53,6 +53,24 @@
       }; });
       const at = el.querySelector('.rc-no.atual'); if (at && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, at.offsetLeft - 20);
     };
+  }
+
+  /* ---------- "Curso atual": a mesma imagem do medalhão no título ---------- */
+  if (typeof window.renderCurrentModuleBox === 'function' || typeof renderCurrentModuleBox === 'function') {
+    const _rc = window.renderCurrentModuleBox || renderCurrentModuleBox;
+    const novoRC = function (modules) {
+      const x = _rc.apply(this, arguments);
+      try {
+        const h = document.querySelector('#student-current-module-box .page-head h1'); if (!h || h.querySelector('.rc-h1-ic')) return x;
+        const txt = h.textContent;
+        const lista = (modules || []).slice().sort((a, b) => b.levelLabel.length - a.levelLabel.length);
+        const m = lista.find((k) => txt.includes(k.levelLabel)); if (!m) return x;
+        const n = Number(String(m.id).replace(/\D/g, '')) || 1;
+        h.innerHTML = `<span class="rc-h1-ic"><img src="assets/cursos-ic/m${n}-livre.webp?v=2" alt=""></span>` + e(m.levelLabel);
+      } catch (_) {}
+      return x;
+    };
+    window.renderCurrentModuleBox = novoRC; try { renderCurrentModuleBox = novoRC; } catch (_) {}
   }
 
   /* ---------- reconhecimento no painel do estudante ---------- */
