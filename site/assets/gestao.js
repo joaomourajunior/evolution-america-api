@@ -1,0 +1,564 @@
+/* Evolution America — gestão: cursos como produtos, acessos master, equipe da escola,
+   cursos ligados/desligados por escola e dados permanentes.
+   Carrega depois de app.js e substitui/estende algumas funções dele (mesmo nome = mesma tela). */
+'use strict';
+
+/* ===================== utilidades ===================== */
+const esc = (s) => escapeHtml(s == null ? '' : String(s));
+const ehLoginValido = (u) => /^[a-z0-9._-]{3,40}$/i.test(u || '');
+const senhaBoa = (p) => typeof p === 'string' && p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+function gerarSenha(){
+  const pal = ['Sol', 'Mar', 'Rio', 'Luz', 'Lua', 'Ceu', 'Ola', 'Vale', 'Pico', 'Ilha'];
+  const r = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  const letras = 'abcdefghjkmnpqrstuvwxyz';
+  return pal[r(pal.length)] + String(1000 + r(9000)) + letras[r(letras.length)] + letras[r(letras.length)];
+}
+const PAPEL = {
+  admin: () => T('👑 Master da escola'),
+  coordenacao: () => T('Coordenação'),
+  professor: () => T('Professor(a)'),
+  secretaria: () => T('Secretaria'),
+};
+const papelTxt = (r) => (PAPEL[r] ? PAPEL[r]() : r);
+const LINK_PLATAFORMA = /\.up\.railway\.app$/.test(location.hostname) ? location.origin + '/' : 'https://joaomourajunior.github.io/evolution-america-site/';
+
+/* Formulário próprio (várias perguntas numa janela só) — sem prompt/confirm do navegador.
+   campos: [{ id, rotulo, tipo: text|password|select|checks|textarea, placeholder, valor, opcoes:[{v,t,on}], obrigatorio, dica }] */
+function eaForm({ titulo, texto, campos, ok, icone }){
+  return new Promise((resolve) => {
+    const fundo = document.createElement('div');
+    fundo.className = 'modal-overlay active ea-janela';
+    const campo = (c) => {
+      const lbl = `<label for="eaf-${c.id}">${esc(c.rotulo)}${c.obrigatorio ? ' *' : ''}</label>`;
+      const dica = c.dica ? `<div class="ea-dica" style="margin:4px 0 0;">${esc(c.dica)}</div>` : '';
+      if (c.tipo === 'select') return `<div class="field">${lbl}<select id="eaf-${c.id}">${c.opcoes.map(o => `<option value="${esc(o.v)}" ${o.v === c.valor ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select>${dica}</div>`;
+      if (c.tipo === 'checks') return `<div class="field"><label>${esc(c.rotulo)}</label><div class="ea-checks" id="eaf-${c.id}">${c.opcoes.map(o => `<label class="ea-check"><input type="checkbox" value="${esc(o.v)}" ${o.on ? 'checked' : ''}> <span>${esc(o.t)}</span></label>`).join('')}</div>${dica}</div>`;
+      if (c.tipo === 'textarea') return `<div class="field">${lbl}<textarea id="eaf-${c.id}" rows="3" maxlength="600" placeholder="${esc(c.placeholder || '')}">${esc(c.valor || '')}</textarea>${dica}</div>`;
+      if (c.tipo === 'password') return `<div class="field">${lbl}<div class="ea-senha"><input type="text" id="eaf-${c.id}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(c.placeholder || T('8+ caracteres, letras e números'))}" value="${esc(c.valor || '')}"><button type="button" class="ea-ver-senha" data-gera="${c.id}">🎲 ${esc(T('Gerar'))}</button></div>${dica}</div>`;
+      return `<div class="field">${lbl}<input type="text" id="eaf-${c.id}" maxlength="${c.max || 120}" ${c.login ? 'autocapitalize="none" autocomplete="off" spellcheck="false"' : ''} placeholder="${esc(c.placeholder || '')}" value="${esc(c.valor || '')}">${dica}</div>`;
+    };
+    fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
+      ${icone ? `<div class="modal-icon">${icone}</div>` : ''}
+      <h2 style="margin-bottom:8px;">${esc(titulo)}</h2>
+      ${texto ? `<p class="lead">${esc(texto)}</p>` : ''}
+      ${campos.map(campo).join('')}
+      <div class="ea-form-erro" role="alert"></div>
+      <div class="ea-janela-bt"><button type="button" class="btn-ghost" data-r="0">${esc(T('Cancelar'))}</button><button type="button" class="btn-primary" data-r="1">${esc(ok || T('Salvar'))}</button></div>
+    </div>`;
+    const fim = (r) => { fundo.remove(); resolve(r); };
+    fundo.addEventListener('click', (e) => { if (e.target === fundo) fim(null); });
+    fundo.querySelector('[data-r="0"]').onclick = () => fim(null);
+    fundo.querySelectorAll('[data-gera]').forEach((b) => { b.onclick = () => { fundo.querySelector('#eaf-' + b.dataset.gera).value = gerarSenha(); }; });
+    fundo.querySelector('[data-r="1"]').onclick = () => {
+      const v = {}; let falta = null;
+      campos.forEach((c) => {
+        const el = fundo.querySelector('#eaf-' + c.id);
+        if (c.tipo === 'checks') v[c.id] = [...el.querySelectorAll('input:checked')].map(i => i.value);
+        else v[c.id] = (el.value || '').trim();
+        if (c.obrigatorio && !v[c.id] && !falta) falta = c;
+      });
+      const erro = fundo.querySelector('.ea-form-erro');
+      if (falta) { erro.textContent = '⚠️ ' + T('Preencha: {campo}', { campo: falta.rotulo }); fundo.querySelector('#eaf-' + falta.id).focus(); return; }
+      for (const c of campos) {
+        if (c.tipo === 'password' && v[c.id] && !senhaBoa(v[c.id])) { erro.textContent = '⚠️ ' + T('A senha precisa ter pelo menos 8 caracteres, com letras e números'); return; }
+        if (c.login && v[c.id] && !ehLoginValido(v[c.id])) { erro.textContent = '⚠️ ' + T('O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)'); return; }
+      }
+      fim(v);
+    };
+    document.body.appendChild(fundo);
+    const primeiro = fundo.querySelector('input[type=text], select, textarea');
+    if (primeiro) setTimeout(() => primeiro.focus(), 50);
+  });
+}
+
+/* Janela "envie estes dados para a pessoa": copiar e WhatsApp */
+function eaEnviarAcesso({ titulo, nome, escola, usuario, senha, papel }){
+  const msg = T('Olá, {nome}! Seu acesso à plataforma Evolution America está pronto.', { nome }) + '\n\n'
+    + T('🔗 Entre por aqui: {link}', { link: LINK_PLATAFORMA }) + '\n'
+    + (escola ? T('🏫 Escola: {escola}', { escola }) + '\n' : '')
+    + T('👤 Usuário: {usuario}', { usuario }) + '\n'
+    + T('🔑 Senha provisória: {senha}', { senha }) + '\n\n'
+    + T('No primeiro acesso a plataforma pede para você criar a sua própria senha.') + '\n'
+    + T('Depois, abra o menu 🎯 TLT Fácil: é um tour guiado que mostra tudo na prática.');
+  const fundo = document.createElement('div');
+  fundo.className = 'modal-overlay active ea-janela';
+  fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
+    <div class="modal-icon">📨</div>
+    <h2 style="margin-bottom:8px;">${esc(titulo)}</h2>
+    <p class="lead">${esc(T('Envie a mensagem abaixo para {nome}. A senha é provisória: no 1º acesso a pessoa cria a dela.', { nome }))}</p>
+    <textarea class="ea-msg" rows="9" readonly data-notr>${esc(msg)}</textarea>
+    <div class="ea-janela-bt">
+      <button type="button" class="btn-ghost" data-a="copiar">📋 ${esc(T('Copiar mensagem'))}</button>
+      <a class="btn-ghost ea-bt-link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 WhatsApp</a>
+      <button type="button" class="btn-primary" data-a="ok">${esc(T('Pronto'))}</button>
+    </div>
+  </div>`;
+  fundo.querySelector('[data-a="ok"]').onclick = () => fundo.remove();
+  fundo.addEventListener('click', (e) => { if (e.target === fundo) fundo.remove(); });
+  fundo.querySelector('[data-a="copiar"]').onclick = async () => {
+    try { await navigator.clipboard.writeText(msg); } catch (e) { const t = fundo.querySelector('.ea-msg'); t.select(); try { document.execCommand('copy'); } catch (_) {} }
+    showToast('📋 ' + T('Mensagem copiada!'));
+  };
+  document.body.appendChild(fundo);
+}
+
+/* ===================== DONO: catálogo de cursos ===================== */
+let CATALOGO = [];
+async function carregaCatalogo(){
+  const d = await apiFetch('/owner/catalog');
+  CATALOGO = d.courses || [];
+  return CATALOGO;
+}
+function badgeCurso(c){
+  if (c.archived) return `<span class="ea-badge cinza">${esc(T('Arquivado'))}</span>`;
+  return c.ready ? `<span class="ea-badge verde">${esc(T('Conteúdo pronto'))}</span>` : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`;
+}
+function checksCursos(el, marcados, { soAtivos = true } = {}){
+  const lista = CATALOGO.filter(c => !soAtivos || !c.archived || marcados.includes(c.id));
+  el.innerHTML = lista.map(c => `
+    <label class="ea-curso-op">
+      <input type="checkbox" value="${esc(c.id)}" ${marcados.includes(c.id) ? 'checked' : ''}>
+      <span class="ic">${esc(c.icon)}</span>
+      <span class="tx"><b data-notr>${esc(c.name)}</b><small data-notr>${esc(c.audience || '')}</small></span>
+      ${c.ready ? '' : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`}
+    </label>`).join('') || `<p class="ea-dica">${esc(T('Nenhum curso no catálogo ainda.'))}</p>`;
+}
+const marcadosEm = (el) => [...el.querySelectorAll('input:checked')].map(i => i.value);
+
+async function goToOwnerCourses(){
+  ownerSetActiveNav('courses');
+  ownerShowView('owner-view-courses');
+  ownerSetBreadcrumb([{ label: T('Cursos (produtos)') }]);
+  const el = document.getElementById('owner-courses-list');
+  el.innerHTML = `<p class="ea-dica">${esc(T('Carregando...'))}</p>`;
+  try {
+    await carregaCatalogo();
+    el.innerHTML = CATALOGO.map(c => `
+      <div class="ea-curso-card ${c.archived ? 'arquivado' : ''}">
+        <div class="topo"><span class="ic">${esc(c.icon)}</span>${badgeCurso(c)}</div>
+        <h3 data-notr>${esc(c.name)}</h3>
+        <div class="pub" data-notr>${esc(c.audience || '')}</div>
+        <p data-notr>${esc(c.desc || '')}</p>
+        <div class="rodape">
+          <span>🏫 ${esc(c.schools === 1 ? T('1 escola contratou') : T('{n} escolas contrataram', { n: c.schools }))}</span>
+          <span class="acoes">
+            <button class="btn-ghost mini" onclick="ownerEditCourse('${esc(c.id)}')">✏️ ${esc(T('Editar'))}</button>
+            ${c.builtin ? '' : `<button class="btn-ghost mini" onclick="ownerArchiveCourse('${esc(c.id)}', ${!c.archived})">${c.archived ? '♻️ ' + esc(T('Reativar')) : '🗄️ ' + esc(T('Arquivar'))}</button>`}
+          </span>
+        </div>
+      </div>`).join('');
+  } catch (e) { el.innerHTML = ''; showToast('⚠️ ' + (e.message || T('Não foi possível carregar os cursos.'))); }
+}
+
+function camposCurso(c){
+  const n = (c && c.names) || {}, a = (c && c.audiences) || {}, d = (c && c.descs) || {};
+  return [
+    { id: 'icon', rotulo: T('Ícone (um emoji)'), valor: (c && c.icon) || '📘', max: 4 },
+    { id: 'pt', rotulo: T('Nome em português'), valor: n['pt-BR'] || '', obrigatorio: true, max: 100 },
+    { id: 'en', rotulo: T('Nome em inglês'), valor: n.en || '', placeholder: T('Se ficar vazio, usa o nome em português'), max: 100 },
+    { id: 'es', rotulo: T('Nome em espanhol'), valor: n.es || '', placeholder: T('Se ficar vazio, usa o nome em português'), max: 100 },
+    { id: 'apt', rotulo: T('Para quem é (português)'), valor: a['pt-BR'] || '', placeholder: T('Ex: 11 a 14 anos'), max: 60 },
+    { id: 'aen', rotulo: T('Para quem é (inglês)'), valor: a.en || '', placeholder: 'Ex: ages 11-14', max: 60 },
+    { id: 'aes', rotulo: T('Para quem é (espanhol)'), valor: a.es || '', placeholder: 'Ej: 11 a 14 años', max: 60 },
+    { id: 'dpt', rotulo: T('Descrição (português)'), tipo: 'textarea', valor: d['pt-BR'] || '' },
+    { id: 'den', rotulo: T('Descrição (inglês)'), tipo: 'textarea', valor: d.en || '' },
+    { id: 'des', rotulo: T('Descrição (espanhol)'), tipo: 'textarea', valor: d.es || '' },
+  ];
+}
+const corpoCurso = (v) => ({
+  icon: v.icon,
+  names: { 'pt-BR': v.pt, en: v.en || v.pt, es: v.es || v.pt },
+  audiences: { 'pt-BR': v.apt, en: v.aen || v.apt, es: v.aes || v.apt },
+  descs: { 'pt-BR': v.dpt, en: v.den || v.dpt, es: v.des || v.dpt },
+});
+
+async function ownerNewCourse(){
+  const v = await eaForm({ titulo: T('Novo curso (produto)'), icone: '📦', texto: T('O curso entra no catálogo como "Em preparação". Você já pode vender e liberar para escolas; o conteúdo das aulas é publicado pela Evolution America.'), campos: camposCurso(null), ok: T('Criar curso') });
+  if (!v) return;
+  try { await apiFetch('/owner/catalog', { method: 'POST', body: JSON.stringify(corpoCurso(v)) }); showToast('✅ ' + T('Curso criado no catálogo!')); goToOwnerCourses(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function ownerEditCourse(id){
+  const c = CATALOGO.find(x => x.id === id); if (!c) return;
+  const v = await eaForm({ titulo: T('Editar curso'), icone: c.icon, campos: camposCurso(c), ok: T('Salvar') });
+  if (!v) return;
+  try { await apiFetch('/owner/catalog/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(corpoCurso(v)) }); showToast('✅ ' + T('Curso atualizado!')); goToOwnerCourses(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function ownerArchiveCourse(id, arquivar){
+  if (arquivar && !(await eaConfirma(T('Arquivar este curso? Ele sai da lista de cursos para vender. As escolas que já contrataram continuam com ele.'), T('Arquivar'), false))) return;
+  try { await apiFetch('/owner/catalog/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ archived: arquivar }) }); goToOwnerCourses(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+
+/* ===================== DONO: escolas ===================== */
+async function alertaDadosPermanentes(){
+  const box = document.getElementById('owner-persist-alert'); if (!box) return;
+  try {
+    const st = await apiFetch('/owner/status');
+    box.innerHTML = st.persistent ? '' : `
+      <div class="ea-alerta">
+        <b>⚠️ ${esc(T('Os dados ainda não estão num disco permanente.'))}</b>
+        <p>${esc(T('Enquanto isso não for feito, escolas e alunos cadastrados podem sumir na próxima atualização do sistema. Faça uma vez no Railway (2 minutos):'))}</p>
+        <ol>
+          <li>${esc(T('Abra o projeto extraordinary-miracle e clique no quadro evolution-america-api.'))}</li>
+          <li>${esc(T('Aba Settings → role até Volumes → + New Volume. Em Mount path escreva /data e confirme.'))}</li>
+          <li>${esc(T('Aba Variables → + New Variable: nome DATA_DIR, valor /data. Clique em Add e depois em Deploy.'))}</li>
+        </ol>
+        <p>${esc(T('Até lá, use "💾 Baixar cópia de segurança" no menu sempre que cadastrar algo importante.'))}</p>
+      </div>`;
+  } catch (e) { box.innerHTML = ''; }
+}
+
+async function goToOwnerSchools(){
+  ownerSetActiveNav('schools');
+  ownerShowView('owner-view-schools');
+  ownerSetBreadcrumb([{ label: T('Escolas') }]);
+  alertaDadosPermanentes();
+  try {
+    const [data] = await Promise.all([apiFetch('/owner/schools'), carregaCatalogo().catch(() => [])]);
+    const cx = document.getElementById('owner-new-school-courses');
+    if (cx && !cx.dataset.pronto) { checksCursos(cx, CATALOGO.filter(c => c.ready && !c.archived).map(c => c.id)); cx.dataset.pronto = '1'; }
+    const tS = data.schools.length, tC = data.schools.reduce((a, s) => a + s.totalClasses, 0), tE = data.schools.reduce((a, s) => a + s.totalStudents, 0);
+    document.getElementById('owner-schools-stats').innerHTML = `<div><b>${tS}</b>${esc(T('Escolas'))}</div><div><b>${tC}</b>${esc(T('Turmas'))}</div><div><b>${tE}</b>${esc(T('Estudantes'))}</div><div><b>${CATALOGO.filter(c => !c.archived).length}</b>${esc(T('Cursos à venda'))}</div>`;
+    document.getElementById('owner-schools-list').innerHTML = data.schools.map(s => `
+      <div class="lesson-row" onclick="goToOwnerSchoolDetail(${s.id})">
+        <div class="lesson-num">🏫</div>
+        <div class="lesson-info">
+          <h4 data-notr>${esc(s.name)}</h4>
+          <div class="meta">
+            ${s.active ? '' : `<span class="ea-badge vermelho">${esc(T('Suspensa'))}</span>`}
+            <span>👑 <span data-notr>${esc((s.masters || []).join(', ') || '—')}</span></span>
+            <span>📦 ${esc(T('{n} cursos', { n: s.totalCourses ?? '—' }))}</span>
+            <span>${esc(s.totalClasses === 1 ? T('1 turma') : T('{n} turmas', { n: s.totalClasses }))}</span>
+            <span>${esc(s.totalStudents === 1 ? T('1 estudante') : T('{n} estudantes', { n: s.totalStudents }))}</span>
+          </div>
+        </div>
+        <div class="chev">→</div>
+      </div>`).join('') || `<div class="soon-box" style="text-align:left;"><p>${esc(T('Nenhuma escola cadastrada ainda. Use o formulário acima: ela fica registrada aqui na hora.'))}</p></div>`;
+  } catch (err) { showToast('⚠️ ' + (err.message || T('Não foi possível carregar as escolas.'))); }
+}
+
+async function ownerSubmitNewSchool(){
+  const val = (id) => document.getElementById(id).value.trim();
+  const schoolName = val('owner-new-school-name'), city = val('owner-new-school-city'), state = val('owner-new-school-state').toUpperCase();
+  const adminName = val('owner-new-admin-name'), adminUsername = val('owner-new-admin-username'), adminPassword = document.getElementById('owner-new-admin-password').value.trim();
+  const licenses = marcadosEm(document.getElementById('owner-new-school-courses'));
+  if (!schoolName || !adminName || !adminUsername || !adminPassword) return showToast('⚠️ ' + T('Preencha nome da escola, nome do master, usuário e senha.'));
+  if (!ehLoginValido(adminUsername)) return showToast('⚠️ ' + T('O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)'));
+  if (!senhaBoa(adminPassword)) return showToast('⚠️ ' + T('A senha precisa ter pelo menos 8 caracteres, com letras e números'));
+  if (!licenses.length && !(await eaConfirma(T('Nenhum curso marcado. A escola vai entrar sem cursos até você liberar algum. Continuar?'), T('Continuar'), false))) return;
+  const btn = document.querySelector('#owner-view-schools .btn-primary[onclick="ownerSubmitNewSchool()"]');
+  if (btn) btn.disabled = true;
+  try {
+    await apiFetch('/owner/schools', { method: 'POST', body: JSON.stringify({ schoolName, city, state, adminName, adminUsername, adminPassword, licenses, lang: EA.lang }) });
+    ['owner-new-school-name', 'owner-new-school-city', 'owner-new-school-state', 'owner-new-admin-name', 'owner-new-admin-username', 'owner-new-admin-password'].forEach(id => { document.getElementById(id).value = ''; });
+    showToast('✅ ' + T('Escola cadastrada e registrada na plataforma!'));
+    await goToOwnerSchools();
+    eaEnviarAcesso({ titulo: T('Acesso master criado'), nome: adminName, escola: schoolName, usuario: adminUsername, senha: adminPassword, papel: T('👑 Master da escola') });
+  } catch (err) { showToast('⚠️ ' + (err.message || T('Não foi possível cadastrar a escola.'))); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+let OWNER_SCHOOL_CACHE = null;
+async function reloadOwnerSchoolDetail(){
+  const schoolId = OWNER_CURRENT_SCHOOL_ID;
+  try {
+    const [data] = await Promise.all([apiFetch(`/owner/schools/${schoolId}`), CATALOGO.length ? Promise.resolve() : carregaCatalogo().catch(() => [])]);
+    const s = data.school; OWNER_SCHOOL_CACHE = s;
+    document.getElementById('owner-school-detail-name').textContent = s.name;
+    document.getElementById('owner-school-detail-slug').textContent = s.slug + (s.city ? ' · ' + s.city + (s.state ? '/' + s.state : '') : '');
+    document.getElementById('owner-school-status-box').innerHTML = `
+      <span class="pill-status ${s.active ? 'ok' : 'blocked'}">${s.active ? '🟢 ' + esc(T('Acesso ativo')) : '🔴 ' + esc(T('Acesso suspenso'))}</span>
+      <button class="btn-ghost" style="${s.active ? 'border-color:var(--danger);color:var(--danger);' : 'border-color:var(--green-1);color:var(--green-1);'}" onclick="toggleOwnerSchoolStatus(${s.id}, ${s.active})">${s.active ? '🔒 ' + esc(T('Suspender acesso da escola')) : '🔓 ' + esc(T('Reativar acesso da escola'))}</button>
+      <button class="btn-ghost" style="border-color:var(--danger);color:var(--danger);" onclick="ownerDeleteSchool(${s.id}, OWNER_SCHOOL_CACHE.name)">🗑️ ${esc(T('Excluir escola'))}</button>`;
+    checksCursos(document.getElementById('owner-school-licenses'), s.licenses || []);
+    const masters = s.users.filter(u => u.role === 'admin' && u.active !== false).length;
+    document.getElementById('owner-school-users').innerHTML = s.users.map(u => `
+      <div class="lesson-row" style="cursor:default;">
+        <div class="lesson-num">${u.role === 'admin' ? '👑' : '👤'}</div>
+        <div class="lesson-info">
+          <h4 data-notr>${esc(u.name || u.username)}</h4>
+          <div class="meta"><span>${esc(T('usuário: {u}', { u: u.username }))}</span><span>${esc(papelTxt(u.role))}</span>${u.active === false ? `<span class="ea-badge vermelho">${esc(T('Pausado'))}</span>` : ''}</div>
+        </div>
+        <div class="ea-acoes">
+          <button class="btn-ghost mini" onclick="openOwnerEditUser(${s.id}, ${u.id}, OWNER_SCHOOL_CACHE.users.find(x=>x.id===${u.id}).username, OWNER_SCHOOL_CACHE.users.find(x=>x.id===${u.id}).name || '')">✏️ ${esc(T('Login/senha'))}</button>
+          ${u.role === 'admin'
+            ? (masters > 1 ? `<button class="btn-ghost mini" onclick="ownerSetRole(${u.id}, 'coordenacao')">⬇️ ${esc(T('Tirar master'))}</button>` : '')
+            : `<button class="btn-ghost mini ouro" onclick="ownerSetRole(${u.id}, 'admin')">👑 ${esc(T('Dar nível master'))}</button>`}
+        </div>
+      </div>`).join('') || `<div class="soon-box" style="text-align:left;"><p>${esc(T('Nenhum usuário.'))}</p></div>`;
+    document.getElementById('owner-school-classes').innerHTML = s.classes.map(c => `
+      <div class="lesson-row" style="cursor:default;">
+        <div class="lesson-num">🎓</div>
+        <div class="lesson-info"><h4 data-notr>${esc(c.name)}</h4><div class="meta"><span>${esc(c.students.length === 1 ? T('1 estudante') : T('{n} estudantes', { n: c.students.length }))}</span></div></div>
+      </div>`).join('') || `<div class="soon-box" style="text-align:left;"><p>${esc(T('Nenhuma turma criada ainda.'))}</p></div>`;
+  } catch (err) { showToast('⚠️ ' + (err.message || T('Não foi possível carregar o detalhe da escola.'))); }
+}
+async function ownerSaveLicenses(){
+  const licenses = marcadosEm(document.getElementById('owner-school-licenses'));
+  try { await apiFetch(`/owner/schools/${OWNER_CURRENT_SCHOOL_ID}/licenses`, { method: 'PUT', body: JSON.stringify({ licenses }) }); showToast('✅ ' + T('Cursos da escola salvos!')); reloadOwnerSchoolDetail(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function ownerSetRole(userId, role){
+  const u = OWNER_SCHOOL_CACHE && OWNER_SCHOOL_CACHE.users.find(x => x.id === userId); if (!u) return;
+  const txt = role === 'admin'
+    ? T('Dar nível master para {nome}? Essa pessoa passa a criar funcionários, liberar senhas e ligar cursos da escola.', { nome: u.name || u.username })
+    : T('Tirar o nível master de {nome}? Ela continua na escola como coordenação.', { nome: u.name || u.username });
+  if (!(await eaConfirma(txt, role === 'admin' ? T('Dar nível master') : T('Tirar master'), role !== 'admin'))) return;
+  try { await apiFetch(`/owner/schools/${OWNER_CURRENT_SCHOOL_ID}/users/${userId}/role`, { method: 'PUT', body: JSON.stringify({ role }) }); showToast('✅ ' + T('Nível de acesso atualizado!')); reloadOwnerSchoolDetail(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function ownerNewSchoolUser(){
+  const v = await eaForm({ titulo: T('Novo acesso master'), icone: '👑', texto: T('Use para o sócio ou outro responsável da escola. O nível master cuida da equipe, das senhas e dos cursos ligados.'), ok: T('Criar acesso'), campos: [
+    { id: 'name', rotulo: T('Nome completo'), obrigatorio: true },
+    { id: 'username', rotulo: T('Usuário (login)'), obrigatorio: true, login: true, placeholder: 'ex: joao.socio', max: 40 },
+    { id: 'password', rotulo: T('Senha provisória'), tipo: 'password', obrigatorio: true, valor: gerarSenha() },
+  ] });
+  if (!v) return;
+  try {
+    await apiFetch(`/owner/schools/${OWNER_CURRENT_SCHOOL_ID}/users`, { method: 'POST', body: JSON.stringify({ ...v, role: 'admin' }) });
+    await reloadOwnerSchoolDetail();
+    eaEnviarAcesso({ titulo: T('Acesso master criado'), nome: v.name, escola: OWNER_SCHOOL_CACHE && OWNER_SCHOOL_CACHE.name, usuario: v.username, senha: v.password, papel: T('👑 Master da escola') });
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+
+/* ===================== ESCOLA: módulos liberados ===================== */
+const modulosLiberados = () => (CURRENT_SCHOOL && Array.isArray(CURRENT_SCHOOL.modules)) ? CURRENT_SCHOOL.modules : COURSE.modules.map(m => m.id);
+const moduloLiberado = (id) => modulosLiberados().includes(id);
+async function atualizaModulos(){
+  try { const d = await apiFetch('/schools/courses'); if (CURRENT_SCHOOL) CURRENT_SCHOOL.modules = d.modules; return d; } catch (e) { return null; }
+}
+
+const _renderCourseOrig = renderCourse;
+renderCourse = function(){
+  _renderCourseOrig();
+  document.querySelectorAll('#trail-list .trail-item').forEach((item, idx) => {
+    const m = COURSE.modules[idx]; if (!m || moduloLiberado(m.id)) return;
+    item.classList.add('ea-nao-liberado');
+    const tag = item.querySelector('.lvl-tag');
+    if (tag && !tag.querySelector('.ea-badge')) tag.insertAdjacentHTML('beforeend', ` <span class="ea-badge cinza">🔒 ${esc(T('Não liberado na escola'))}</span>`);
+  });
+};
+const _goToModuleOrig = goToModule;
+goToModule = function(idx){
+  const m = COURSE.modules[idx];
+  if (API_AVAILABLE && m && !moduloLiberado(m.id)) {
+    const admin = CURRENT_USER && CURRENT_USER.role === 'admin';
+    showToast('🔒 ' + (admin ? T('Este curso não está ligado na sua escola. Veja em Configurações → Cursos da escola.') : T('Este curso não está liberado na sua escola. Fale com a direção.')));
+    return;
+  }
+  _goToModuleOrig(idx);
+};
+const _renderHubOrig = renderHub;
+renderHub = function(){
+  _renderHubOrig();
+  const card = document.querySelector('#course-grid .new-course');
+  if (card) {
+    const admin = CURRENT_USER && CURRENT_USER.role === 'admin';
+    card.onclick = () => (admin ? goToConfig().then(() => { const s = document.getElementById('config-courses-section'); if (s) s.scrollIntoView({ behavior: 'smooth' }); }) : showToast('📦 ' + T('Os cursos da escola são escolhidos pela direção.')));
+    card.querySelector('b').textContent = T('Cursos da escola');
+    card.querySelector('span').textContent = admin ? T('Veja os cursos contratados e ligue os que vai usar') : T('Os cursos da escola são escolhidos pela direção.');
+    card.querySelector('.plus').textContent = '📦';
+  }
+  if (API_AVAILABLE && CURRENT_SCHOOL && Array.isArray(CURRENT_SCHOOL.modules)) {
+    const meta = document.querySelector('#course-grid .course-card .course-meta');
+    if (meta && !meta.querySelector('.ea-lib')) meta.insertAdjacentHTML('beforeend', `<span class="ea-lib">🔓 ${esc(T('{n} de {t} níveis liberados', { n: CURRENT_SCHOOL.modules.length, t: COURSE.modules.length }))}</span>`);
+  }
+};
+
+function marcaOpcoesModulo(){
+  const sel = document.getElementById('student-form-module'); if (!sel) return;
+  [...sel.options].forEach(o => { const ok = !API_AVAILABLE || moduloLiberado(o.value); o.disabled = !ok; o.textContent = o.textContent.replace(/ — 🔒.*$/, '') + (ok ? '' : ' — 🔒 ' + T('não liberado')); });
+  if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { const p = [...sel.options].find(o => !o.disabled); if (p) sel.value = p.value; }
+}
+const _openAddOrig = openAddStudentModal;
+openAddStudentModal = function(){ _openAddOrig(); marcaOpcoesModulo(); };
+const _openEditOrig = openEditStudentModal;
+openEditStudentModal = function(...a){ _openEditOrig(...a); marcaOpcoesModulo(); };
+const _applyLevOrig = applyLevelingSuggestion;
+applyLevelingSuggestion = function(moduleId){
+  if (API_AVAILABLE && !moduloLiberado(moduleId)) {
+    const lib = modulosLiberados();
+    const ordem = COURSE.modules.map(m => m.id);
+    const perto = lib.slice().sort((a, b) => Math.abs(ordem.indexOf(a) - ordem.indexOf(moduleId)) - Math.abs(ordem.indexOf(b) - ordem.indexOf(moduleId)))[0];
+    showToast('ℹ️ ' + T('O nível sugerido não está liberado na escola. Escolhemos o mais próximo liberado.'));
+    if (perto) moduleId = perto;
+  }
+  _applyLevOrig(moduleId);
+};
+
+/* ===================== ESCOLA: permissões no menu ===================== */
+const _applyPermsOrig = applyUserPermissionsToUI;
+applyUserPermissionsToUI = function(user){
+  _applyPermsOrig(user);
+  const admin = user && user.role === 'admin';
+  const perms = admin ? { treinamento: true } : (user && user.permissions) || {};
+  const b = document.querySelector('.sb-item[data-nav="tlt"]');
+  if (b) b.style.display = perms.treinamento === false ? 'none' : '';
+  const cs = document.getElementById('config-courses-section');
+  if (cs) cs.style.display = admin ? '' : 'none';
+  // iniciais de verdade no topo (antes ficava "PD" fixo)
+  const av = document.querySelector('#app-shell .avatar-pill .av');
+  const nome = (user && (user.name || user.username)) || '';
+  if (av && nome) av.textContent = nome.split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+};
+
+/* ===================== ESCOLA: cursos da escola ===================== */
+async function loadSchoolCourses(){
+  const el = document.getElementById('school-courses-list'); if (!el) return;
+  const d = await atualizaModulos();
+  if (!d) { el.innerHTML = ''; return; }
+  el.innerHTML = d.courses.map(c => `
+    <div class="ea-curso-card ${c.enabled && c.ready ? 'ligado' : ''}">
+      <div class="topo"><span class="ic">${esc(c.icon)}</span>${c.ready ? (c.enabled ? `<span class="ea-badge verde">${esc(T('Ligado'))}</span>` : `<span class="ea-badge cinza">${esc(T('Desligado'))}</span>`) : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`}</div>
+      <h3 data-notr>${esc(c.name)}</h3>
+      <div class="pub" data-notr>${esc(c.audience || '')}</div>
+      <p data-notr>${esc(c.desc || '')}</p>
+      <div class="rodape">
+        ${c.ready
+          ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>`
+          : `<span class="ea-dica" style="margin:0;">${esc(T('Contratado. O conteúdo chega em breve.'))}</span>`}
+      </div>
+    </div>`).join('') || `<p class="ea-dica">${esc(T('Sua escola ainda não tem cursos contratados. Fale com a Evolution America.'))}</p>`;
+}
+async function schoolToggleCourse(id, ligar){
+  if (!ligar && !(await eaConfirma(T('Desligar este curso? Turmas e estudantes deixam de vê-lo agora. O progresso fica guardado e volta quando você ligar de novo.'), T('Desligar'), false))) return;
+  try {
+    const d = await apiFetch('/schools/courses/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ enabled: ligar }) });
+    if (CURRENT_SCHOOL) CURRENT_SCHOOL.modules = d.modules;
+    showToast(ligar ? '✅ ' + T('Curso ligado na escola!') : '⏸ ' + T('Curso desligado.'));
+    loadSchoolCourses();
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+
+const _goToConfigOrig = goToConfig;
+goToConfig = async function(){
+  await _goToConfigOrig();
+  if (CURRENT_USER && CURRENT_USER.role === 'admin') await loadSchoolCourses();
+};
+
+/* ===================== ESCOLA: equipe ===================== */
+let EQUIPE = [];
+function tltResumo(u){
+  const t = (u.tlt || {}).equipe || (u.tlt || {}).master;
+  if (!t) return `<span class="ea-badge cinza">🎯 ${esc(T('TLT não iniciado'))}</span>`;
+  if (t.certAt) return `<span class="ea-badge verde">🏅 ${esc(T('TLT concluído'))}</span>`;
+  return `<span class="ea-badge ouro">🎯 ${esc(T('TLT: {n} passos', { n: (t.done || []).length }))}</span>`;
+}
+renderSchoolTeam = function(users){
+  EQUIPE = users;
+  const el = document.getElementById('school-team-list');
+  el.innerHTML = users.map(u => {
+    const admin = u.role === 'admin';
+    return `
+    <div class="lesson-row ${u.active === false ? 'ea-pausado' : ''}" style="cursor:default;">
+      <div class="lesson-num">${admin ? '👑' : '👤'}</div>
+      <div class="lesson-info">
+        <h4 data-notr>${esc(u.name || u.username)}${u.me ? ' · ' + esc(T('você')) : ''}</h4>
+        <div class="meta">
+          <span>${esc(T('usuário: {u}', { u: u.username }))}</span>
+          <span>${esc(papelTxt(u.role))}</span>
+          ${u.active === false ? `<span class="ea-badge vermelho">⏸ ${esc(T('Pausado'))}</span>` : ''}
+          ${u.mustChangePassword ? `<span class="ea-badge ouro">🔑 ${esc(T('Senha provisória'))}</span>` : ''}
+          ${!admin ? tltResumo(u) : ''}
+        </div>
+      </div>
+      <div class="ea-acoes">
+        ${admin ? `<span class="pill-status ok">${esc(T('Acesso total'))}</span>` : `
+          <button class="btn-ghost mini" onclick="openSchoolPermissions(${u.id})">🛡️ ${esc(T('Acesso'))}</button>
+          <button class="btn-ghost mini" onclick="schoolStaffPassword(${u.id})">🔑 ${esc(T('Liberar senha'))}</button>
+          <button class="btn-ghost mini" onclick="schoolStaffRole(${u.id})">🔁 ${esc(T('Função'))}</button>
+          <button class="btn-ghost mini" onclick="schoolStaffActive(${u.id}, ${u.active === false})">${u.active === false ? '▶️ ' + esc(T('Reativar')) : '⏸ ' + esc(T('Pausar'))}</button>`}
+      </div>
+    </div>`;
+  }).join('') || `<div class="soon-box" style="text-align:left;"><p>${esc(T('Nenhum outro usuário nesta escola ainda.'))}</p></div>`;
+};
+const opcoesFuncao = (v) => ['coordenacao', 'professor', 'secretaria'].map(r => ({ v: r, t: papelTxt(r) }));
+const PERMS_LISTA = () => [
+  { v: 'turmas', t: T('Minhas Turmas') }, { v: 'relatorios', t: T('Relatórios') }, { v: 'evoia', t: T('EVO IA') },
+  { v: 'tickets', t: T('Dúvidas dos Estudantes') }, { v: 'treinamento', t: '🎯 ' + T('TLT Fácil (treinamento da plataforma)') },
+];
+async function schoolNewStaff(){
+  const v = await eaForm({ titulo: T('Novo funcionário'), icone: '👥', texto: T('A pessoa entra com a senha provisória e cria a dela no 1º acesso. Você pode mudar tudo depois.'), ok: T('Criar acesso'), campos: [
+    { id: 'name', rotulo: T('Nome completo'), obrigatorio: true },
+    { id: 'username', rotulo: T('Usuário (login)'), obrigatorio: true, login: true, placeholder: 'ex: paula.silva', max: 40 },
+    { id: 'role', rotulo: T('Função'), tipo: 'select', opcoes: opcoesFuncao(), valor: 'professor' },
+    { id: 'password', rotulo: T('Senha provisória'), tipo: 'password', obrigatorio: true, valor: gerarSenha() },
+    { id: 'perms', rotulo: T('O que esta pessoa pode acessar'), tipo: 'checks', opcoes: PERMS_LISTA().map(p => ({ ...p, on: true })) },
+  ] });
+  if (!v) return;
+  const permissions = Object.fromEntries(PERMS_LISTA().map(p => [p.v, v.perms.includes(p.v)]));
+  try {
+    await apiFetch('/schools/users', { method: 'POST', body: JSON.stringify({ name: v.name, username: v.username, password: v.password, role: v.role, permissions }) });
+    await loadSchoolTeam();
+    eaEnviarAcesso({ titulo: T('Funcionário cadastrado'), nome: v.name, escola: CURRENT_SCHOOL && CURRENT_SCHOOL.name, usuario: v.username, senha: v.password, papel: papelTxt(v.role) });
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function schoolStaffPassword(id){
+  const u = EQUIPE.find(x => x.id === id); if (!u) return;
+  const v = await eaForm({ titulo: T('Liberar nova senha'), icone: '🔑', texto: T('Para {nome}. A senha atual deixa de valer; no próximo acesso a pessoa cria a dela.', { nome: u.name || u.username }), ok: T('Liberar senha'), campos: [
+    { id: 'password', rotulo: T('Senha provisória'), tipo: 'password', obrigatorio: true, valor: gerarSenha() },
+  ] });
+  if (!v) return;
+  try {
+    await apiFetch(`/schools/users/${id}/password`, { method: 'PUT', body: JSON.stringify({ password: v.password }) });
+    await loadSchoolTeam();
+    eaEnviarAcesso({ titulo: T('Senha liberada'), nome: u.name || u.username, escola: CURRENT_SCHOOL && CURRENT_SCHOOL.name, usuario: u.username, senha: v.password });
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function schoolStaffRole(id){
+  const u = EQUIPE.find(x => x.id === id); if (!u) return;
+  const v = await eaForm({ titulo: T('Função de {nome}', { nome: u.name || u.username }), icone: '🔁', ok: T('Salvar'), campos: [{ id: 'role', rotulo: T('Função'), tipo: 'select', opcoes: opcoesFuncao(), valor: u.role }] });
+  if (!v) return;
+  try { await apiFetch(`/schools/users/${id}/role`, { method: 'PUT', body: JSON.stringify({ role: v.role }) }); showToast('✅ ' + T('Função atualizada!')); loadSchoolTeam(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function schoolStaffActive(id, ativar){
+  const u = EQUIPE.find(x => x.id === id); if (!u) return;
+  if (!ativar && !(await eaConfirma(T('Pausar o acesso de {nome}? A pessoa não consegue mais entrar até você reativar. Nada é apagado.', { nome: u.name || u.username }), T('Pausar'), true))) return;
+  try { await apiFetch(`/schools/users/${id}/active`, { method: 'PUT', body: JSON.stringify({ active: ativar }) }); showToast(ativar ? '▶️ ' + T('Acesso reativado.') : '⏸ ' + T('Acesso pausado.')); loadSchoolTeam(); }
+  catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+openSchoolPermissions = function(userId){
+  const u = EQUIPE.find(x => x.id === userId); if (!u) return;
+  SCHOOL_PERM_USER_ID = userId;
+  document.getElementById('perm-user-name').textContent = u.name || u.username;
+  ['turmas', 'relatorios', 'evoia', 'tickets', 'treinamento'].forEach(k => { const el = document.getElementById('perm-' + k); if (el) el.checked = (u.permissions || {})[k] !== false; });
+  document.getElementById('school-permissions-modal').classList.add('active');
+};
+confirmSchoolPermissions = async function(){
+  const permissions = Object.fromEntries(['turmas', 'relatorios', 'evoia', 'tickets', 'treinamento'].map(k => [k, document.getElementById('perm-' + k).checked]));
+  try {
+    await apiFetch(`/schools/users/${SCHOOL_PERM_USER_ID}/permissions`, { method: 'PUT', body: JSON.stringify({ permissions }) });
+    showToast('✅ ' + T('Acesso atualizado!'));
+    closeSchoolPermissions();
+    await loadSchoolTeam();
+  } catch (err) { showToast('⚠️ ' + (err.message || T('Não foi possível salvar as permissões.'))); }
+};
+
+/* ===================== ESTUDANTE: níveis não liberados ===================== */
+renderGamePath = function(modules){
+  const el = document.getElementById('student-game-path');
+  el.innerHTML = modules.map((m, i) => {
+    const con = i > 0 ? `<div class="game-connector ${modules[i - 1].status === 'concluido' ? 'done' : ''}"></div>` : '';
+    const cls = m.status === 'concluido' ? 'done' : (m.status === 'atual' ? 'current' : (m.status === 'nao_liberado' ? 'locked ea-fora' : 'locked'));
+    const icon = m.status === 'concluido' ? '✅' : m.status === 'bloqueado' ? '🔒' : m.status === 'nao_liberado' ? '🚫' : m.status === 'pausado' ? '⏸' : MODULE_ICONS[m.id];
+    const dica = m.status === 'nao_liberado' ? ' · ' + T('não liberado pela escola') : m.status === 'pausado' ? ' · ' + T('pausado pela escola') : '';
+    return con + `<div class="game-node ${cls}" title="${esc(m.levelLabel + dica)}"><div class="icon">${icon}</div><div class="lbl">${esc(m.levelLabel)}</div></div>`;
+  }).join('');
+};
+const _renderBoxOrig = renderCurrentModuleBox;
+renderCurrentModuleBox = function(modules){
+  if (modules.some(m => m.status === 'atual')) return _renderBoxOrig(modules);
+  const box = document.getElementById('student-current-module-box');
+  if (modules.some(m => m.status === 'pausado')) {
+    box.innerHTML = `<div class="celebration-box"><div class="big-icon">⏸</div><h2 style="margin:0 0 8px;">${esc(T('Sua fase atual foi pausada pela escola'))}</h2><p style="color:var(--ink-300);">${esc(T('Seu progresso está guardado. Assim que a escola liberar de novo, você continua de onde parou.'))}</p></div>`;
+    return;
+  }
+  if (modules.some(m => m.status === 'nao_liberado')) {
+    box.innerHTML = `<div class="celebration-box"><div class="big-icon">🏆</div><h2 style="margin:0 0 8px;">${esc(T('Você concluiu todas as fases liberadas pela sua escola!'))}</h2><p style="color:var(--ink-300);">${esc(T('Quando a escola liberar o próximo nível, ele aparece aqui.'))}</p></div>`;
+    return;
+  }
+  _renderBoxOrig(modules);
+};

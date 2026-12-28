@@ -39,7 +39,8 @@ const HASH_FALSO = bcrypt.hashSync('nao-existe-' + Date.now(), 10);
 const confere = (senha, hash) => bcrypt.compareSync(String(senha || ''), hash || HASH_FALSO) && !!hash;
 
 function cabecalhos(req, res, next) {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store' });
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+  if (req.path.startsWith('/api')) res.set('Cache-Control', 'no-store');
   next();
 }
 

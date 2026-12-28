@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolution America — HUB Tecnológico</title>
+<meta name="theme-color" content="#12262d">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icone-32.png">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
+if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
+<script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
+<link rel="stylesheet" href="assets/estilo.css?v=6">
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- ======================= LOGIN ======================= -->
+<div id="view-login" class="view active">
+  <div class="login-visual">
+    <div class="brandmark">
+      <img class="ea-logo-completo" src="assets/logo-completo.webp?v=2" width="1200" height="1216" alt="Evolution America" fetchpriority="high">
+      <p class="sub ea-login-sub">Um ecossistema educacional completo — trilhas que ensinam pelo canal visual, auditivo e cinestésico.</p>
+    </div>
+    <div class="login-quote">
+      “Não ensinamos apenas tecnologia. Desenvolvemos a inteligência humana, despertamos o potencial criativo e preparamos pessoas para pensar, inovar e construir o futuro.”
+      <span>Evolution America</span>
+    </div>
+    <div class="login-brand-footer">
+      <img src="logo-ipf.png" alt="Instituto Profissional do Futuro">
+      <span>Mantido pelo Instituto Profissional do Futuro</span>
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <img class="ea-logo-mobile" src="assets/logo-completo.webp?v=2" width="1200" height="1216" alt="Evolution America">
+    <div class="login-card">
+      <div class="ea-login-topo"><div class="ea-lang ea-lang-login" data-ea-lang></div></div>
+      <h2 id="login-title">Acessar plataforma</h2>
+      <p class="lead" id="login-lead">Selecione sua escola e entre com suas credenciais.</p>
+
+      <div class="field" id="login-school-field">
+        <label>Escola</label>
+        <select id="login-school">
+        </select>
+      </div>
+      <div class="field">
+        <label id="login-username-label">Usuário</label>
+        <input type="text" id="login-username" placeholder="seu.usuario" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <div class="ea-senha"><input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"><button type="button" class="ea-ver-senha" aria-label="Mostrar senha" onclick="toggleShowPassword('login-password', this)">👁 Mostrar</button></div>
+      </div>
+      <div style="text-align:right;margin:-6px 0 14px;" id="login-forgot-row">
+        <button type="button" onclick="openForgotPassword()" style="background:none;border:none;color:var(--gold-2);font-size:12.5px;font-weight:600;padding:2px 0;">Esqueci minha senha</button>
+      </div>
+      <button class="btn-primary" id="login-submit-btn" onclick="doLogin()">Entrar na Plataforma Administrativa</button>
+
+      <div class="login-demo-note" id="login-status-note">
+        🔎 <strong style="color:var(--gold-1)">Modo demonstração:</strong> este login é apenas visual. Cada escola cadastrada terá seu próprio acesso isolado, sem visibilidade sobre dados de outras instituições.
+      </div>
+      <div style="text-align:center;margin-top:10px;">
+        <button type="button" id="student-mode-toggle" onclick="toggleStudentMode()" style="background:none;border:none;color:var(--ink-300);font-size:12.5px;font-weight:600;padding:4px 8px;text-decoration:underline;">🎓 Sou estudante</button>
+      </div>
+      <div class="login-foot" id="login-foot-toggle" style="cursor:pointer;" title="Acesso ao Painel Evolution">Evolution America © 2026 — Hub Tecnológico</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: ESQUECI MINHA SENHA ======================= -->
+<div id="forgot-modal" class="modal-overlay" onclick="if(event.target===this) closeForgotPassword()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeForgotPassword()">✕</button>
+    <div id="forgot-step-form">
+      <div class="modal-icon">🔑</div>
+      <h2>Recuperar senha</h2>
+      <p class="lead">Informe o e-mail cadastrado na sua escola. Enviaremos um link para você criar uma nova senha.</p>
+      <div class="field">
+        <label>Escola</label>
+        <select id="forgot-school">
+        </select>
+      </div>
+      <div class="field">
+        <label>E-mail cadastrado</label>
+        <input type="email" id="forgot-email" placeholder="seu.email@escola.com">
+      </div>
+      <button class="btn-primary" onclick="submitForgotPassword()">Enviar link de recuperação</button>
+      <div class="login-demo-note" id="forgot-status-note">🔎 <strong style="color:var(--gold-1)">Modo demonstração:</strong> nenhum e-mail é enviado de verdade ainda — esse fluxo passa a funcionar por completo quando o backend da plataforma estiver no ar.</div>
+    </div>
+    <div id="forgot-step-sent" style="display:none;">
+      <div class="modal-icon">📩</div>
+      <h2>Verifique seu e-mail</h2>
+      <p class="lead">Se <strong id="forgot-email-sent" style="color:var(--gold-1);"></strong> estiver cadastrado em nossa base, você vai receber um link para redefinir sua senha em alguns minutos.</p>
+      <button class="btn-ghost" style="width:100%;justify-content:center;" onclick="closeForgotPassword()">Voltar para o login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: DONO EDITA LOGIN/SENHA DE UM USUÁRIO (só Painel Evolution) ======================= -->
+<div id="owner-edit-user-modal" class="modal-overlay" onclick="if(event.target===this) closeOwnerEditUser()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeOwnerEditUser()">✕</button>
+    <div class="modal-icon">🔐</div>
+    <h2>Editar acesso do usuário</h2>
+    <p class="lead">Isto é uma ação sigilosa, disponível só dentro do Painel Evolution. A senha nunca aparece em texto puro por padrão.</p>
+    <div class="field">
+      <label>Nome de exibição</label>
+      <input type="text" id="owner-edit-name">
+    </div>
+    <div class="field">
+      <label>Login (usuário)</label>
+      <input type="text" id="owner-edit-username">
+    </div>
+    <div class="field">
+      <label>Nova senha (deixe em branco para não alterar)</label>
+      <div style="position:relative;">
+        <input type="password" id="owner-edit-password" placeholder="••••••••" style="padding-right:70px;">
+        <button type="button" onclick="toggleShowPassword('owner-edit-password', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold-2);font-size:11.5px;font-weight:700;padding:4px 8px;">Mostrar</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="confirmOwnerEditUser()">Salvar alterações</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: PERMISSÕES DE UM FUNCIONÁRIO (só a diretora, dentro da escola) ======================= -->
+<div id="school-permissions-modal" class="modal-overlay" onclick="if(event.target===this) closeSchoolPermissions()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeSchoolPermissions()">✕</button>
+    <div class="modal-icon">🛡️</div>
+    <h2>Acesso de <span id="perm-user-name" style="color:var(--gold-1);"></span></h2>
+    <p class="lead">Escolha o que esta pessoa pode acessar dentro do Painel da Escola. Você pode liberar aos poucos.</p>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="perm-turmas" style="width:auto;"> Minhas Turmas
+    </label>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="perm-relatorios" style="width:auto;"> Relatórios
+    </label>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="perm-evoia" style="width:auto;"> EVO IA
+    </label>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="perm-tickets" style="width:auto;"> Dúvidas dos Estudantes
+    </label>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:20px;cursor:pointer;">
+      <input type="checkbox" id="perm-treinamento" style="width:auto;"> 🎯 TLT Fácil (treinamento da plataforma)
+    </label>
+    <button class="btn-primary" onclick="confirmSchoolPermissions()">Salvar permissões</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: PERFIL COMPLETO DO ESTUDANTE ======================= -->
+<div id="student-profile-modal" class="modal-overlay" onclick="if(event.target===this) closeStudentProfile()">
+  <div class="modal-card" style="max-width:640px;">
+    <button class="modal-close" onclick="closeStudentProfile()">✕</button>
+    <div class="modal-icon">📊</div>
+    <h2 id="sp-name">Estudante</h2>
+    <p class="lead" id="sp-subtitle"></p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+      <div class="stat"><div class="n" id="sp-percent">0%</div><div class="l">Aproveitamento</div></div>
+      <div class="stat"><div class="n" id="sp-level">—</div><div class="l">Fase atual</div></div>
+      <div class="stat"><div class="n" id="sp-lessons">0/24</div><div class="l">Aulas concluídas</div></div>
+    </div>
+
+    <h3 style="margin-bottom:10px;">Avaliações por módulo</h3>
+    <div id="sp-assessments" style="margin-bottom:20px;"></div>
+
+    <h3 style="margin-bottom:10px;">Situação financeira</h3>
+    <div class="field">
+      <select id="sp-payment-status">
+        <option value="em_dia">🟢 Em dia</option>
+        <option value="atrasado">🔴 Atrasado</option>
+        <option value="isento">⚪ Isento</option>
+      </select>
+    </div>
+    <button class="btn-gold" style="margin-bottom:20px;" onclick="saveStudentPaymentStatus()">Salvar status de pagamento</button>
+
+    <h3 style="margin-bottom:10px;">Certificado</h3>
+    <div id="sp-certificate"></div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: EDITAR CAPA DO CURSO ======================= -->
+<div id="course-cover-modal" class="modal-overlay" onclick="if(event.target===this) closeCourseCoverEditor()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeCourseCoverEditor()">✕</button>
+    <div class="modal-icon">🖼️</div>
+    <h2>Editar capa do curso</h2>
+    <p class="lead">Personalize como a trilha aparece no HUB Tecnológico. Fica salvo de verdade, só muda se alguém editar de novo.</p>
+    <div class="field">
+      <label>Imagem da capa (opcional)</label>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div id="cover-image-preview" style="width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--petrol-line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+          <span style="font-size:10px;color:var(--ink-400);">sem imagem</span>
+        </div>
+        <div>
+          <input type="file" id="cover-image-input" accept="image/*" style="font-size:12.5px;color:var(--ink-300);">
+          <div style="font-size:11px;color:var(--ink-400);margin-top:4px;">PNG ou JPG, até ~600KB. Deixe em branco pra manter o ícone padrão.</div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Título</label><input type="text" id="cover-edit-title"></div>
+    <div class="field"><label>Descrição</label><textarea id="cover-edit-desc" rows="3"></textarea></div>
+    <div class="field"><label>Etiqueta de destaque</label><input type="text" id="cover-edit-tag" placeholder="Ex: Trilha completa · IA"></div>
+    <div class="field">
+      <label>Cor de destaque</label>
+      <input type="color" id="cover-edit-color" style="height:44px;padding:4px;cursor:pointer;">
+    </div>
+    <button class="btn-primary" onclick="saveCourseCover()">Salvar capa</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: TROCAR MINHA PRÓPRIA SENHA (escola e Painel Evolution) ======================= -->
+<div id="my-password-modal" class="modal-overlay" onclick="if(event.target===this) closeMyPasswordModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeMyPasswordModal()">✕</button>
+    <div class="modal-icon">🔑</div>
+    <h2>Trocar minha senha</h2>
+    <p class="lead" id="my-password-lead">Só você pode fazer isso pela sua própria conta. O login (usuário) não muda por aqui.</p>
+    <div class="field">
+      <label>Senha atual</label>
+      <div style="position:relative;">
+        <input type="password" id="my-current-password" placeholder="••••••••" style="padding-right:70px;">
+        <button type="button" onclick="toggleShowPassword('my-current-password', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold-2);font-size:11.5px;font-weight:700;padding:4px 8px;">Mostrar</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nova senha</label>
+      <div style="position:relative;">
+        <input type="password" id="my-new-password" placeholder="mínimo 6 caracteres" style="padding-right:70px;">
+        <button type="button" onclick="toggleShowPassword('my-new-password', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold-2);font-size:11.5px;font-weight:700;padding:4px 8px;">Mostrar</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="confirmMyPasswordChange()">Trocar senha</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: MATRICULAR / EDITAR ESTUDANTE ======================= -->
+<div id="student-modal" class="modal-overlay" onclick="if(event.target===this) closeStudentModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeStudentModal()">✕</button>
+    <div class="modal-icon">🎓</div>
+    <h2 id="student-modal-title">Matricular estudante</h2>
+    <p class="lead">Escolha o nível em que o estudante vai começar a trilha.</p>
+    <div class="field">
+      <label>Nome completo</label>
+      <input type="text" id="student-form-name" placeholder="Nome completo do estudante">
+    </div>
+    <div class="field">
+      <label>Usuário (login)</label>
+      <input type="text" id="student-form-username" placeholder="ex: joao.silva">
+    </div>
+    <div class="field">
+      <label id="student-form-password-label">Senha inicial</label>
+      <div style="position:relative;">
+        <input type="password" id="student-form-password" placeholder="mínimo 6 caracteres" style="padding-right:70px;">
+        <button type="button" onclick="toggleShowPassword('student-form-password', this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gold-2);font-size:11.5px;font-weight:700;padding:4px 8px;">Mostrar</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nível da trilha (curso escolhido)</label>
+      <select id="student-form-module">
+        <option value="m1">IA Explorer · 7-10 anos</option>
+        <option value="m2">IA Builder · 11-14 anos</option>
+        <option value="m3">IA Creator · 15-16 anos</option>
+        <option value="m4">IA Professional · 17+ anos</option>
+        <option value="m5">IA Specialist · Especialização</option>
+        <option value="m6">IA Master & Trainer · Formação de formadores</option>
+      </select>
+      <button type="button" class="btn-ghost" style="margin-top:8px;width:100%;justify-content:center;" onclick="openLevelingTest()">🎯 Não sei qual nível — fazer teste de nivelamento</button>
+    </div>
+    <button class="btn-primary" onclick="confirmStudentForm()">Salvar</button>
+  </div>
+</div>
+
+<!-- ======================= MODAL: TESTE DE NIVELAMENTO ======================= -->
+<div id="leveling-test-modal" class="modal-overlay" onclick="if(event.target===this) closeLevelingTest()">
+  <div class="modal-card" style="max-width:640px;">
+    <button class="modal-close" onclick="closeLevelingTest()">✕</button>
+    <div class="modal-icon">🎯</div>
+    <h2>Teste de nivelamento</h2>
+    <p class="lead">Um teste de verdade: 5 perguntas objetivas de conhecimento + idade e objetivo. A sugestão fica bem mais precisa assim.</p>
+
+    <div class="field">
+      <label>Idade do estudante</label>
+      <input type="number" id="lvl-age" min="5" max="99" placeholder="Ex: 12">
+    </div>
+
+    <div id="lvl-quiz-questions"></div>
+
+    <div class="field">
+      <label>Objetivo principal com o curso</label>
+      <select id="lvl-goal">
+        <option value="curioso">Aprender por curiosidade / uso pessoal</option>
+        <option value="reforco">Reforço escolar</option>
+        <option value="profissional">Aplicar no trabalho / carreira</option>
+        <option value="formador">Quero aprender pra depois ensinar outras pessoas</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" onclick="calculateLevelingResult()">Ver sugestão de nível</button>
+    <div id="leveling-result" style="margin-top:18px;"></div>
+  </div>
+</div>
+
+
+<!-- ======================= APP SHELL ======================= -->
+<div id="app-shell" class="view">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <img id="sb-brand-logo" src="assets/simbolo-icone.webp" alt="Evolution America">
+      <div class="txt">
+        <b class="gold-text">Evolution America</b>
+        <small>Painel da Escola</small>
+      </div>
+    </div>
+
+    <div class="sb-school">
+      <div class="dot"></div>
+      <div class="info">
+        <b id="sb-school-name"></b>
+        <small>Acesso institucional</small>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <button class="sb-item active" data-nav="hub"><span class="ic">🧭</span><span class="label">HUB Tecnológico</span></button>
+      <button class="sb-item" data-nav="turmas"><span class="ic">🎓</span><span class="label">Minhas Turmas</span></button>
+      <button class="sb-item" data-nav="tickets"><span class="ic">🎫</span><span class="label">Dúvidas dos Estudantes</span></button>
+      <button class="sb-item" data-nav="evoia"><span class="ic">🤖</span><span class="label">EVO IA</span></button>
+      <button class="sb-item" data-nav="relatorios"><span class="ic">📊</span><span class="label">Relatórios</span></button>
+      <button class="sb-item" data-nav="config"><span class="ic">⚙️</span><span class="label">Configurações</span></button>
+      <button class="sb-item" data-nav="tlt" onclick="goToTlt()"><span class="ic">🎯</span><span class="label">TLT Fácil</span></button>
+    </nav>
+
+    <div class="sb-foot">
+      <button class="sb-logout" onclick="doLogout()"><span class="ic">↩</span> Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="ea-menu-b" type="button" aria-label="Menu" onclick="eaMenu(this)">☰</button>
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="topbar-right">
+        <div class="ea-lang" data-ea-lang></div>
+        <button class="evoia-fab-inline" onclick="goToEvoia()" style="background:none;border:1px solid var(--petrol-line);border-radius:30px;padding:7px 14px;font-size:12.5px;color:var(--ink-200);display:flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0;">
+          <img src="logo-evoia.png" style="height:20px;width:auto;flex-shrink:0;"> Falar com EVO IA
+        </button>
+        <div class="avatar-pill">
+          <div class="av">PD</div>
+          <span id="topbar-user">professor.demo</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== VIEW: HUB TECNOLÓGICO ========== -->
+      <section id="view-hub" class="subview">
+        <div class="page-head">
+          <div class="eyebrow">Catálogo de cursos</div>
+          <h1>HUB Tecnológico</h1>
+          <div class="desc">Trilhas de tecnologia prontas para sua escola aplicar em sala — do primeiro contato com um conceito até a certificação profissional.</div>
+        </div>
+
+        <div class="course-grid" id="course-grid"></div>
+      </section>
+
+      <!-- ========== VIEW: CURSO ========== -->
+      <section id="view-course" class="subview" style="display:none;">
+        <div class="course-hero">
+          <div class="cover-lg"><img src="assets/simbolo.webp" alt=""></div>
+          <div class="info">
+            <div class="tag" id="course-tag">Trilha completa · IA</div>
+            <h1 id="course-title">Trilha Evolution America de Inteligência Artificial</h1>
+            <p id="course-desc"></p>
+            <div class="stats">
+              <div><b>6</b>Módulos</div>
+              <div><b>24</b>Aulas</div>
+              <div><b>~9h</b>Duração total</div>
+              <div><b>3</b>Canais por aula</div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-gold" onclick="gerarApostila()">📘 Gerar apostila (PDF)</button>
+              <button class="btn-ghost" onclick="openCourseCoverEditor()">✏️ Editar capa</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 style="font-size:19px;margin-bottom:20px;">Trilha de aprendizagem</h2>
+        <div class="trail" id="trail-list"></div>
+      </section>
+
+      <!-- ========== VIEW: MÓDULO ========== -->
+      <section id="view-module" class="subview" style="display:none;">
+        <div class="module-head">
+          <div class="lvl-tag" id="module-level"></div>
+          <h1 id="module-title"></h1>
+          <p id="module-desc"></p>
+        </div>
+        <div class="lesson-list" id="lesson-list"></div>
+      </section>
+
+      <!-- ========== VIEW: AULA ========== -->
+      <section id="view-lesson" class="subview" style="display:none;">
+        <div class="lesson-head">
+          <div class="lvl-tag" id="lesson-module-name"></div>
+          <h1 id="lesson-title"></h1>
+          <div class="meta">
+            <span>⏱ <span id="lesson-duration"></span></span>
+            <span>👁 Visual</span>
+            <span>🎧 Auditivo</span>
+            <span>✋ Cinestésico</span>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-ch="visual"><span class="dot"></span> Visual</button>
+          <button class="tab-btn" data-ch="audio"><span class="dot"></span> Auditivo</button>
+          <button class="tab-btn" data-ch="kin"><span class="dot"></span> Cinestésico</button>
+          <button class="tab-btn" data-ch="video"><span class="dot"></span> 🎬 Vídeo</button>
+        </div>
+
+        <div id="lesson-content"></div>
+
+        <div class="lesson-nav">
+          <button class="btn-ghost" onclick="prevLesson()">← Aula anterior</button>
+          <button class="btn-gold" onclick="nextLesson()">Próxima aula →</button>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: EM BREVE (fallback quando backend não está conectado) ========== -->
+      <section id="view-soon" class="subview" style="display:none;">
+        <div class="soon-wrap">
+          <div class="soon-box">
+            <div class="ic" id="soon-icon">🚧</div>
+            <h2 id="soon-title">Próxima etapa</h2>
+            <p id="soon-desc">Esta área está sendo construída e chega em uma próxima camada da plataforma.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: MINHAS TURMAS ========== -->
+      <section id="view-turmas" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Gestão de turmas</div>
+          <h1>Minhas Turmas</h1>
+          <div class="desc">Crie turmas, matricule estudantes e acompanhe o progresso de cada um na trilha.</div>
+        </div>
+        <div id="turmas-list-view">
+          <div class="hero-actions" style="margin-bottom:22px;">
+            <button class="btn-gold" onclick="openNewClassModal()">+ Criar nova turma</button>
+          </div>
+          <div class="lesson-list" id="classes-list"></div>
+        </div>
+        <div id="turma-detail-view" style="display:none;">
+          <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToClassesList()">← Voltar para turmas</button>
+          <div class="module-head">
+            <div class="lvl-tag" id="turma-detail-count"></div>
+            <h1 id="turma-detail-name"></h1>
+          </div>
+          <div class="hero-actions" style="margin-bottom:18px;">
+            <button class="btn-gold" onclick="openAddStudentModal()">+ Adicionar estudante</button>
+            <button class="btn-ghost" style="border-color:var(--danger);color:var(--danger);" onclick="confirmDeleteClass()">🗑 Excluir turma</button>
+          </div>
+          <div class="lesson-list" id="students-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: RELATÓRIOS ========== -->
+      <!-- ========== VIEW: DÚVIDAS DOS ESTUDANTES (TICKETS) ========== -->
+      <section id="view-tickets" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Suporte</div>
+          <h1>Dúvidas dos Estudantes</h1>
+          <div class="desc">Quando um estudante abre uma dúvida, a EVO IA já responde na hora. Você pode complementar com sua própria resposta quando quiser.</div>
+        </div>
+        <div id="tickets-list"></div>
+      </section>
+
+      <section id="view-relatorios" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Acompanhamento</div>
+          <h1>Relatórios</h1>
+          <div class="desc">Progresso das turmas da sua escola na trilha de Inteligência Artificial.</div>
+        </div>
+        <div class="course-hero" style="margin-bottom:28px;">
+          <div class="info" style="width:100%;">
+            <div class="stats" id="report-summary-stats"></div>
+          </div>
+        </div>
+
+        <div class="course-hero" style="margin-bottom:22px;align-items:flex-start;">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:12px;">🔎 Buscar estudante</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+              <div class="field" style="flex:1;min-width:220px;margin-bottom:0;">
+                <label>Nome ou usuário do estudante</label>
+                <input type="text" id="report-search-input" placeholder="Digite para buscar..." oninput="debouncedReportSearch()">
+              </div>
+              <button class="btn-gold" onclick="printReport()">🖨️ Imprimir / Gerar PDF</button>
+            </div>
+            <div id="report-search-results" style="margin-top:16px;"></div>
+          </div>
+        </div>
+
+        <div id="report-classes"></div>
+      </section>
+
+
+      <!-- ========== VIEW: CONFIGURAÇÕES ========== -->
+      <section id="view-config" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Administração da plataforma</div>
+          <h1>Configurações</h1>
+          <div class="desc">Gerencie sua conta, a marca da sua escola e o acesso da sua equipe.</div>
+        </div>
+
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:26px;">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">Minha conta</h3>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Você pode trocar sua própria senha a qualquer momento. Seu login (usuário) só pode ser alterado pelo Painel Evolution.</p>
+            <button class="btn-gold" onclick="openMyPasswordModal('school')">🔑 Trocar minha senha</button>
+          </div>
+        </div>
+
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:26px;" id="config-brand-section">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">Marca e contato da escola</h3>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Sua logomarca aparece na barra lateral só para os usuários da sua própria escola.</p>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+              <div id="brand-logo-preview" style="width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--petrol-line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                <span style="font-size:11px;color:var(--ink-400);">sem logo</span>
+              </div>
+              <div>
+                <input type="file" id="brand-logo-input" accept="image/*" style="font-size:12.5px;color:var(--ink-300);">
+                <div style="font-size:11.5px;color:var(--ink-400);margin-top:4px;">PNG ou JPG, até ~500KB</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;max-width:640px;margin-bottom:14px;">
+              <div class="field"><label>Nome da escola</label><input type="text" id="brand-name" placeholder="Nome da sua instituição"></div>
+              <div class="field"><label>Cidade</label><input type="text" id="brand-city" placeholder="Ex: Orlando"></div>
+              <div class="field"><label>Estado</label><input type="text" id="brand-state" placeholder="Ex: FL" maxlength="2" autocapitalize="characters"></div>
+              <div class="field"><label>CEP (ZIP code)</label><input type="text" id="brand-zip" inputmode="numeric" maxlength="10" placeholder="Ex: 32801"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;max-width:640px;">
+              <div class="field"><label>E-mail de contato</label><input type="email" id="brand-email" placeholder="contato@suaescola.com"></div>
+              <div class="field"><label>WhatsApp de suporte</label><input type="tel" id="brand-phone" placeholder="+1 (407) 555-0100"></div>
+              <div class="field"><label>EIN (Tax ID)</label><input type="text" id="brand-cpf" inputmode="numeric" maxlength="12" placeholder="opcional · 12-3456789"></div>
+            </div>
+            <button class="btn-gold" onclick="submitBranding()">Salvar marca e contato</button>
+          </div>
+        </div>
+
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:26px;" id="config-courses-section">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">📦 Cursos da escola</h3>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Estes são os cursos que sua escola contratou. Ligue só os que vai usar agora: os desligados somem das turmas e dos estudantes (o progresso fica guardado).</p>
+            <div class="ea-grade-cursos" id="school-courses-list"></div>
+          </div>
+        </div>
+
+        <div class="course-hero" style="align-items:flex-start;" id="config-team-section">
+          <div class="info" style="width:100%;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px;">
+              <h3 style="margin:0;">👥 Equipe da escola</h3>
+              <button class="btn-gold" onclick="schoolNewStaff()">+ Novo funcionário</button>
+            </div>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Como master da escola, você cria os acessos da equipe, libera senhas, pausa quem saiu e decide o que cada pessoa pode ver — inclusive o TLT Fácil.</p>
+            <div class="lesson-list" id="school-team-list"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========== VIEW: TLT FÁCIL (escola) ========== -->
+      <section id="view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
+
+      <!-- ========== VIEW: EVO IA ========== -->
+      <section id="view-evoia" class="subview" style="display:none;">
+        <div class="evoia-header">
+          <img src="logo-evoia.png" alt="EVO IA">
+          <div>
+            <h1>EVO IA</h1>
+            <p>Seu assistente de estudos do HUB Tecnológico — tire dúvidas sobre qualquer aula da trilha.</p>
+          </div>
+          <span class="evoia-badge">Respostas automáticas</span>
+        </div>
+
+        <div class="evoia-chips" id="evoia-chips"></div>
+
+        <div class="evoia-chat" id="evoia-chat"></div>
+
+        <div class="evoia-inputbar">
+          <input type="text" id="evoia-input" placeholder="Pergunte sobre qualquer aula da trilha de IA..." onkeydown="if(event.key==='Enter') sendEvoiaMessage()">
+          <button class="btn-gold" onclick="sendEvoiaMessage()">Enviar</button>
+        </div>
+        <div class="evoia-footnote">💡 O EVO IA responde com base no conteúdo já publicado no HUB Tecnológico e em regras de atendimento configuradas pela sua escola. Uma versão conectada a um modelo de linguagem completo pode ser ativada depois, configurando uma chave de API no backend.</div>
+      </section>
+
+    </div>
+
+    <div class="brand-footer">
+      <img src="logo-ipf.png" alt="Instituto Profissional do Futuro">
+      <span>Evolution America é mantida pelo Instituto Profissional do Futuro</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PAINEL DO DONO DA PLATAFORMA ======================= -->
+<div id="view-owner-shell" class="view">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <img src="assets/simbolo-icone.webp" alt="Evolution America">
+      <div class="txt">
+        <b class="gold-text">Evolution America</b>
+        <small>Painel Evolution</small>
+      </div>
+    </div>
+
+    <div class="sb-school">
+      <div class="dot" style="background:var(--gold-2);"></div>
+      <div class="info">
+        <b id="owner-sb-name">owner.master</b>
+        <small>Acesso restrito</small>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <button class="sb-item active" data-ownernav="schools" onclick="goToOwnerSchools()"><span class="ic">🏫</span><span class="label">Escolas</span></button>
+      <button class="sb-item" data-ownernav="courses" onclick="goToOwnerCourses()"><span class="ic">📦</span><span class="label">Cursos (produtos)</span></button>
+      <button class="sb-item" data-ownernav="tlt" onclick="goToTlt()"><span class="ic">🎯</span><span class="label">TLT Fácil</span></button>
+      <button class="sb-item" data-ownernav="suggestions" onclick="goToOwnerSuggestions()"><span class="ic">💡</span><span class="label">Sugestões</span></button>
+      <button class="sb-item" data-ownernav="log" onclick="goToOwnerLog()"><span class="ic">🕵️</span><span class="label">Log de auditoria</span></button>
+    </nav>
+
+    <div class="sb-foot">
+      <button class="sb-logout" onclick="baixarBackup()" style="margin-bottom:4px;"><span class="ic">💾</span> Baixar cópia de segurança</button>
+      <button class="sb-logout" onclick="openMyPasswordModal('owner')" style="margin-bottom:8px;"><span class="ic">🔑</span> Trocar minha senha</button>
+      <button class="sb-logout" onclick="doLogout()"><span class="ic">↩</span> Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="ea-menu-b" type="button" aria-label="Menu" onclick="eaMenu(this)">☰</button>
+      <div class="breadcrumb" id="owner-breadcrumb"></div>
+      <div class="topbar-right">
+        <div class="ea-lang" data-ea-lang></div>
+        <div class="avatar-pill">
+          <div class="av">👑</div>
+          <span>Painel Evolution</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== VIEW: LISTA DE ESCOLAS ========== -->
+      <section id="owner-view-schools" class="subview">
+        <div class="page-head">
+          <div class="eyebrow">Todas as escolas da plataforma</div>
+          <h1>Escolas</h1>
+          <div class="desc">Acessos ficam registrados em log privado — a escola nunca é notificada quando você entra.</div>
+        </div>
+        <div id="owner-persist-alert"></div>
+        <div class="stats" id="owner-schools-stats" style="margin-bottom:22px;"></div>
+
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:22px;">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">Cadastrar nova escola</h3>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Só o Painel Evolution pode criar uma escola nova — o próprio ato de cadastrar aqui já é a autorização do dono.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;">
+              <div class="field"><label>Nome da escola</label><input type="text" id="owner-new-school-name" placeholder="Ex: Horizon Academy"></div>
+              <div class="field"><label>Cidade</label><input type="text" id="owner-new-school-city" placeholder="Ex: Orlando"></div>
+              <div class="field"><label>Estado</label><input type="text" id="owner-new-school-state" placeholder="Ex: FL" maxlength="2" autocapitalize="characters"></div>
+              <div class="field"><label>Nome do dono da escola (master)</label><input type="text" id="owner-new-admin-name" placeholder="Ex: Ana Diretora"></div>
+              <div class="field"><label>Usuário do master</label><input type="text" id="owner-new-admin-username" placeholder="ex: ana.diretora" autocapitalize="none" autocomplete="off"></div>
+              <div class="field"><label>Senha inicial</label><input type="text" id="owner-new-admin-password" placeholder="8+ caracteres, letras e números" autocomplete="off"></div>
+            </div>
+            <div class="ea-bloco-cursos">
+              <div class="ea-rotulo">Cursos contratados por esta escola</div>
+              <p class="ea-dica">Cada curso é um produto. Marque só o que a escola contratou — você pode mudar depois no detalhe da escola.</p>
+              <div class="ea-cursos-check" id="owner-new-school-courses"></div>
+            </div>
+            <p class="ea-dica">👑 O dono da escola entra com nível master: cria os funcionários, libera senhas e escolhe quais cursos ficam ligados na escola. No 1º acesso, ele cria a própria senha.</p>
+            <button class="btn-primary" style="margin-top:8px;" onclick="ownerSubmitNewSchool()">Cadastrar escola</button>
+          </div>
+        </div>
+
+        <div class="lesson-list" id="owner-schools-list"></div>
+      </section>
+
+      <!-- ========== VIEW: DETALHE DE UMA ESCOLA ========== -->
+      <section id="owner-view-school-detail" class="subview" style="display:none;">
+        <button class="btn-ghost" style="margin-bottom:20px;" onclick="goToOwnerSchools()">← Voltar para escolas</button>
+        <div class="module-head">
+          <div class="lvl-tag" id="owner-school-detail-slug"></div>
+          <h1 id="owner-school-detail-name"></h1>
+        </div>
+        <div id="owner-school-status-box" style="display:flex;align-items:center;gap:14px;margin:14px 0 22px;"></div>
+        <div class="course-hero ea-caixa">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">📦 Cursos contratados</h3>
+            <p class="ea-dica">Marque os cursos que esta escola comprou. Curso novo chega ligado no ambiente da escola; curso desmarcado sai do ambiente dela (o progresso dos estudantes fica guardado).</p>
+            <div class="ea-cursos-check" id="owner-school-licenses"></div>
+            <button class="btn-primary" onclick="ownerSaveLicenses()">Salvar cursos da escola</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px;">
+          <h3 style="margin:0;">Acessos da escola</h3>
+          <button class="btn-ghost" onclick="ownerNewSchoolUser()">👑 + Novo acesso master</button>
+        </div>
+        <div class="lesson-list" id="owner-school-users"></div>
+        <h3 style="margin:24px 0 12px;">Turmas e estudantes</h3>
+        <div class="lesson-list" id="owner-school-classes"></div>
+      </section>
+
+      <!-- ========== VIEW: CURSOS (PRODUTOS) ========== -->
+      <section id="owner-view-courses" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Catálogo da plataforma</div>
+          <h1>Cursos (produtos)</h1>
+          <div class="desc">Cada curso é um produto que você vende para os donos de escola. Depois de contratado, cada escola liga o curso no próprio ambiente.</div>
+        </div>
+        <div class="hero-actions" style="margin-bottom:20px;"><button class="btn-gold" onclick="ownerNewCourse()">+ Novo curso</button></div>
+        <div class="ea-grade-cursos" id="owner-courses-list"></div>
+      </section>
+
+      <!-- ========== VIEW: TLT FÁCIL (dono) ========== -->
+      <section id="owner-view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
+
+      <!-- ========== VIEW: SUGESTÕES ========== -->
+      <section id="owner-view-suggestions" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Enviadas pelas escolas</div>
+          <h1>Sugestões</h1>
+          <div class="desc">A escola nunca edita o conteúdo pedagógico diretamente — só sugere, e você decide o que entra na trilha.</div>
+        </div>
+        <div class="lesson-list" id="owner-suggestions-list"></div>
+      </section>
+
+      <!-- ========== VIEW: LOG DE AUDITORIA ========== -->
+      <section id="owner-view-log" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Registro privado</div>
+          <h1>Log de auditoria</h1>
+          <div class="desc">Todo acesso seu a dados de uma escola fica registrado aqui. Visível só para você.</div>
+        </div>
+        <div class="lesson-list" id="owner-log-list"></div>
+      </section>
+
+    </div>
+
+    <div class="brand-footer">
+      <img src="logo-ipf.png" alt="Instituto Profissional do Futuro">
+      <span>Evolution America é mantida pelo Instituto Profissional do Futuro</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ÁREA DO ESTUDANTE ======================= -->
+<div id="view-student-shell" class="view">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <img id="student-sb-logo" src="assets/simbolo-icone.webp" alt="Evolution America">
+      <div class="txt">
+        <b class="gold-text">Evolution America</b>
+        <small>Área do Estudante</small>
+      </div>
+    </div>
+    <div class="sb-school">
+      <div class="dot" style="background:#2DD4BF;"></div>
+      <div class="info">
+        <b id="student-sb-name">Estudante</b>
+        <small id="student-sb-school"></small>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-item active" data-snav="dashboard" onclick="goToStudentDashboard()"><span class="ic">🎮</span><span class="label">Minha Trilha</span></button>
+      <button class="sb-item" data-snav="tickets" onclick="goToStudentTickets()"><span class="ic">🎫</span><span class="label">Minhas Dúvidas</span></button>
+    </nav>
+    <div class="sb-foot">
+      <button class="sb-logout" onclick="openMyPasswordModal('student')" style="margin-bottom:8px;"><span class="ic">🔑</span> Trocar minha senha</button>
+      <button class="sb-logout" onclick="doLogout()"><span class="ic">↩</span> Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="ea-menu-b" type="button" aria-label="Menu" onclick="eaMenu(this)">☰</button>
+      <div class="breadcrumb" id="student-breadcrumb"></div>
+      <div class="topbar-right">
+        <div class="ea-lang" data-ea-lang></div>
+        <div class="avatar-pill"><div class="av">🎓</div><span id="student-topbar-name"></span></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== DASHBOARD: TRILHA EM FASES ========== -->
+      <section id="student-view-dashboard" class="subview">
+        <div class="page-head">
+          <div class="eyebrow">Sua jornada na Evolution America</div>
+          <h1>Minha Trilha</h1>
+          <div class="desc">Complete cada fase para desbloquear a próxima. Boa sorte, explorador!</div>
+        </div>
+
+        <div class="student-progress-summary" id="student-progress-summary"></div>
+        <div class="game-path" id="student-game-path"></div>
+
+        <div id="student-current-module-box" style="margin-top:32px;"></div>
+      </section>
+
+      <!-- ========== TELA DE AULA (ESTUDANTE) ========== -->
+      <section id="student-view-lesson" class="subview" style="display:none;">
+        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para minha trilha</button>
+        <div class="lesson-head">
+          <div class="lvl-tag" id="student-lesson-module-name"></div>
+          <h1 id="student-lesson-title"></h1>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" data-ch="visual" onclick="switchStudentTab('visual')"><span class="dot"></span> Visual</button>
+          <button class="tab-btn" data-ch="audio" onclick="switchStudentTab('audio')"><span class="dot"></span> Auditivo</button>
+          <button class="tab-btn" data-ch="kin" onclick="switchStudentTab('kin')"><span class="dot"></span> Cinestésico</button>
+          <button class="tab-btn" data-ch="video" onclick="switchStudentTab('video')"><span class="dot"></span> 🎬 Vídeo</button>
+        </div>
+        <div id="student-lesson-content"></div>
+        <div class="lesson-nav" style="justify-content:center;">
+          <button class="btn-gold" id="student-complete-lesson-btn" onclick="completeCurrentLesson()">✅ Concluir esta aula</button>
+        </div>
+      </section>
+
+      <!-- ========== TELA DE AVALIAÇÃO (CHECKPOINT) ========== -->
+      <section id="student-view-quiz" class="subview" style="display:none;">
+        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para minha trilha</button>
+        <div class="page-head">
+          <div class="eyebrow">🏁 Checkpoint</div>
+          <h1 id="student-quiz-title">Avaliação do módulo</h1>
+          <div class="desc">Acerte pelo menos 70% para desbloquear a próxima fase.</div>
+        </div>
+        <div id="student-quiz-questions"></div>
+        <button class="btn-primary" style="margin-top:20px;" onclick="submitStudentQuiz()">Enviar respostas</button>
+        <div id="student-quiz-result" style="margin-top:24px;"></div>
+      </section>
+
+      <!-- ========== TELA: MINHAS DÚVIDAS (TICKETS) ========== -->
+      <section id="student-view-tickets" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Suporte</div>
+          <h1>Minhas Dúvidas</h1>
+          <div class="desc">Como funciona: 1) a EVO IA responde sua pergunta na hora; 2) se precisar, seu professor complementa depois; 3) se ainda tiver dúvida, você pode chamar a escola direto no WhatsApp.</div>
+        </div>
+
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:24px;">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:12px;">Nova dúvida</h3>
+            <div class="field"><label>Assunto</label><input type="text" id="new-ticket-subject" placeholder="Ex: Dúvida sobre a mensalidade"></div>
+            <div class="field"><label>Sua pergunta</label><textarea id="new-ticket-message" rows="3" placeholder="Escreva com detalhes o que você quer perguntar..."></textarea></div>
+            <button class="btn-primary" onclick="submitStudentTicket()">Enviar pergunta</button>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:12px;">Histórico</h3>
+        <div id="student-tickets-list"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/textos.js?v=6"></script>
+<script src="assets/i18n.js?v=4"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="assets/app.js?v=7"></script>
+<script src="assets/gestao.js?v=2"></script>
+<script src="assets/tlt.js?v=1"></script>
+<div class="ea-fundo-menu" onclick="eaMenu()"></div>
+</body>
+</html>

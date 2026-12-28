@@ -47,6 +47,9 @@ function createApp() {
   app.use('/api/tickets', ticketsRoutes);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Endereço não encontrado' }));
+  // o próprio site (pasta site/, cópia do repositório evolution-america-site): link curto, site e API no mesmo endereço
+  const pastaSite = require('path').join(__dirname, 'site');
+  app.use(express.static(pastaSite, { index: 'index.html', maxAge: '10m', setHeaders: (res, f) => { if (f.endsWith('.html')) res.set('Cache-Control', 'no-cache'); } }));
   // erro inesperado: nunca derruba o servidor nem mostra detalhes técnicos
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
