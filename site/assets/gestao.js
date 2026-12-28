@@ -33,6 +33,10 @@ function eaForm({ titulo, texto, campos, ok, icone }){
       const dica = c.dica ? `<div class="ea-dica" style="margin:4px 0 0;">${esc(c.dica)}</div>` : '';
       if (c.tipo === 'select') return `<div class="field">${lbl}<select id="eaf-${c.id}">${c.opcoes.map(o => `<option value="${esc(o.v)}" ${o.v === c.valor ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select>${dica}</div>`;
       if (c.tipo === 'checks') return `<div class="field"><label>${esc(c.rotulo)}</label><div class="ea-checks" id="eaf-${c.id}">${c.opcoes.map(o => `<label class="ea-check"><input type="checkbox" value="${esc(o.v)}" ${o.on ? 'checked' : ''}> <span>${esc(o.t)}</span></label>`).join('')}</div>${dica}</div>`;
+      if (c.tipo === 'imagem') return `<div class="field"><label>${esc(c.rotulo)}</label><div class="ea-capa-campo" id="eaf-${c.id}" data-estado="igual">
+        <div class="ea-capa-mini" style="${c.atual ? `background-image:url('${esc(c.atual)}')` : ''}">${c.atual ? '' : '🖼️'}</div>
+        <div class="bts"><button type="button" class="btn-ghost mini" data-capa="escolher">📷 ${esc(T('Escolher imagem'))}</button>${c.personalizada ? `<button type="button" class="btn-ghost mini" data-capa="padrao">↺ ${esc(T('Voltar à capa padrão'))}</button>` : ''}</div>
+        <input type="file" accept="image/*" hidden></div>${dica}</div>`;
       if (c.tipo === 'textarea') return `<div class="field">${lbl}<textarea id="eaf-${c.id}" rows="3" maxlength="600" placeholder="${esc(c.placeholder || '')}">${esc(c.valor || '')}</textarea>${dica}</div>`;
       if (c.tipo === 'password') return `<div class="field">${lbl}<div class="ea-senha"><input type="text" id="eaf-${c.id}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(c.placeholder || T('8+ caracteres, letras e números'))}" value="${esc(c.valor || '')}"><button type="button" class="ea-ver-senha" data-gera="${c.id}">🎲 ${esc(T('Gerar'))}</button></div>${dica}</div>`;
       return `<div class="field">${lbl}<input type="text" id="eaf-${c.id}" maxlength="${c.max || 120}" ${c.login ? 'autocapitalize="none" autocomplete="off" spellcheck="false"' : ''} placeholder="${esc(c.placeholder || '')}" value="${esc(c.valor || '')}">${dica}</div>`;
@@ -49,10 +53,20 @@ function eaForm({ titulo, texto, campos, ok, icone }){
     fundo.addEventListener('click', (e) => { if (e.target === fundo) fim(null); });
     fundo.querySelector('[data-r="0"]').onclick = () => fim(null);
     fundo.querySelectorAll('[data-gera]').forEach((b) => { b.onclick = () => { fundo.querySelector('#eaf-' + b.dataset.gera).value = gerarSenha(); }; });
+    fundo.querySelectorAll('.ea-capa-campo').forEach((box) => {
+      const inp = box.querySelector('input[type=file]'), mini = box.querySelector('.ea-capa-mini');
+      box.querySelector('[data-capa="escolher"]').onclick = () => inp.click();
+      const pd = box.querySelector('[data-capa="padrao"]');
+      if (pd) pd.onclick = () => { box.dataset.estado = 'padrao'; box._v = null; mini.style.backgroundImage = ''; mini.textContent = '↺'; };
+      inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
+        try { box._v = await reduzCapa(f); box.dataset.estado = 'nova'; mini.style.backgroundImage = `url('${box._v}')`; mini.textContent = ''; }
+        catch (e) { showToast('⚠️ ' + e.message); } };
+    });
     fundo.querySelector('[data-r="1"]').onclick = () => {
       const v = {}; let falta = null;
       campos.forEach((c) => {
         const el = fundo.querySelector('#eaf-' + c.id);
+        if (c.tipo === 'imagem') { v[c.id] = el.dataset.estado === 'igual' ? undefined : el._v; return; }
         if (c.tipo === 'checks') v[c.id] = [...el.querySelectorAll('input:checked')].map(i => i.value);
         else v[c.id] = (el.value || '').trim();
         if (c.obrigatorio && !v[c.id] && !falta) falta = c;
@@ -70,6 +84,22 @@ function eaForm({ titulo, texto, campos, ok, icone }){
     if (primeiro) setTimeout(() => primeiro.focus(), 50);
   });
 }
+
+/* capa do curso: recorte 3:4 no centro, 600x800, JPEG leve (feito no próprio aparelho) */
+function reduzCapa(arquivo){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(arquivo); const img = new Image();
+    img.onload = () => {
+      const W = 600, H = 800, r = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const w = W / r, h = H / r, c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.86));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(T('Não consegui abrir esta imagem. Tente outra foto.'))); };
+    img.src = url;
+  });
+}
+const urlCapa = (u) => (!u ? null : (u.startsWith('/api/') ? API_BASE_URL.replace(/\/api$/, '') + u : u));
 
 /* Janela "envie estes dados para a pessoa": copiar e WhatsApp */
 function eaEnviarAcesso({ titulo, nome, escola, usuario, senha, papel }){
@@ -109,6 +139,15 @@ async function carregaCatalogo(){
   CATALOGO = d.courses || [];
   return CATALOGO;
 }
+// cartão em formato de cartaz (capa 3:4); sem capa, monta um cartaz com o ícone, nome e descrição
+function cartazCurso(c, rodape, selo, extraClasse){
+  const capa = urlCapa(c.cover);
+  return `<article class="ea-cartaz ${c.archived ? 'arquivado' : ''} ${extraClasse || ''}">
+    <div class="ea-cartaz-img">${capa ? `<img src="${esc(capa)}" alt="${esc(c.name)}" loading="lazy" data-notr>` : `<div class="ea-cartaz-vazio"><span class="ic">${esc(c.icon)}</span><b data-notr>${esc(c.name)}</b><small data-notr>${esc(c.audience || '')}</small><p data-notr>${esc(c.desc || '')}</p></div>`}
+</div>
+    <div class="ea-cartaz-rodape">${selo ? `<div class="ea-cartaz-selo">${selo}</div>` : ''}${rodape}</div>
+  </article>`;
+}
 function badgeCurso(c){
   if (c.archived) return `<span class="ea-badge cinza">${esc(T('Arquivado'))}</span>`;
   return c.ready ? `<span class="ea-badge verde">${esc(T('Conteúdo pronto'))}</span>` : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`;
@@ -133,26 +172,21 @@ async function goToOwnerCourses(){
   el.innerHTML = `<p class="ea-dica">${esc(T('Carregando...'))}</p>`;
   try {
     await carregaCatalogo();
-    el.innerHTML = CATALOGO.map(c => `
-      <div class="ea-curso-card ${c.archived ? 'arquivado' : ''}">
-        <div class="topo"><span class="ic">${esc(c.icon)}</span>${badgeCurso(c)}</div>
-        <h3 data-notr>${esc(c.name)}</h3>
-        <div class="pub" data-notr>${esc(c.audience || '')}</div>
-        <p data-notr>${esc(c.desc || '')}</p>
-        <div class="rodape">
-          <span>🏫 ${esc(c.schools === 1 ? T('1 escola contratou') : T('{n} escolas contrataram', { n: c.schools }))}</span>
+    el.innerHTML = CATALOGO.map(c => cartazCurso(c, `
+          <span class="ea-cartaz-info">🏫 ${esc(c.schools === 1 ? T('1 escola contratou') : T('{n} escolas contrataram', { n: c.schools }))}</span>
           <span class="acoes">
             <button class="btn-ghost mini" onclick="ownerEditCourse('${esc(c.id)}')">✏️ ${esc(T('Editar'))}</button>
             ${c.builtin ? '' : `<button class="btn-ghost mini" onclick="ownerArchiveCourse('${esc(c.id)}', ${!c.archived})">${c.archived ? '♻️ ' + esc(T('Reativar')) : '🗄️ ' + esc(T('Arquivar'))}</button>`}
-          </span>
-        </div>
-      </div>`).join('');
+          </span>`, badgeCurso(c))).join('');
   } catch (e) { el.innerHTML = ''; showToast('⚠️ ' + (e.message || T('Não foi possível carregar os cursos.'))); }
 }
 
 function camposCurso(c){
   const n = (c && c.names) || {}, a = (c && c.audiences) || {}, d = (c && c.descs) || {};
   return [
+    { id: 'cpt', rotulo: T('Capa em português (cartaz 3:4)'), tipo: 'imagem', atual: c ? urlCapa(capaDe(c, 'pt-BR')) : null, personalizada: c && (c.customCovers || []).includes('pt-BR'), dica: T('Use uma imagem em pé (ex.: 1200 x 1600). Ela é ajustada sozinha.') },
+    { id: 'cen', rotulo: T('Capa em inglês (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('en') ? urlCapa(capaDe(c, 'en')) : null, personalizada: c && (c.customCovers || []).includes('en'), dica: T('Se ficar sem capa própria, usa a capa em português.') },
+    { id: 'ces', rotulo: T('Capa em espanhol (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('es') ? urlCapa(capaDe(c, 'es')) : null, personalizada: c && (c.customCovers || []).includes('es'), dica: T('Se ficar sem capa própria, usa a capa em português.') },
     { id: 'icon', rotulo: T('Ícone (um emoji)'), valor: (c && c.icon) || '📘', max: 4 },
     { id: 'pt', rotulo: T('Nome em português'), valor: n['pt-BR'] || '', obrigatorio: true, max: 100 },
     { id: 'en', rotulo: T('Nome em inglês'), valor: n.en || '', placeholder: T('Se ficar vazio, usa o nome em português'), max: 100 },
@@ -165,7 +199,9 @@ function camposCurso(c){
     { id: 'des', rotulo: T('Descrição (espanhol)'), tipo: 'textarea', valor: d.es || '' },
   ];
 }
+const capaDe = (c, l) => ((c.customCovers || []).includes(l) ? '/api/capas/' + encodeURIComponent(c.id) + '?lang=' + l + '&v=' + Date.now() : (l === 'pt-BR' ? c.cover : null));
 const corpoCurso = (v) => ({
+  covers: Object.fromEntries([['pt-BR', v.cpt], ['en', v.cen], ['es', v.ces]].filter(([, x]) => x !== undefined)),
   icon: v.icon,
   names: { 'pt-BR': v.pt, en: v.en || v.pt, es: v.es || v.pt },
   audiences: { 'pt-BR': v.apt, en: v.aen || v.apt, es: v.aes || v.apt },
@@ -175,7 +211,12 @@ const corpoCurso = (v) => ({
 async function ownerNewCourse(){
   const v = await eaForm({ titulo: T('Novo curso (produto)'), icone: '📦', texto: T('O curso entra no catálogo como "Em preparação". Você já pode vender e liberar para escolas; o conteúdo das aulas é publicado pela Evolution America.'), campos: camposCurso(null), ok: T('Criar curso') });
   if (!v) return;
-  try { await apiFetch('/owner/catalog', { method: 'POST', body: JSON.stringify(corpoCurso(v)) }); showToast('✅ ' + T('Curso criado no catálogo!')); goToOwnerCourses(); }
+  try {
+    const corpo = corpoCurso(v);
+    const r = await apiFetch('/owner/catalog', { method: 'POST', body: JSON.stringify(corpo) });
+    if (Object.keys(corpo.covers).length) await apiFetch('/owner/catalog/' + encodeURIComponent(r.course.id), { method: 'PUT', body: JSON.stringify({ covers: corpo.covers }) });
+    showToast('✅ ' + T('Curso criado no catálogo!')); goToOwnerCourses();
+  }
   catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
 }
 async function ownerEditCourse(id){
@@ -409,18 +450,12 @@ async function loadSchoolCourses(){
   const el = document.getElementById('school-courses-list'); if (!el) return;
   const d = await atualizaModulos();
   if (!d) { el.innerHTML = ''; return; }
-  el.innerHTML = d.courses.map(c => `
-    <div class="ea-curso-card ${c.enabled && c.ready ? 'ligado' : ''}">
-      <div class="topo"><span class="ic">${esc(c.icon)}</span>${c.ready ? (c.enabled ? `<span class="ea-badge verde">${esc(T('Ligado'))}</span>` : `<span class="ea-badge cinza">${esc(T('Desligado'))}</span>`) : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`}</div>
-      <h3 data-notr>${esc(c.name)}</h3>
-      <div class="pub" data-notr>${esc(c.audience || '')}</div>
-      <p data-notr>${esc(c.desc || '')}</p>
-      <div class="rodape">
-        ${c.ready
-          ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>`
-          : `<span class="ea-dica" style="margin:0;">${esc(T('Contratado. O conteúdo chega em breve.'))}</span>`}
-      </div>
-    </div>`).join('') || `<p class="ea-dica">${esc(T('Sua escola ainda não tem cursos contratados. Fale com a Evolution America.'))}</p>`;
+  el.innerHTML = d.courses.map(c => cartazCurso(c,
+      c.ready
+        ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>`
+        : `<span class="ea-dica" style="margin:0;">${esc(T('Contratado. O conteúdo chega em breve.'))}</span>`,
+      c.ready ? (c.enabled ? `<span class="ea-badge verde">${esc(T('Ligado'))}</span>` : `<span class="ea-badge cinza">${esc(T('Desligado'))}</span>`) : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`,
+      c.enabled && c.ready ? 'ligado' : 'apagado')).join('') || `<p class="ea-dica">${esc(T('Sua escola ainda não tem cursos contratados. Fale com a Evolution America.'))}</p>`;
 }
 async function schoolToggleCourse(id, ligar){
   if (!ligar && !(await eaConfirma(T('Desligar este curso? Turmas e estudantes deixam de vê-lo agora. O progresso fica guardado e volta quando você ligar de novo.'), T('Desligar'), false))) return;

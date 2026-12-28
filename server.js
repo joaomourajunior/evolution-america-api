@@ -33,6 +33,17 @@ function createApp() {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
+  // capas dos cursos (imagens públicas de divulgação, sem dados de ninguém)
+  app.get('/api/capas/:id', async (req, res) => {
+    const db = await require('./db').getDb();
+    const c = (db.data.catalog || []).find((x) => x.id === req.params.id);
+    const cv = (c && c.covers) || {};
+    const v = cv[req.query.lang] || cv['pt-BR'] || cv.en || cv.es;
+    if (!v) return res.status(404).json({ error: 'Endereço não encontrado' });
+    const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(v);
+    res.set('Cache-Control', 'public, max-age=604800, immutable');
+    res.type(m[1]).send(Buffer.from(m[2], 'base64'));
+  });
   app.use('/api/auth', authRoutes);
   app.use('/api/classes', classesRoutes);
   app.use('/api/schools', schoolsRoutes);

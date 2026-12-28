@@ -106,3 +106,20 @@ test('foto do perfil: dono, escola e estudante; bloqueia arquivo que não é ima
   const st = (await request(app).post('/api/students/login').send({ schoolSlug: 'sunrise-academy', username: 'leo', password: 'leo12345' })).body;
   assert.equal((await request(app).put('/api/students/avatar').set('Authorization', 'Bearer ' + st.token).send({ avatar: null })).status, 200);
 });
+
+test('capa do curso: padrão, personalizada por idioma e volta ao padrão', async () => {
+  let c = (await D(request(app).get('/api/owner/catalog'))).body.courses.find((x) => x.id === 'ia-m1');
+  assert.equal(c.cover, 'assets/capas/ia-m1.webp?v=1');
+  const png = 'data:image/png;base64,' + Buffer.from('fakepng').toString('base64');
+  assert.equal((await D(request(app).put('/api/owner/catalog/ia-m1')).send({ covers: { en: png } })).status, 200);
+  c = (await D(request(app).get('/api/owner/catalog')).set('X-Lang', 'en')).body.courses.find((x) => x.id === 'ia-m1');
+  assert.match(c.cover, /^\/api\/capas\/ia-m1\?lang=en&v=\d+$/);
+  const img = await request(app).get(c.cover);
+  assert.equal(img.status, 200); assert.equal(img.headers['content-type'], 'image/png');
+  const pt = (await D(request(app).get('/api/owner/catalog'))).body.courses.find((x) => x.id === 'ia-m1');
+  assert.match(pt.cover, /lang=en/); // sem capa em PT ainda: usa a que existe
+  await D(request(app).put('/api/owner/catalog/ia-m1')).send({ covers: { en: null } });
+  c = (await D(request(app).get('/api/owner/catalog'))).body.courses.find((x) => x.id === 'ia-m1');
+  assert.equal(c.cover, 'assets/capas/ia-m1.webp?v=1');
+  assert.equal((await D(request(app).put('/api/owner/catalog/ia-m1')).send({ covers: { es: 'data:text/html;base64,AAA=' } })).status, 400);
+});

@@ -319,6 +319,18 @@ router.put('/catalog/:id', requireOwner, async (req, res) => {
   if (b.audiences) c.audience = { ...(c.audience || {}), ...textos3(b.audiences, 60) };
   if (typeof b.icon === 'string' && b.icon.trim()) c.icon = S.txt(b.icon, 4);
   if (typeof b.archived === 'boolean') c.archived = b.archived;
+  // capas por idioma: { 'pt-BR': dataUrl | null, en: ..., es: ... } (null = volta para a capa padrão)
+  if (b.covers && typeof b.covers === 'object') {
+    c.covers = c.covers || {};
+    for (const l of ['pt-BR', 'en', 'es']) {
+      if (!(l in b.covers)) continue;
+      const v = b.covers[l];
+      if (v === null || v === '') { delete c.covers[l]; continue; }
+      if (typeof v !== 'string' || v.length > 700000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) return res.status(400).json({ error: 'Imagem muito grande. Use um arquivo menor (até ~500KB).' });
+      c.covers[l] = v;
+    }
+    c.coverV = (c.coverV || 1) + 1;
+  }
   await db.write();
   await logVisit(db, { acao: 'editar_curso', detalhe: 'Curso "' + CAT.nome(c, 'pt-BR') + '" atualizado' + (b.archived === true ? ' (arquivado)' : b.archived === false ? ' (reativado)' : '') });
   res.json({ course: CAT.publico(c, req.lang) });

@@ -45,8 +45,17 @@ function garantirCatalogo(db) {
 const nome = (c, lang) => (c.name && (c.name[lang] || c.name['pt-BR'] || c.name.en)) || c.id;
 const campo = (c, k, lang) => (c[k] && (c[k][lang] || c[k]['pt-BR'] || c[k].en)) || '';
 
+// capa do curso (formato cartaz 3:4): capa enviada pelo dono no idioma pedido > em português > capa padrão do site
+function capaUrl(c, lang) {
+  const cv = c.covers || {};
+  const l = cv[lang] ? lang : (cv['pt-BR'] ? 'pt-BR' : (cv.en ? 'en' : (cv.es ? 'es' : null)));
+  if (l) return '/api/capas/' + encodeURIComponent(c.id) + '?lang=' + l + '&v=' + (c.coverV || 1);
+  return c.builtin ? 'assets/capas/' + c.id + '.webp?v=1' : null;
+}
+
 function publico(c, lang) {
   return {
+    cover: capaUrl(c, lang), customCovers: Object.keys(c.covers || {}),
     id: c.id, icon: c.icon || '📘', builtin: !!c.builtin, ready: !!c.ready, archived: !!c.archived,
     modules: c.modules || [], name: nome(c, lang), audience: campo(c, 'audience', lang), desc: campo(c, 'desc', lang),
     names: c.name || {}, descs: c.desc || {}, audiences: c.audience || {},

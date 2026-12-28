@@ -1100,3 +1100,31 @@ html[data-tema="claro"] .sb-brand img{ filter: drop-shadow(0 6px 12px rgba(16,38
 .avatar-pill .av.foto{ color:transparent; font-size:0; }
 .avatar-pill:hover .av::after{ content:"📷"; position:absolute; inset:0; display:grid; place-items:center; font-size:13px; background:rgba(0,0,0,.45); color:#fff; }
 .ea-foto-prev{ width:120px; height:120px; border-radius:50%; margin:6px auto 14px; background:var(--petrol-900) center/cover no-repeat; border:2px solid var(--gold-2); display:grid; place-items:center; font-size:40px; }
+
+/* =====================================================================
+   CURSOS EM FORMATO DE CARTAZ (capa 3:4)
+   ===================================================================== */
+.ea-grade-cursos{ grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:20px; }
+.ea-cartaz{ display:flex; flex-direction:column; border-radius:18px; overflow:hidden; background: var(--petrol-850); border:1px solid var(--petrol-line); box-shadow: 0 18px 40px -24px rgba(0,0,0,.55); transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
+.ea-cartaz:hover{ transform: translateY(-4px); box-shadow: 0 28px 50px -24px rgba(0,0,0,.6); border-color: rgba(212,175,55,.45); }
+html[data-tema="claro"] .ea-cartaz{ background:#fff; box-shadow: 0 18px 40px -26px rgba(16,38,44,.35); }
+.ea-cartaz-img{ position:relative; aspect-ratio: 3 / 4; background: linear-gradient(160deg, #0f3a45, #0a2a33); }
+.ea-cartaz-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.ea-cartaz-selo{ position:absolute; top:10px; right:10px; }
+.ea-cartaz-selo .ea-badge{ backdrop-filter: blur(6px); background: rgba(255,255,255,.88); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.ea-cartaz-selo .ea-badge.verde{ color:#1f7a52; } .ea-cartaz-selo .ea-badge.ouro{ color:#7d5d0f; } .ea-cartaz-selo .ea-badge.cinza{ color:#4a6267; }
+.ea-cartaz-vazio{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:22px; text-align:center; color:#eaf4f3;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(212,175,55,.22), transparent 60%), linear-gradient(165deg, #12404c, #0a2a33); }
+.ea-cartaz-vazio .ic{ font-size:54px; } .ea-cartaz-vazio b{ font-family: var(--font-display); font-size:22px; }
+.ea-cartaz-vazio small{ color:#f2dea0; font-weight:700; letter-spacing:.5px; } .ea-cartaz-vazio p{ font-size:13px; color:#cbdedc; line-height:1.5; }
+.ea-cartaz-rodape{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:12px 14px; border-top:1px solid var(--petrol-line); font-size:12.5px; color:var(--ink-300); }
+.ea-cartaz-rodape .acoes{ display:flex; gap:6px; flex-wrap:wrap; }
+.ea-cartaz.arquivado{ opacity:.55; }
+.ea-cartaz.apagado .ea-cartaz-img img{ filter: grayscale(.65) brightness(.92); }
+.ea-capa-campo{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.ea-capa-mini{ width:66px; aspect-ratio:3/4; border-radius:10px; background: var(--petrol-900) center/cover no-repeat; border:1px solid var(--petrol-line); display:grid; place-items:center; font-size:22px; flex-shrink:0; }
+.ea-capa-campo .bts{ display:flex; gap:6px; flex-wrap:wrap; }
+@media (max-width: 640px){ .ea-grade-cursos{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:12px; } .ea-cartaz-rodape{ padding:10px; } .ea-cartaz-rodape .ea-cartaz-info{ font-size:11.5px; } }
+@media (max-width: 380px){ .ea-grade-cursos{ grid-template-columns:1fr !important; } }
+.ea-cartaz-selo{ position:static; width:100%; }
+.ea-cartaz-rodape{ row-gap:8px; }
