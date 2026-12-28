@@ -14,7 +14,10 @@ let CURRENT_SCHOOL = null;
 let IS_STUDENT = false;
 let CURRENT_STUDENT = null;
 
-try { AUTH_TOKEN = localStorage.getItem('evo_token') || null; } catch(e) {}
+// link enviado ao estudante/responsável (?entrar=aluno): sempre abre a entrada do Ambiente Virtual do Estudante,
+// mesmo que este aparelho já esteja conectado como escola ou Painel (essa sessão fica guardada, só não entra sozinha)
+const ENTRAR_ALUNO = new URLSearchParams(location.search).get('entrar') === 'aluno';
+try { AUTH_TOKEN = ENTRAR_ALUNO ? null : (localStorage.getItem('evo_token') || null); } catch(e) {}
 
 async function apiFetch(path, options = {}) {
   const res = await fetch(API_BASE_URL + path, {
@@ -615,7 +618,7 @@ async function initApp(){
     // se já existir um token salvo de uma sessão anterior, tenta entrar direto
     let sess = null;
     try { sess = JSON.parse(sessionStorage.getItem('evo_sess') || 'null'); } catch(e) {}
-    if (sess && sess.token && (sess.papel === 'owner' || sess.papel === 'student')) {
+    if (sess && sess.token && ((sess.papel === 'owner' && !ENTRAR_ALUNO) || sess.papel === 'student')) {
       AUTH_TOKEN = sess.token;
       try {
         if (sess.papel === 'owner') {
