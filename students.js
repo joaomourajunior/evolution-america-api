@@ -280,7 +280,9 @@ router.post('/prova/:m', requireStudentAuth, async (req, res) => {
 // GET /api/students/boletim — notas, média, conceito, medalhas, sequência e certificado
 router.get('/boletim', requireStudentAuth, async (req, res) => {
   const b = AV.boletim(req.student, disp(req), req.lang);
-  if (b.elegivel && !req.student.cert) { AV.emitirCertificado(req.student, req.school, b); await req.db.write(); b.certificado = req.student.cert; }
+  const antes = JSON.stringify(req.student.certs || {}) + (req.student.cert ? 1 : 0);
+  AV.emitirCertificado(req.student, req.school, b);
+  if (antes !== JSON.stringify(req.student.certs || {}) + (req.student.cert ? 1 : 0)) { await req.db.write(); b.certificado = req.student.cert || null; b.certificados = Object.values(req.student.certs || {}); }
   res.json({ boletim: b, aluno: { nome: req.student.name }, escola: { nome: req.school.name } });
 });
 

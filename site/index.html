@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=14">
+<link rel="stylesheet" href="assets/estilo.css?v=16">
 </head>
 <body>
 
@@ -784,6 +784,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     </div>
     <nav class="sb-nav">
       <button class="sb-item active" data-snav="dashboard" onclick="goToStudentDashboard()"><span class="ic">🎮</span><span class="label">Minha Trilha</span></button>
+      <button class="sb-item" data-snav="boletim" onclick="goToBoletim()"><span class="ic">📒</span><span class="label">Meu boletim</span></button>
       <button class="sb-item" data-snav="tickets" onclick="goToStudentTickets()"><span class="ic">🎫</span><span class="label">Minhas Dúvidas</span></button>
     </nav>
     <div class="sb-foot">
@@ -851,6 +852,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       </section>
 
       <!-- ========== TELA: MINHAS DÚVIDAS (TICKETS) ========== -->
+      <section id="student-view-boletim" class="subview" style="display:none;"></section>
       <section id="student-view-tickets" class="subview" style="display:none;">
         <div class="page-head">
           <div class="eyebrow">Suporte</div>
@@ -875,13 +877,14 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=10"></script>
+<script src="assets/textos.js?v=13"></script>
 <script src="assets/i18n.js?v=5"></script>
 <script src="jspdf.umd.min.js"></script>
-<script src="assets/app.js?v=7"></script>
-<script src="assets/gestao.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
+<script src="assets/gestao.js?v=8"></script>
 <script src="assets/voz.js?v=3"></script>
 <script src="assets/tlt.js?v=4"></script>
+<script src="assets/aprender.js?v=2"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
 </body>
 </html>

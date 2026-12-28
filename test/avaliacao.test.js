@@ -92,3 +92,11 @@ test('certificado: com todos os módulos liberados aprovados, emite código conf
   assert.equal(v.valido, true); assert.equal(v.nome, 'Bia'); assert.equal(v.conceito, 'A');
   assert.equal((await request(app).get('/api/certificados/AAAAA-BBBBB')).status, 404);
 });
+
+test('certificado por curso: IA Explorer concluído gera diploma próprio com código', async () => {
+  const b = (await S(request(app).get('/api/students/boletim'))).body.boletim;
+  const m1 = b.modulos.find((m) => m.id === 'm1');
+  assert.equal(m1.elegivel, true); assert.equal(m1.media, 93); assert.match(m1.certificado.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/);
+  const v = (await request(app).get('/api/certificados/' + m1.certificado.codigo)).body;
+  assert.match(v.curso, /IA Explorer/);
+});

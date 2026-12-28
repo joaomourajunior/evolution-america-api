@@ -149,8 +149,17 @@ function boletim(st, disp, lang) {
     });
     const p = (st.cp || {})[chaveProva(m.id)];
     const legado = (st.assessments || {})[m.id];
+    // nota do curso: melhores notas dos checkpoints (peso 1) + prova do módulo (peso 2)
+    let sc = 0, pc = 0;
+    aulas.forEach((a) => { if (a.melhor != null) { sc += a.melhor; pc += 1; } });
+    const provaMelhor = p ? p.melhor : (legado && legado.score != null ? legado.score : null);
+    if (provaMelhor != null) { sc += provaMelhor * PESO_PROVA; pc += PESO_PROVA; }
+    const mediaCurso = pc ? Math.round(sc / pc) : null;
+    const provaOk = !!((p && p.aprovado) || (legado && legado.passed));
     return {
       id: m.id, nome: rotuloNivel(m, lang), aulas,
+      media: mediaCurso, conceito: conceitoDe(mediaCurso), elegivel: provaOk && mediaCurso != null && mediaCurso >= MINIMA,
+      certificado: (st.certs || {})[m.id] || null,
       prova: { liberada: provaLiberada(st, m.id, disp), melhor: p ? p.melhor : (legado && legado.score != null ? legado.score : null), tentativas: p ? p.tentativas.length : 0, aprovado: !!((p && p.aprovado) || (legado && legado.passed)), reforco: !!(p && p.reforco) },
     };
   });
@@ -161,9 +170,10 @@ function boletim(st, disp, lang) {
   });
   const media = peso ? Math.round(soma / peso) : null;
   const provasOk = modulos.length > 0 && modulos.every((m) => m.prova.aprovado);
-  const conceito = media == null ? null : media >= 90 ? 'A' : media >= 80 ? 'B' : media >= MINIMA ? 'C' : 'D';
-  return { minima: MINIMA, pesoProva: PESO_PROVA, modulos, media, conceito, elegivel: provasOk && media != null && media >= MINIMA, sequencia: sequencia(st), medalhas: medalhas(st, modulos), certificado: st.cert || null };
+  const conceito = conceitoDe(media);
+  return { minima: MINIMA, pesoProva: PESO_PROVA, modulos, media, conceito, elegivel: provasOk && media != null && media >= MINIMA, sequencia: sequencia(st), medalhas: medalhas(st, modulos), certificado: st.cert || null, certificados: Object.values(st.certs || {}) };
 }
+function conceitoDe(m) { return m == null ? null : m >= 90 ? 'A' : m >= 80 ? 'B' : m >= MINIMA ? 'C' : 'D'; }
 function sequencia(st) {
   const dias = new Set(st.dias || []);
   let n = 0; const d = new Date();
@@ -189,11 +199,25 @@ function medalhas(st, modulos) {
   modulos.filter((x) => x.prova.aprovado).forEach((x) => m.push('modulo-' + x.id));
   return m;
 }
+const novoCodigo = () => crypto.randomBytes(5).toString('hex').toUpperCase().match(/.{1,5}/g).join('-');
+// um certificado para cada curso concluído (curso = nível da trilha: IA Explorer, IA Builder...)
+function emitirCertificadosCursos(st, escola, b) {
+  st.certs = st.certs || {};
+  const novos = [];
+  b.modulos.forEach((m) => {
+    if (m.elegivel && !st.certs[m.id]) {
+      st.certs[m.id] = { codigo: novoCodigo(), curso: m.id, cursoNome: m.nome, em: new Date().toISOString(), media: m.media, conceito: m.conceito, escola: escola.name };
+      m.certificado = st.certs[m.id]; novos.push(st.certs[m.id]);
+    }
+  });
+  return novos;
+}
 function emitirCertificado(st, escola, b) {
+  emitirCertificadosCursos(st, escola, b);
   if (st.cert || !b.elegivel) return st.cert || null;
-  st.cert = { codigo: crypto.randomBytes(5).toString('hex').toUpperCase().match(/.{1,5}/g).join('-'), em: new Date().toISOString(), media: b.media, conceito: b.conceito, escola: escola.name };
+  st.cert = { codigo: novoCodigo(), em: new Date().toISOString(), media: b.media, conceito: b.conceito, escola: escola.name };
   st.certificateIssuedAt = st.certificateIssuedAt || st.cert.em;
   return st.cert;
 }
 
-module.exports = { MINIMA, TENTATIVAS, BANCO, POR_AULA, situacaoAula, provaLiberada, novaTentativa, corrigir, revisou, podeTentar, boletim, emitirCertificado, marcaDia, chaveProva, aulaOk, reg };
+module.exports = { emitirCertificadosCursos, MINIMA, TENTATIVAS, BANCO, POR_AULA, situacaoAula, provaLiberada, novaTentativa, corrigir, revisou, podeTentar, boletim, emitirCertificado, marcaDia, chaveProva, aulaOk, reg };

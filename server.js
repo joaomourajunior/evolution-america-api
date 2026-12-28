@@ -54,6 +54,8 @@ function createApp() {
     if (!/^[0-9A-F]{5}-[0-9A-F]{5}$/.test(cod)) return res.status(404).json({ error: 'Certificado não encontrado' });
     const db = await require('./db').getDb();
     for (const sc of db.data.schools) for (const c of sc.classes) for (const st of c.students) {
+      const c1 = Object.values(st.certs || {}).find((c) => c.codigo === cod);
+      if (c1) return res.json({ valido: true, nome: st.name, escola: sc.name, media: c1.media, conceito: c1.conceito, emitido: c1.em, curso: 'Evolution America — ' + c1.cursoNome });
       if (st.cert && st.cert.codigo === cod) return res.json({ valido: true, nome: st.name, escola: sc.name, media: st.cert.media, conceito: st.cert.conceito, emitido: st.cert.em, curso: 'Evolution America — Inteligência Artificial' });
     }
     res.status(404).json({ error: 'Certificado não encontrado' });

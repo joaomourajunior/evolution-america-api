@@ -2231,7 +2231,7 @@ async function loadStudentProfile(){
 
     document.getElementById('student-progress-summary').innerHTML = `
       <div><b>${data.student.overallPercent}%</b>Aproveitamento geral</div>
-      <div><b>${MODULE_LABELS[data.student.enrolledModule]}</b>Fase atual</div>
+      <div><b>${MODULE_LABELS[data.student.enrolledModule]}</b>Curso atual</div>
     `;
 
     renderGamePath(data.modules);

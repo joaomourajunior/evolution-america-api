@@ -375,6 +375,15 @@ async function atualizaModulos(){
 const _renderCourseOrig = renderCourse;
 renderCourse = function(){
   _renderCourseOrig();
+  // estrutura: cada nível é um CURSO; dentro dele, o módulo com a sua trilha de aulas
+  const st = document.querySelector('#view-course .stats div:first-child');
+  if (st) st.innerHTML = `<b>${COURSE.modules.length}</b>${esc(T('Cursos'))}`;
+  document.querySelectorAll('#trail-list .trail-item').forEach((item, idx) => {
+    const m = COURSE.modules[idx]; if (!m) return;
+    const tag = item.querySelector('.lvl-tag'), h4 = item.querySelector('h4');
+    if (tag) tag.textContent = T('Curso {n}', { n: idx + 1 }) + ' · ' + m.levelLabel + (m.ageRange ? ' · ' + m.ageRange : '');
+    if (h4) h4.textContent = T('Módulo 1') + ' · ' + m.title;
+  });
   document.querySelectorAll('#trail-list .trail-item').forEach((item, idx) => {
     const m = COURSE.modules[idx]; if (!m || moduloLiberado(m.id)) return;
     item.classList.add('ea-nao-liberado');
@@ -395,6 +404,8 @@ goToModule = function(idx){
 const _renderHubOrig = renderHub;
 renderHub = function(){
   _renderHubOrig();
+  const sp = document.querySelector('#course-grid .course-card .course-meta span');
+  if (sp) sp.textContent = '📦 ' + T('{n} cursos', { n: COURSE.modules.length });
   const card = document.querySelector('#course-grid .new-course');
   if (card) {
     const admin = CURRENT_USER && CURRENT_USER.role === 'admin';
