@@ -20,7 +20,7 @@ before(async () => { const orig = console.log; console.log = (...a) => { logs +=
 
 test('a senha publicada do dono deixa de valer; a provisória sai só no log e exige troca', async () => {
   assert.equal((await request(app).post('/api/owner/login').send({ username: 'owner.master', password: 'trocar-esta-senha-2026' })).status, 401);
-  const prov = (logs.match(/\n\s+([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}7)\n/) || [])[1];
+  const prov = (logs.match(/\[SENHA-DO-DONO\] usuario: owner\.master \| senha provisoria: ([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}7) \|/) || [])[1];
   assert.ok(prov, 'senha provisória no log');
   const o = (await request(app).post('/api/owner/login').send({ username: 'owner.master', password: prov })).body;
   assert.equal(o.mustChangePassword, true);

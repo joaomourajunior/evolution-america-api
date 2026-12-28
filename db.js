@@ -65,19 +65,34 @@ async function seedIfEmpty() {
   // mostra UMA vez nos Deploy Logs do Railway e exige a troca no primeiro acesso.
   const envPw = process.env.OWNER_PASSWORD;
   const envOk = envPw && !ehSenhaPublica(envPw);
+  let avisouAgora = false;
   if (!db.data.owner) {
     const prov = envOk ? envPw : (PRODUCAO ? senhaProvisoria() : 'trocar-esta-senha-2026');
     db.data.owner = { username: 'owner.master', passwordHash: hash(prov), mustChangePassword: !envOk && PRODUCAO };
-    if (!envOk && PRODUCAO) avisoSenha(prov, 'criada');
+    if (!envOk && PRODUCAO) { avisoSenha(prov, 'criada'); avisouAgora = true; }
     changed = true;
   } else if (PRODUCAO && !db.data.owner.pwChecked && hashEhPublico(db.data.owner.passwordHash)) {
     const prov = envOk ? envPw : senhaProvisoria();
     db.data.owner.passwordHash = hash(prov);
     db.data.owner.mustChangePassword = !envOk;
-    if (!envOk) avisoSenha(prov, 'trocada (a antiga estava publicada no GitHub)');
+    if (!envOk) { avisoSenha(prov, 'trocada (a antiga estava publicada no GitHub)'); avisouAgora = true; }
     changed = true;
   }
   if (PRODUCAO && db.data.owner && !db.data.owner.pwChecked) { db.data.owner.pwChecked = true; changed = true; }
+  // Variável OWNER_PASSWORD (criada pelo dono no Railway): vale uma vez para cada valor novo.
+  // Depois, se o dono trocar a senha pelo painel, a do painel continua valendo até ele mudar o valor da variável.
+  if (db.data.owner && envOk) {
+    const marca = crypto.createHash('sha256').update('evo-owner:' + envPw).digest('hex');
+    if (db.data.owner.envMarca !== marca) {
+      db.data.owner.passwordHash = hash(envPw); db.data.owner.mustChangePassword = false; db.data.owner.envMarca = marca; changed = true;
+      console.log('[SENHA-DO-DONO] A senha do dono (owner.master) agora é a da variável OWNER_PASSWORD do Railway.');
+    }
+  } else if (PRODUCAO && db.data.owner && db.data.owner.mustChangePassword && !avisouAgora) {
+    // enquanto o dono não criar a senha dele, cada reinício mostra uma provisória nova (a anterior deixa de valer)
+    const prov = senhaProvisoria();
+    db.data.owner.passwordHash = hash(prov); changed = true;
+    avisoSenha(prov, 'renovada (a anterior deixou de valer)');
+  }
 
   // Escolas de demonstração (Colégio Atlas e Instituto Nova Era): só fora de produção,
   // ou se a variável SEED_DEMO=1 for criada no Railway.
@@ -171,12 +186,8 @@ function senhaProvisoria() {
   return bloco() + '-' + bloco() + '-' + bloco() + '7';
 }
 function avisoSenha(prov, como) {
-  console.log('==================== EVOLUTION AMÉRICA ====================');
-  console.log('Senha provisória do dono (owner.master) ' + como + ':');
-  console.log('   ' + prov);
-  console.log('Entre no Painel Evolution com ela: o sistema vai pedir para criar a sua senha.');
-  console.log('Ela aparece só desta vez. Não compartilhe este log.');
-  console.log('============================================================');
+  // uma linha só, fácil de achar no Railway: busque por SENHA-DO-DONO
+  console.log('[SENHA-DO-DONO] usuario: owner.master | senha provisoria: ' + prov + ' | ' + como + ' | no 1o acesso o sistema pede para criar a sua senha. Nao compartilhe este log.');
 }
 
 // Cópia de segurança diária em DATA_DIR/backups (guarda as 14 mais recentes)

@@ -3,7 +3,7 @@
 'use strict';
 const bcrypt = require('bcryptjs');
 
-const PRODUCAO = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT || !!process.env.RAILWAY_ENVIRONMENT_NAME;
+const PRODUCAO = process.env.NODE_ENV === 'production' || ['RAILWAY_ENVIRONMENT', 'RAILWAY_ENVIRONMENT_NAME', 'RAILWAY_PROJECT_ID', 'RAILWAY_SERVICE_ID', 'RAILWAY_DEPLOYMENT_ID'].some((v) => !!process.env[v]);
 
 // Senhas que já foram publicadas no repositório: nunca valem em produção.
 const SENHAS_PUBLICAS = ['trocar-esta-senha-2026', 'demo1234'];
