@@ -1373,3 +1373,8 @@ html[data-tema="claro"] #ea-passos{ background:#fff; box-shadow:0 10px 26px -18p
 #ea-passos .ps.feita span{ background:#3fae7a; border-color:#3fae7a; color:#fff; }
 #ea-passos .ps-seta{ flex:0 0 14px; height:2px; background:rgba(212,175,55,.5); }
 #ea-passos .ps-nav{ display:flex; justify-content:space-between; gap:10px; margin-top:10px; }
+/* marca na lateral: imagem nítida e subtítulo em texto real (sempre legível) */
+.sb-brand .sb-logo-full{ max-width:100%; image-rendering:auto; filter:drop-shadow(0 3px 6px rgba(0,0,0,.28)); }
+.sb-brand .sb-sub{ display:block; padding-left:34%; margin-top:2px; font-family:var(--font-body); font-weight:800; font-size:11px; letter-spacing:2.2px; color:#e3c25e; text-align:center; }
+html[data-tema="claro"] .sb-brand .sb-sub{ color:#9a7414; }
+.sb-brand .sb-sub{ margin-top:-6.5%; padding-left:36%; padding-right:2%; font-size:10.5px; letter-spacing:1.5px; white-space:nowrap; position:relative; }
