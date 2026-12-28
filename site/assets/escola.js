@@ -8,6 +8,13 @@
   const L = (window.EA && EA.lang) || 'pt-BR';
   const D = {
     secretaria: ['Secretaria', 'Front office', 'Secretaría'],
+    comoMat: ['Como matricular e dar o acesso (passo a passo)', 'How to enroll and give access (step by step)', 'Cómo matricular y dar el acceso (paso a paso)'],
+    g1: ['Crie a turma (uma vez só). Ex.: "5º ano A · Manhã".', 'Create the class (only once). E.g. "Grade 5 A · Morning".', 'Crea el grupo (una sola vez). Ej.: "5º A · Mañana".'],
+    g2: ['Em ➕ Matricular, preencha o nome do estudante, a turma e, se quiser, o responsável com o WhatsApp.', 'In ➕ Enroll, fill in the student name, the class and, if you want, the guardian with WhatsApp.', 'En ➕ Matricular, completa el nombre del estudiante, el grupo y, si quieres, el responsable con WhatsApp.'],
+    g3: ['Toque em "Matricular e gerar acesso": a plataforma cria o login e uma senha provisória e monta a mensagem pronta.', 'Tap “Enroll and create access”: the platform creates the login and a temporary password and writes the message.', 'Toca “Matricular y generar acceso”: la plataforma crea el usuario y una contraseña provisional y arma el mensaje.'],
+    g4: ['Envie pelo 💬 WhatsApp (ou copie). O estudante entra no Ambiente Virtual do Estudante e, no 1º acesso, cria a própria senha.', 'Send it via 💬 WhatsApp (or copy). The student enters the Student Virtual Environment and creates their own password on first sign-in.', 'Envíalo por 💬 WhatsApp (o cópialo). El estudiante entra al Entorno Virtual del Estudiante y, en el 1er acceso, crea su contraseña.'],
+    g5: ['Esqueceu a senha? Em 👥 Estudantes, toque em 🔑 Nova senha: a escola gera outra provisória e envia de novo.', 'Forgot the password? In 👥 Students, tap 🔑 New password: the school creates another temporary one and sends it again.', '¿Olvidó la contraseña? En 👥 Estudiantes, toca 🔑 Nueva contraseña: la escuela genera otra provisional y la envía de nuevo.'],
+    passo1: ['Primeiro passo: criar a turma', 'First step: create the class', 'Primer paso: crear el grupo'], turmaPadrao1: ['Turma 1', 'Class 1', 'Grupo 1'], criarSeguir: ['Criar turma e seguir', 'Create class and continue', 'Crear grupo y seguir'],
     conversas: ['Conversas', 'Messages', 'Conversaciones'],
     secLead: ['Matrículas, responsáveis, cursos de cada turma e de cada estudante, e o link de inscrição da escola.', 'Enrollments, guardians, courses per class and per student, and the school sign-up link.', 'Matrículas, responsables, cursos de cada grupo y de cada estudiante, y el enlace de inscripción de la escuela.'],
     abaMat: ['➕ Matricular', '➕ Enroll', '➕ Matricular'], abaEst: ['👥 Estudantes', '👥 Students', '👥 Estudiantes'], abaIns: ['📝 Inscrições', '📝 Sign-ups', '📝 Inscripciones'], abaTur: ['🏫 Turmas e cursos', '🏫 Classes and courses', '🏫 Grupos y cursos'],
@@ -31,7 +38,7 @@
     cursosTurma: ['Cursos da turma', 'Class courses', 'Cursos del grupo'], salvar: ['Salvar', 'Save', 'Guardar'], salvo: ['Salvo!', 'Saved!', '¡Guardado!'], alunos: ['estudantes', 'students', 'estudiantes'], semProf: ['Nenhum professor cadastrado na equipe.', 'No teachers in the team yet.', 'Ningún profesor en el equipo.'],
     acessoPronto: ['Acesso pronto para enviar', 'Access ready to send', 'Acceso listo para enviar'], paraAluno: ['Para o estudante', 'For the student', 'Para el estudiante'], paraResp: ['Para o responsável', 'For the guardian', 'Para el responsable'],
     whats: ['💬 WhatsApp', '💬 WhatsApp', '💬 WhatsApp'], copiarMsg: ['📋 Copiar mensagem', '📋 Copy message', '📋 Copiar mensaje'], pronto: ['Pronto', 'Done', 'Listo'], copiado: ['Copiado!', 'Copied!', '¡Copiado!'],
-    msgAluno: ['Olá, {nome}! Sua matrícula na {escola} está pronta na plataforma Evolution America.\n\n🔗 Entre por aqui: {link}\n👤 Usuário: {u}\n🔑 Senha provisória: {s}\n\nNo 1º acesso você cria a sua própria senha. Bons estudos! 🚀', 'Hi, {nome}! Your enrollment at {escola} is ready on the Evolution America platform.\n\n🔗 Sign in here: {link}\n👤 Username: {u}\n🔑 Temporary password: {s}\n\nOn your first sign-in you create your own password. Enjoy learning! 🚀', '¡Hola, {nome}! Tu matrícula en {escola} está lista en la plataforma Evolution America.\n\n🔗 Entra aquí: {link}\n👤 Usuario: {u}\n🔑 Contraseña provisional: {s}\n\nEn el 1er acceso creas tu propia contraseña. ¡Buenos estudios! 🚀'],
+    msgAluno: ['Olá, {nome}! Sua matrícula na {escola} está pronta na plataforma Evolution America.\n\n🎓 Ambiente Virtual do Estudante: {link}\n👤 Usuário: {u}\n🔑 Senha provisória: {s}\n\nNo 1º acesso você cria a sua própria senha. Se esquecer, a escola gera uma nova. Bons estudos! 🚀', 'Hi, {nome}! Your enrollment at {escola} is ready on the Evolution America platform.\n\n🎓 Student Virtual Environment: {link}\n👤 Username: {u}\n🔑 Temporary password: {s}\n\nOn your first sign-in you create your own password. If you forget it, the school creates a new one. Enjoy learning! 🚀', '¡Hola, {nome}! Tu matrícula en {escola} está lista en la plataforma Evolution America.\n\n🎓 Entorno Virtual del Estudiante: {link}\n👤 Usuario: {u}\n🔑 Contraseña provisional: {s}\n\nEn el 1er acceso creas tu propia contraseña. Si la olvidas, la escuela genera una nueva. ¡Buenos estudios! 🚀'],
     msgResp: ['Olá, {nome}! Este é o seu acesso de responsável por {aluno} na {escola} (plataforma Evolution America).\n\n🔗 Entre por aqui: {link}\n👤 Usuário: {u}\n🔑 Senha provisória: {s}\n\nLá você acompanha o boletim, recebe os avisos da turma e conversa com a escola. No 1º acesso você cria a sua senha.', 'Hi, {nome}! This is your guardian access for {aluno} at {escola} (Evolution America platform).\n\n🔗 Sign in here: {link}\n👤 Username: {u}\n🔑 Temporary password: {s}\n\nThere you follow the report card, get class notices and talk to the school. On your first sign-in you create your password.', '¡Hola, {nome}! Este es tu acceso de responsable de {aluno} en {escola} (plataforma Evolution America).\n\n🔗 Entra aquí: {link}\n👤 Usuario: {u}\n🔑 Contraseña provisional: {s}\n\nAllí sigues el boletín, recibes los avisos del grupo y conversas con la escuela. En el 1er acceso creas tu contraseña.'],
     msgLink: ['Olá! Faça aqui o pedido de matrícula na {escola} (plataforma Evolution America): {link}', 'Hi! Request enrollment at {escola} here (Evolution America platform): {link}', '¡Hola! Haz aquí el pedido de matrícula en {escola} (plataforma Evolution America): {link}'],
     senhaQ: ['Gerar uma senha provisória nova para {n}? A anterior deixa de valer.', 'Create a new temporary password for {n}? The old one stops working.', '¿Generar una contraseña provisional nueva para {n}? La anterior deja de valer.'], gerar: ['Gerar', 'Create', 'Generar'],
@@ -121,11 +128,21 @@
     if (!r) return null;
     try { const x = await apiFetch('/secretaria/turmas', { method: 'POST', body: JSON.stringify({ nome: r.nome }) }); await carregaSec(); return x.turma; } catch (err) { erro(err); return null; }
   }
+  // passo a passo curto, sempre à vista na hora de matricular
+  function guia() {
+    return `<details class="es-card es-guia" ${SEC.estudantes.length ? '' : 'open'}><summary>📘 ${e(t('comoMat'))}</summary><ol>
+      <li>${e(t('g1'))}</li><li>${e(t('g2'))}</li><li>${e(t('g3'))}</li><li>${e(t('g4'))}</li><li>${e(t('g5'))}</li></ol></details>`;
+  }
   function abaMat() {
     const c = document.getElementById('es-corpo');
-    if (!SEC.turmas.length) { c.innerHTML = `<div class="es-card"><p>${e(t('semTurma'))}</p><button type="button" class="btn-primary" data-a="nt">${e(t('novaTurma'))}</button></div>`; c.querySelector('[data-a="nt"]').onclick = async () => { if (await novaTurma()) desenhaSec(); }; return; }
+    if (!SEC.turmas.length) {
+      c.innerHTML = guia() + `<form class="es-card es-form" data-a="t1"><h3 style="margin:0 0 6px;">1️⃣ ${e(t('passo1'))}</h3><p class="ea-dica" style="margin:0 0 10px;">${e(t('semTurma'))}</p>
+        <div class="es-linha"><div class="field"><label>${e(t('nomeTurma'))} *</label><input name="nome" maxlength="100" value="${e(t('turmaPadrao1'))}"></div><button type="submit" class="btn-primary">${e(t('criarSeguir'))}</button></div></form>`;
+      c.querySelector('[data-a="t1"]').onsubmit = async (ev) => { ev.preventDefault(); const n = ev.target.nome.value.trim(); if (!n) return; try { await apiFetch('/secretaria/turmas', { method: 'POST', body: JSON.stringify({ nome: n }) }); await carregaSec(); desenhaSec(); showToast('✅ ' + n); } catch (err) { erro(err); } };
+      return;
+    }
     const t0 = SEC.turmas[0];
-    c.innerHTML = `<form class="es-card es-form" autocomplete="off">
+    c.innerHTML = guia() + `<form class="es-card es-form" autocomplete="off">
       <div class="field"><label>${e(t('nomeEst'))} *</label><input name="nome" maxlength="120" required></div>
       <div class="es-linha"><div class="field"><label>${e(t('turma'))} *</label><select name="turma">${optsTurma(t0.id)}</select></div><button type="button" class="btn-ghost mini" data-a="nt">${e(t('novaTurma'))}</button></div>
       <div class="field"><label>${e(t('cursos'))}</label>${checksCursos(t0.cursos, 'curso')}<div class="ea-dica">${e(t('cursosDica'))}</div></div>

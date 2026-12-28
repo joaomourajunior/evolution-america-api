@@ -202,7 +202,7 @@ function toggleStudentMode(){
   if(OWNER_FORM_MODE){ OWNER_FORM_MODE = false; } // modos são mutuamente exclusivos
   document.getElementById('login-school-field').style.display = 'block';
   document.getElementById('login-forgot-row').style.display = STUDENT_LOGIN_MODE ? 'none' : 'block';
-  document.getElementById('login-title').textContent = STUDENT_LOGIN_MODE ? 'Área do Estudante' : 'Acessar plataforma';
+  document.getElementById('login-title').textContent = STUDENT_LOGIN_MODE ? 'Ambiente Virtual do Estudante' : 'Acessar plataforma';
   document.getElementById('login-lead').textContent = STUDENT_LOGIN_MODE ? 'Entre com o usuário e senha que sua escola te deu.' : 'Selecione sua escola e entre com suas credenciais.';
   document.getElementById('login-username-label').textContent = 'Usuário';
   const userInput = document.getElementById('login-username');
@@ -211,9 +211,9 @@ function toggleStudentMode(){
   userInput.value = '';
   passInput.value = '';
   const btn = document.getElementById('login-submit-btn');
-  btn.textContent = STUDENT_LOGIN_MODE ? 'Entrar na Área do Estudante' : 'Entrar na Plataforma Administrativa';
+  btn.textContent = STUDENT_LOGIN_MODE ? 'Entrar no Ambiente Virtual do Estudante' : 'Entrar na Plataforma Administrativa';
   btn.onclick = STUDENT_LOGIN_MODE ? doStudentLogin : doLogin;
-  document.getElementById('student-mode-toggle').textContent = STUDENT_LOGIN_MODE ? '← Voltar (sou professor/direção)' : '🎓 Sou estudante';
+  document.getElementById('student-mode-toggle').textContent = STUDENT_LOGIN_MODE ? '← Voltar (sou professor/direção)' : '🎓 Ambiente Virtual do Estudante';
 }
 
 async function doStudentLogin(){
@@ -232,11 +232,11 @@ async function doStudentLogin(){
     window.__ultimoLogin = data;
     guardaSessao('student');
   }catch(err){
-    btn.disabled = false; btn.textContent = 'Entrar na Área do Estudante';
+    btn.disabled = false; btn.textContent = 'Entrar no Ambiente Virtual do Estudante';
     showToast('⚠️ ' + (err.message || 'Usuário ou senha inválidos.'));
     return;
   }
-  btn.disabled = false; btn.textContent = 'Entrar na Área do Estudante';
+  btn.disabled = false; btn.textContent = 'Entrar no Ambiente Virtual do Estudante';
   document.getElementById('view-login').classList.remove('active');
   document.getElementById('view-student-shell').classList.add('active');
   await goToStudentDashboard();
@@ -245,7 +245,7 @@ async function doStudentLogin(){
 
 function toggleOwnerMode(){
   OWNER_FORM_MODE = !OWNER_FORM_MODE;
-  if(STUDENT_LOGIN_MODE){ STUDENT_LOGIN_MODE = false; document.getElementById('student-mode-toggle').textContent = '🎓 Sou estudante'; }
+  if(STUDENT_LOGIN_MODE){ STUDENT_LOGIN_MODE = false; document.getElementById('student-mode-toggle').textContent = '🎓 Ambiente Virtual do Estudante'; }
   document.getElementById('login-school-field').style.display = OWNER_FORM_MODE ? 'none' : 'block';
   document.getElementById('login-forgot-row').style.display = OWNER_FORM_MODE ? 'none' : 'block';
   document.getElementById('login-title').textContent = OWNER_FORM_MODE ? 'Acesso — Painel Evolution' : 'Acessar plataforma';

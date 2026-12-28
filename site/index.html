@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=25">
+<link rel="stylesheet" href="assets/estilo.css?v=26">
 </head>
 <body>
 
@@ -65,7 +65,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         🔎 <strong style="color:var(--gold-1)">Modo demonstração:</strong> este login é apenas visual. Cada escola cadastrada terá seu próprio acesso isolado, sem visibilidade sobre dados de outras instituições.
       </div>
       <div style="text-align:center;margin-top:10px;">
-        <button type="button" id="student-mode-toggle" onclick="toggleStudentMode()" style="background:none;border:none;color:var(--ink-300);font-size:12.5px;font-weight:600;padding:4px 8px;text-decoration:underline;">🎓 Sou estudante</button>
+        <button type="button" id="student-mode-toggle" onclick="toggleStudentMode()" style="background:none;border:none;color:var(--ink-300);font-size:12.5px;font-weight:600;padding:4px 8px;text-decoration:underline;">🎓 Ambiente Virtual do Estudante</button>
       </div>
       <div class="login-foot" id="login-foot-toggle" style="cursor:pointer;" title="Acesso ao Painel Evolution">Evolution America © 2026 — Hub Tecnológico</div>
     </div>
@@ -772,6 +772,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     <div class="sb-brand sb-brand-escola">
       <div class="sb-escola-marca"><img id="student-sb-logo" class="sb-escola-img" src="assets/simbolo-icone.webp?v=3" alt=""><span class="sb-escola-sigla" aria-hidden="true"></span></div>
       <b class="sb-escola-titulo" data-notr></b>
+      <small class="sb-ambiente">Ambiente Virtual do Estudante</small>
           </div>
     <div class="sb-school">
       <div class="dot" style="background:#2DD4BF;"></div>
@@ -878,7 +879,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=19"></script>
+<script src="assets/textos.js?v=20"></script>
 <script src="assets/i18n.js?v=5"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=8"></script>
@@ -887,7 +888,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <script src="assets/tlt.js?v=6"></script>
 <script src="assets/aprender.js?v=4"></script>
 <script src="assets/vitrine.js?v=1"></script>
-<script src="assets/escola.js?v=3"></script>
+<script src="assets/escola.js?v=4"></script>
 <script src="assets/qrcode.js?v=1"></script>
 <script src="assets/certificado.js?v=1"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
