@@ -227,7 +227,12 @@ router.delete('/schools/:id', requireOwner, async (req, res) => {
   const school = db.data.schools.find((s) => s.id === Number(req.params.id));
   if (!school) return res.status(404).json({ error: 'Escola não encontrada' });
   db.data.schools = db.data.schools.filter((s) => s.id !== school.id);
-  if (Array.isArray(db.data.conversas)) db.data.conversas = db.data.conversas.filter((c) => c.schoolId !== school.id); // conversas saem junto (LGPD)
+  if (Array.isArray(db.data.conversas)) {
+    // conversas e anexos saem junto (LGPD)
+    const ids = new Set(db.data.conversas.filter((c) => c.schoolId === school.id).map((c) => String(c.id)));
+    try { const pasta = require('path').join(require('./db').DATA_DIR, 'anexos'); fs.readdirSync(pasta).forEach((f) => { if (ids.has(f.split('-')[0])) fs.unlinkSync(require('path').join(pasta, f)); }); } catch (_) {}
+    db.data.conversas = db.data.conversas.filter((c) => c.schoolId !== school.id);
+  }
   await db.write();
   await logVisit(db, { acao: 'excluir_escola', escolaId: school.id, escolaNome: school.name, detalhe: 'Escola excluída pelo dono' });
   res.json({ ok: true });

@@ -315,75 +315,195 @@
   }
 
   /* =====================================================================
-     CONVERSAS (componente único para escola, estudante/responsável e Painel)
+     CONVERSAS no padrão do EVO CRM (escola, estudante/responsável e Painel)
+     Abas: Abertas · ⏳ Aguardando solução · Minhas · Resolvidas · 📢 Turmas. Tudo registrado:
+     respostas citadas, anexos (imagem/PDF) e cada pendência, resolução e reabertura.
      ===================================================================== */
-  // modo: 'escola' | 'aluno' | 'painel'
+  const CV = {
+    abertas: ['Abertas', 'Open', 'Abiertas'], aguardando: ['⏳ Aguardando solução', '⏳ Waiting for solution', '⏳ Esperando solución'], minhas: ['Minhas', 'Mine', 'Mías'], resolvidas: ['Resolvidas', 'Resolved', 'Resueltas'], turmas: ['📢 Turmas', '📢 Classes', '📢 Grupos'],
+    buscar: ['🔎 Buscar conversa', '🔎 Search conversation', '🔎 Buscar conversación'], nada: ['Nenhuma conversa nesta aba.', 'No conversations in this tab.', 'Ninguna conversación en esta pestaña.'],
+    resolver: ['✓ Resolver', '✓ Resolve', '✓ Resolver'], pend: ['⏳ Pendência', '⏳ Pending', '⏳ Pendiente'], reabrir: ['↺ Reabrir', '↺ Reopen', '↺ Reabrir'],
+    pendTit: ['O que está faltando?', 'What is missing?', '¿Qué falta?'], pendTx: ['A conversa vai para ⏳ Aguardando solução, com o seu nome e a hora. Quando o estudante ou a família escrever de novo, ela volta para Abertas sozinha.', 'The conversation goes to ⏳ Waiting for solution, with your name and the time. When the student or family writes again, it returns to Open by itself.', 'La conversación va a ⏳ Esperando solución, con tu nombre y la hora. Cuando el estudiante o la familia escriba de nuevo, vuelve sola a Abiertas.'],
+    marcar: ['Marcar pendência', 'Mark as pending', 'Marcar pendiente'], motivoPh: ['Escreva o que falta…', 'Write what is missing…', 'Escribe lo que falta…'],
+    semResp: ['⏰ sem resposta há {m}', '⏰ no reply for {m}', '⏰ sin respuesta hace {m}'], pendPor: ['⏳ {motivo} · {por} · {quando}', '⏳ {motivo} · {por} · {quando}', '⏳ {motivo} · {por} · {quando}'], resolvidaPor: ['✓ Resolvida por {por} · {quando}', '✓ Resolved by {por} · {quando}', '✓ Resuelta por {por} · {quando}'],
+    responder: ['↩ Responder', '↩ Reply', '↩ Responder'], respondendo: ['Respondendo a {n}', 'Replying to {n}', 'Respondiendo a {n}'], anexar: ['📎 Anexar imagem ou PDF', '📎 Attach image or PDF', '📎 Adjuntar imagen o PDF'],
+    abrirArq: ['Abrir arquivo', 'Open file', 'Abrir archivo'], arqGrande: ['Arquivo muito grande. Use até 4 MB.', 'File too large. Use up to 4 MB.', 'Archivo muy grande. Usa hasta 4 MB.'], arqTipo: ['Envie imagem (JPG, PNG, WEBP) ou PDF.', 'Send an image (JPG, PNG, WEBP) or PDF.', 'Envía imagen (JPG, PNG, WEBP) o PDF.'],
+    min: ['{n} min', '{n} min', '{n} min'], h: ['{n} h', '{n} h', '{n} h'], historico: ['Tudo nesta conversa fica registrado.', 'Everything in this conversation is recorded.', 'Todo en esta conversación queda registrado.'],
+  };
+  const cv = (k, v) => { let s2 = CV[k][I] || CV[k][0]; if (v) Object.keys(v).forEach((n) => { s2 = s2.split('{' + n + '}').join(v[n]); }); return s2; };
+  const tempo = (m) => (m < 60 ? cv('min', { n: m }) : cv('h', { n: Math.floor(m / 60) }));
   function api(modo) {
-    if (modo === 'painel') return { lista: () => apiFetch('/owner/conversas'), abre: (k, d) => apiFetch('/owner/conversas/' + k + (d ? '?depois=' + d : '')), envia: (k, tx) => apiFetch('/owner/conversas/' + k, { method: 'POST', body: JSON.stringify({ texto: tx }) }), chave: (c) => String(c.schoolId) };
-    if (modo === 'aluno') return { lista: () => apiFetch('/students/conversas'), abre: (k, d) => apiFetch('/students/conversas/' + encodeURIComponent(k) + (d ? '?depois=' + d : '')), envia: (k, tx) => apiFetch('/students/conversas/' + encodeURIComponent(k), { method: 'POST', body: JSON.stringify({ texto: tx }) }), chave: (c) => c.chave };
-    return { lista: () => apiFetch('/conversas'), abre: (k, d) => apiFetch('/conversas/' + encodeURIComponent(k) + (d ? '?depois=' + d : '')), envia: (k, tx) => apiFetch('/conversas/' + encodeURIComponent(k), { method: 'POST', body: JSON.stringify({ texto: tx }) }), chave: (c) => c.chave };
+    const enc = encodeURIComponent;
+    if (modo === 'painel') return { base: '/owner/conversas/', lista: () => apiFetch('/owner/conversas'), abre: (k, d) => apiFetch('/owner/conversas/' + k + (d ? '?depois=' + d : '')), envia: (k, b) => apiFetch('/owner/conversas/' + k, { method: 'POST', body: JSON.stringify(b) }), status: (k, b) => apiFetch('/owner/conversas/' + k + '/status', { method: 'POST', body: JSON.stringify(b) }), chave: (c) => String(c.schoolId) };
+    if (modo === 'aluno') return { base: '/students/conversas/', lista: () => apiFetch('/students/conversas'), abre: (k, d) => apiFetch('/students/conversas/' + enc(k) + (d ? '?depois=' + d : '')), envia: (k, b) => apiFetch('/students/conversas/' + enc(k), { method: 'POST', body: JSON.stringify(b) }), chave: (c) => c.chave };
+    return { base: '/conversas/', lista: () => apiFetch('/conversas'), abre: (k, d) => apiFetch('/conversas/' + enc(k) + (d ? '?depois=' + d : '')), envia: (k, b) => apiFetch('/conversas/' + enc(k), { method: 'POST', body: JSON.stringify(b) }), status: (k, b) => apiFetch('/conversas/' + enc(k) + '/status', { method: 'POST', body: JSON.stringify(b) }), chave: (c) => c.chave };
   }
   const ICONE = { aluno: '🎓', resp: '👪', turma: '📢', equipe: '👥', evolution: '⭐' };
-  const CHAT = { modo: null, el: null, atual: null, ultimo: 0, timer: null, lista: [] };
+  const CHAT = { modo: null, el: null, atual: null, ultimo: 0, timer: null, lista: [], aba: 'abertas', busca: '', cita: null, anexo: null, motivos: [], info: null };
   function pararChat() { clearInterval(CHAT.timer); CHAT.timer = null; }
   async function montaChat(el, modo, abrir) {
     pararChat();
-    Object.assign(CHAT, { modo, el, atual: null, ultimo: 0, lista: [] });
+    Object.assign(CHAT, { modo, el, atual: null, ultimo: 0, lista: [], cita: null, anexo: null, info: null, busca: '' });
+    if (modo === 'aluno') CHAT.aba = 'todas'; else if (CHAT.aba === 'todas' || (modo === 'painel' && CHAT.aba === 'turmas')) CHAT.aba = 'abertas';
     el.setAttribute('data-notr', '');
     const lead = modo === 'painel' ? t('painelLead') : t('convLead');
     el.innerHTML = `<div class="es-cab"><div class="tag">💬 ${e(t('conversas'))}</div><h1>${e(t('conversas'))}</h1>${modo !== 'aluno' ? `<p>${e(lead)}</p>` : ''}</div>
-      <div class="cv-caixa"><aside class="cv-lista">${modo === 'escola' ? `<button type="button" class="btn-primary cv-nova">${e(t('nova'))}</button>` : ''}<div class="cv-itens"></div></aside>
+      <div class="cv-caixa"><aside class="cv-lista">
+        ${modo === 'escola' ? `<button type="button" class="btn-primary cv-nova">${e(t('nova'))}</button>` : ''}
+        ${modo !== 'aluno' ? `<div class="cv-abas"></div><input type="search" class="cv-busca" placeholder="${e(cv('buscar'))}">` : ''}
+        <div class="cv-itens"></div></aside>
       <section class="cv-fio"><div class="cv-vazio">💬 ${e(t('escolha'))}</div></section></div>`;
     const nb = el.querySelector('.cv-nova'); if (nb) nb.onclick = novaConversa;
+    const bu = el.querySelector('.cv-busca'); if (bu) bu.oninput = () => { CHAT.busca = bu.value.toLowerCase(); desenhaLista(); };
     await atualizaLista();
     if (abrir) abreConversa(abrir);
-    else if (window.innerWidth > 820 && CHAT.lista[0]) abreConversa(api(modo).chave(CHAT.lista[0]));
+    else if (window.innerWidth > 820) { const f = filtrada()[0]; if (f) abreConversa(api(modo).chave(f)); }
     CHAT.timer = setInterval(() => { if (!document.body.contains(el) || !el.offsetParent) return pararChat(); tick(); }, 6000);
+  }
+  function filtrada() {
+    const A = CHAT.aba, q = CHAT.busca;
+    return CHAT.lista.filter((c) => {
+      const tit = (CHAT.modo === 'painel' ? c.escola : c.titulo) || '';
+      if (q && !(tit + ' ' + (c.sub || '') + ' ' + (c.ultima ? c.ultima.texto : '')).toLowerCase().includes(q)) return false;
+      if (A === 'todas') return true;
+      if (CHAT.modo === 'painel' && !c.ultima && A !== 'abertas') return false;
+      if (A === 'turmas') return c.tipo === 'turma';
+      if (A === 'aguardando') return c.aguardando;
+      if (A === 'minhas') return c.minha && c.status !== 'resolvida';
+      if (A === 'resolvidas') return c.status === 'resolvida';
+      return c.tipo !== 'turma' && c.status === 'aberta';
+    });
   }
   async function atualizaLista() {
     let r; try { r = await api(CHAT.modo).lista(); } catch (err) { return erro(err); }
-    CHAT.lista = r.conversas;
-    const box = CHAT.el.querySelector('.cv-itens'), A = api(CHAT.modo);
-    box.innerHTML = r.conversas.map((c) => {
+    CHAT.lista = r.conversas; CHAT.motivos = r.motivos || CHAT.motivos; CHAT.contas = r.contas || null;
+    desenhaLista(); atualizaSelos();
+  }
+  function desenhaLista() {
+    if (!CHAT.el) return;
+    const abasEl = CHAT.el.querySelector('.cv-abas');
+    if (abasEl && CHAT.contas) {
+      const abas = ['abertas', 'aguardando', 'minhas', 'resolvidas'].concat(CHAT.modo === 'escola' ? ['turmas'] : []);
+      abasEl.innerHTML = abas.map((a) => `<button type="button" class="${CHAT.aba === a ? 'on' : ''} ${a === 'aguardando' && CHAT.contas[a] ? 'alerta' : ''}" data-aba="${a}">${e(cv(a))}${CHAT.contas[a] ? ` <b>${CHAT.contas[a]}</b>` : ''}</button>`).join('');
+      abasEl.querySelectorAll('[data-aba]').forEach((b) => { b.onclick = () => { CHAT.aba = b.dataset.aba; desenhaLista(); }; });
+    }
+    const box = CHAT.el.querySelector('.cv-itens'), A = api(CHAT.modo), itens = filtrada();
+    box.innerHTML = itens.map((c) => {
       const k = A.chave(c), tipo = CHAT.modo === 'painel' ? 'evolution' : c.tipo;
       const tit = CHAT.modo === 'painel' ? c.escola : (c.chave === 'equipe' ? t('equipe') : c.chave === 'evolution' ? t('evolution') : c.titulo);
       const sub = CHAT.modo === 'painel' ? c.cidade : (c.sub || '');
+      const selo = c.status === 'pendente' ? `<span class="cv-st pend">⏳ ${e((c.pend && c.pend.motivo) || '')}</span>` : c.semResposta ? `<span class="cv-st alerta">${e(cv('semResp', { m: tempo(c.esperaMin) }))}</span>` : c.status === 'resolvida' ? `<span class="cv-st ok">✓</span>` : '';
       return `<button type="button" class="cv-item ${String(CHAT.atual) === String(k) ? 'on' : ''}" data-k="${e(k)}"><span class="cv-ic">${ICONE[tipo] || '💬'}</span>
-        <span class="cv-tx"><b>${e(tit)}</b><small>${c.ultima ? e(c.ultima.autor + ': ' + c.ultima.texto) : e(sub)}</small></span>
+        <span class="cv-tx"><b>${e(tit)}</b><small>${c.ultima ? e(c.ultima.autor + ': ' + c.ultima.texto) : e(sub)}</small>${selo}</span>
         <span class="cv-meta">${c.ultima ? `<i>${e(quando(c.ultima.em))}</i>` : ''}${c.naoLidas ? `<em>${c.naoLidas}</em>` : ''}</span></button>`;
-    }).join('');
+    }).join('') || `<p class="ea-dica" style="padding:14px;">${e(cv('nada'))}</p>`;
     box.querySelectorAll('.cv-item').forEach((b) => { b.onclick = () => abreConversa(b.dataset.k); });
-    atualizaSelos();
+  }
+  // anexos protegidos: baixa com o login de quem está vendo
+  async function blobAnexo(k, id) {
+    const r = await fetch(API_BASE_URL + api(CHAT.modo).base + (CHAT.modo === 'painel' ? k : encodeURIComponent(k)) + '/anexo/' + id, { headers: { Authorization: 'Bearer ' + AUTH_TOKEN } });
+    if (!r.ok) throw new Error(); return URL.createObjectURL(await r.blob());
   }
   function bolha(m) {
-    return `<div class="cv-msg ${m.minha ? 'minha' : ''}" data-id="${m.id}">${m.minha ? '' : `<b>${e(m.autor.nome)}${m.autor.papel ? ` <small>· ${e(m.autor.papel)}</small>` : ''}</b>`}<p>${e(m.texto).replace(/\n/g, '<br>')}</p><i>${e(quando(m.em))}</i></div>`;
+    if (m.sistema) return `<div class="cv-evento" data-id="${m.id}"><span>${e(m.texto)} · ${e(m.autor.nome)} · ${e(quando(m.em))}</span></div>`;
+    const cita = m.cita ? `<div class="cv-cita"><b>${e(m.cita.autor)}</b><span>${e(m.cita.texto)}</span></div>` : '';
+    const an = m.anexo ? (/^image\//.test(m.anexo.tipo) ? `<button type="button" class="cv-anx-img" data-anx="${m.id}"><span>🖼️ ${e(m.anexo.nome)}</span></button>` : `<button type="button" class="cv-anx-arq" data-anx="${m.id}">📄 ${e(m.anexo.nome)} · ${Math.ceil(m.anexo.tamanho / 1024)} KB</button>`) : '';
+    return `<div class="cv-msg ${m.minha ? 'minha' : ''}" data-id="${m.id}">${m.minha ? '' : `<b>${e(m.autor.nome)}${m.autor.papel ? ` <small>· ${e(m.autor.papel)}</small>` : ''}</b>`}${cita}${an}${m.texto ? `<p>${e(m.texto).replace(/\n/g, '<br>')}</p>` : ''}<i>${e(quando(m.em))}</i>${CHAT.podeEscrever ? `<button type="button" class="cv-resp" data-r="${m.id}" title="${e(cv('responder'))}">↩</button>` : ''}</div>`;
+  }
+  function ligaBolhas(scope) {
+    const k = CHAT.atual;
+    scope.querySelectorAll('[data-anx]').forEach((b) => {
+      if (b._ok) return; b._ok = true;
+      const id = b.dataset.anx;
+      if (b.classList.contains('cv-anx-img')) blobAnexo(k, id).then((u) => { b.innerHTML = `<img src="${u}" alt="">`; b.onclick = () => window.open(u, '_blank'); }).catch(() => {});
+      else b.onclick = () => blobAnexo(k, id).then((u) => window.open(u, '_blank')).catch(() => showToast('⚠️ ' + cv('abrirArq')));
+    });
+    scope.querySelectorAll('[data-r]').forEach((b) => {
+      if (b._ok) return; b._ok = true;
+      b.onclick = () => { const msg = b.closest('.cv-msg'); CHAT.cita = { id: +b.dataset.r, autor: (msg.querySelector('b') || {}).textContent || t('voltar'), texto: (msg.querySelector('p') || {}).textContent || '📎' }; desenhaCompositor(); };
+    });
+  }
+  function cabecalho(r) {
+    const tit = r.chave === 'equipe' ? t('equipe') : r.chave === 'evolution' ? t('evolution') : r.titulo;
+    const at = CHAT.modo !== 'aluno' && (r.atendimento || (CHAT.modo === 'escola' && r.chave === 'evolution' && false));
+    let linha = '';
+    if (r.status === 'pendente' && r.pend) linha = `<div class="cv-sit pend">${e(cv('pendPor', { motivo: r.pend.motivo, por: r.pend.por, quando: quando(r.pend.em) }))}</div>`;
+    else if (r.status === 'resolvida' && r.resolvida) linha = `<div class="cv-sit ok">${e(cv('resolvidaPor', { por: r.resolvida.por, quando: quando(r.resolvida.em) }))}</div>`;
+    else if (r.semResposta) linha = `<div class="cv-sit alerta">${e(cv('semResp', { m: tempo(r.esperaMin) }))}</div>`;
+    const bts = at ? `<div class="cv-acoes">${r.status !== 'resolvida' ? `<button type="button" class="btn-primary mini" data-s="resolvida">${e(cv('resolver'))}</button>` : ''}${r.status !== 'pendente' ? `<button type="button" class="btn-ghost mini" data-s="pendente">${e(cv('pend'))}</button>` : ''}${r.status !== 'aberta' ? `<button type="button" class="btn-ghost mini" data-s="aberta">${e(cv('reabrir'))}</button>` : ''}</div>` : '';
+    return `<header class="cv-topo"><button type="button" class="btn-ghost mini cv-volta">${e(t('voltar'))}</button><div class="cv-tt"><b>${e(tit)}</b>${r.sub ? `<small>${e(r.sub)}</small>` : ''}</div>${bts}</header>${linha}`;
+  }
+  function desenhaCompositor() {
+    const f = CHAT.el.querySelector('.cv-escreve'); if (!f) return;
+    const pre = f.querySelector('.cv-pre');
+    pre.innerHTML = (CHAT.cita ? `<div class="cv-pre-it">↩ ${e(cv('respondendo', { n: CHAT.cita.autor }))}: <span>${e(String(CHAT.cita.texto).slice(0, 80))}</span><button type="button" data-x="cita">✕</button></div>` : '')
+      + (CHAT.anexo ? `<div class="cv-pre-it">📎 ${e(CHAT.anexo.nome)} · ${Math.ceil(CHAT.anexo.tamanho / 1024)} KB<button type="button" data-x="anexo">✕</button></div>` : '');
+    pre.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { CHAT[b.dataset.x] = null; desenhaCompositor(); }; });
+  }
+  async function pegaArquivo(file) {
+    if (!file) return;
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) return showToast('⚠️ ' + cv('arqTipo'));
+    let url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(file); });
+    // fotos grandes do celular: reduz sozinho
+    if (/^image\//.test(file.type) && file.size > 1.5 * 1024 * 1024) url = await new Promise((ok) => { const im = new Image(); im.onload = () => { const r = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.85)); }; im.onerror = () => ok(url); im.src = url; });
+    const tam = Math.round((url.length - url.indexOf(',') - 1) * 3 / 4);
+    if (tam > 4 * 1024 * 1024) return showToast('⚠️ ' + cv('arqGrande'));
+    CHAT.anexo = { url, nome: file.name || 'imagem.jpg', tamanho: tam }; desenhaCompositor();
   }
   async function abreConversa(k) {
-    CHAT.atual = k; CHAT.ultimo = 0;
+    CHAT.atual = k; CHAT.ultimo = 0; CHAT.cita = null; CHAT.anexo = null;
     const fio = CHAT.el.querySelector('.cv-fio'), caixa = CHAT.el.querySelector('.cv-caixa');
     caixa.classList.add('aberta');
     CHAT.el.querySelectorAll('.cv-item').forEach((b) => b.classList.toggle('on', b.dataset.k === String(k)));
     fio.innerHTML = '<div class="cv-vazio">⏳</div>';
     let r; try { r = await api(CHAT.modo).abre(k); } catch (err) { fio.innerHTML = ''; caixa.classList.remove('aberta'); return erro(err); }
-    const tit = r.chave === 'equipe' ? t('equipe') : r.chave === 'evolution' ? t('evolution') : r.titulo;
-    fio.innerHTML = `<header class="cv-topo"><button type="button" class="btn-ghost mini cv-volta">${e(t('voltar'))}</button><div><b>${e(tit)}</b>${r.sub ? `<small>${e(r.sub)}</small>` : ''}</div></header>
-      <div class="cv-msgs">${r.msgs.length ? r.msgs.map(bolha).join('') : `<div class="cv-vazio">${e(t('vazio'))}</div>`}</div>
-      ${r.podeEscrever ? `<form class="cv-escreve"><textarea rows="1" maxlength="2000" placeholder="${e(t('escrever'))}"></textarea><button type="submit" class="btn-primary" aria-label="${e(t('enviar'))}">➤</button></form>` : `<div class="cv-aviso">📢 ${e(t('soLeitura'))}</div>`}`;
+    CHAT.info = r; CHAT.podeEscrever = !!r.podeEscrever;
+    if (r.motivos) CHAT.motivos = r.motivos;
+    fio.innerHTML = cabecalho(r) + `<div class="cv-msgs">${r.msgs.length ? r.msgs.map(bolha).join('') : `<div class="cv-vazio">${e(t('vazio'))}</div>`}</div>
+      ${r.podeEscrever ? `<form class="cv-escreve"><div class="cv-pre"></div><div class="cv-linha"><label class="cv-clip" title="${e(cv('anexar'))}">📎<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label><textarea rows="1" maxlength="3000" placeholder="${e(t('escrever'))}"></textarea><button type="submit" class="btn-primary" aria-label="${e(t('enviar'))}">➤</button></div></form>` : `<div class="cv-aviso">📢 ${e(t('soLeitura'))}</div>`}`;
     CHAT.ultimo = r.msgs.length ? r.msgs[r.msgs.length - 1].id : 0;
-    const lista = fio.querySelector('.cv-msgs'); lista.scrollTop = lista.scrollHeight;
+    const lista = fio.querySelector('.cv-msgs'); lista.scrollTop = lista.scrollHeight; ligaBolhas(lista);
     fio.querySelector('.cv-volta').onclick = () => { caixa.classList.remove('aberta'); CHAT.atual = null; atualizaLista(); };
+    fio.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => mudaSituacao(k, b.dataset.s); });
     const f = fio.querySelector('.cv-escreve');
     if (f) {
-      const ta = f.querySelector('textarea');
+      const ta = f.querySelector('textarea'), inp = f.querySelector('input[type=file]');
+      inp.onchange = () => { pegaArquivo(inp.files[0]); inp.value = ''; };
+      ta.addEventListener('paste', (ev) => { const it = [...(ev.clipboardData || {}).items || []].find((x) => x.kind === 'file'); if (it) { ev.preventDefault(); pegaArquivo(it.getAsFile()); } });
+      fio.addEventListener('dragover', (ev) => ev.preventDefault()); fio.addEventListener('drop', (ev) => { ev.preventDefault(); const fl = ev.dataTransfer.files[0]; if (fl) pegaArquivo(fl); });
       ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
       ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && window.innerWidth > 820) { ev.preventDefault(); f.requestSubmit(); } };
       f.onsubmit = async (ev) => {
-        ev.preventDefault(); const tx = ta.value.trim(); if (!tx) return;
-        const bt = f.querySelector('button'); bt.disabled = true;
-        try { await api(CHAT.modo).envia(k, tx); ta.value = ''; ta.style.height = 'auto'; await tick(true); atualizaLista(); } catch (err) { erro(err); } finally { bt.disabled = false; ta.focus(); }
+        ev.preventDefault(); const tx = ta.value.trim(); if (!tx && !CHAT.anexo) return;
+        const bt = f.querySelector('[type=submit]'); bt.disabled = true;
+        try {
+          await api(CHAT.modo).envia(k, { texto: tx, cita: CHAT.cita ? CHAT.cita.id : null, anexo: CHAT.anexo ? { url: CHAT.anexo.url, nome: CHAT.anexo.nome } : null });
+          ta.value = ''; ta.style.height = 'auto'; CHAT.cita = null; CHAT.anexo = null; desenhaCompositor();
+          await tick(true); atualizaLista();
+        } catch (err) { erro(err); } finally { bt.disabled = false; ta.focus(); }
       };
+      desenhaCompositor();
     }
     atualizaLista();
+  }
+  async function mudaSituacao(k, st) {
+    let corpo = { status: st };
+    if (st === 'pendente') {
+      const r = await new Promise((ok) => {
+        const fundo = document.createElement('div'); fundo.className = 'modal-overlay active ea-janela'; fundo.setAttribute('data-notr', '');
+        fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true"><div class="modal-icon">⏳</div><h2 style="margin-bottom:8px;">${e(cv('pendTit'))}</h2><p class="lead">${e(cv('pendTx'))}</p>
+          <div class="cv-motivos">${(CHAT.motivos || []).map((m2) => `<button type="button" class="btn-ghost mini" data-m="${e(m2)}">${e(m2)}</button>`).join('')}</div>
+          <div class="field"><textarea rows="2" maxlength="200" placeholder="${e(cv('motivoPh'))}"></textarea></div>
+          <div class="ea-janela-bt"><button type="button" class="btn-ghost" data-a="x">${e(T('Cancelar'))}</button><button type="button" class="btn-primary" data-a="ok">${e(cv('marcar'))}</button></div></div>`;
+        const ta = fundo.querySelector('textarea');
+        fundo.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { ta.value = b.dataset.m; ta.focus(); }; });
+        fundo.querySelector('[data-a="x"]').onclick = () => { fundo.remove(); ok(null); };
+        fundo.querySelector('[data-a="ok"]').onclick = () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } fundo.remove(); ok(v); };
+        document.body.appendChild(fundo); setTimeout(() => ta.focus(), 50);
+      });
+      if (!r) return; corpo.motivo = r;
+    }
+    try { await api(CHAT.modo).status(k, corpo); await abreConversa(k); } catch (err) { erro(err); }
   }
   async function tick(soFio) {
     if (CHAT.atual != null) {
@@ -394,8 +514,9 @@
           const perto = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 120;
           const vz = lista.querySelector('.cv-vazio'); if (vz) vz.remove();
           r.msgs.forEach((m) => { if (!lista.querySelector(`[data-id="${m.id}"]`)) lista.insertAdjacentHTML('beforeend', bolha(m)); });
-          CHAT.ultimo = r.msgs[r.msgs.length - 1].id;
+          CHAT.ultimo = r.msgs[r.msgs.length - 1].id; ligaBolhas(lista);
           if (perto || soFio) lista.scrollTop = lista.scrollHeight;
+          if (r.status && CHAT.info && r.status !== CHAT.info.status && !soFio) { abreConversa(CHAT.atual); return; }
         }
       } catch (_) {}
     }
@@ -424,7 +545,7 @@
     sel.onchange = encher; filtro.oninput = encher; encher();
     fundo.querySelector('[data-a="x"]').onclick = () => fundo.remove();
     fundo.addEventListener('click', (ev) => { if (ev.target === fundo) fundo.remove(); });
-    fundo.querySelector('[data-a="ok"]').onclick = () => { const tp = sel.value, k = ['equipe', 'evolution'].includes(tp) ? tp : alvo.value; if (!k) return; fundo.remove(); abreConversa(k); };
+    fundo.querySelector('[data-a="ok"]').onclick = () => { const tp = sel.value, k = ['equipe', 'evolution'].includes(tp) ? tp : alvo.value; if (!k) return; fundo.remove(); if (tp === 'turma') CHAT.aba = 'turmas'; abreConversa(k); };
     alvo.ondblclick = () => fundo.querySelector('[data-a="ok"]').click();
     document.body.appendChild(fundo);
   }

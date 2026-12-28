@@ -146,3 +146,35 @@ test('secretaria edita nome e login, exclui turma vazia e cancela matrícula', a
   assert.equal((await B(request(app).delete('/api/secretaria/estudantes/' + bia.id), secr)).status, 200);
   assert.ok(!(await B(request(app).get('/api/secretaria'), secr)).body.estudantes.some((x) => x.id === bia.id));
 });
+
+test('conversas no padrão do EVO CRM: pendência, resolver, reabrir sozinha, citação, anexo e registro', async () => {
+  const a = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).body.token;
+  const k = 'aluno:' + aluno.id;
+  // pendência com motivo
+  assert.equal((await B(request(app).post('/api/conversas/' + k + '/status'), secr).send({ status: 'pendente' })).status, 400);
+  assert.equal((await B(request(app).post('/api/conversas/' + k + '/status'), secr).send({ status: 'pendente', motivo: 'Aguardando documento' })).status, 200);
+  let l = (await B(request(app).get('/api/conversas'), secr)).body;
+  const c1 = l.conversas.find((c) => c.chave === k); assert.equal(c1.status, 'pendente'); assert.equal(c1.aguardando, true); assert.ok(l.contas.aguardando >= 1);
+  // resolver e o estudante escrever de novo: reabre sozinha
+  await B(request(app).post('/api/conversas/' + k + '/status'), secr).send({ status: 'resolvida' });
+  const th = (await B(request(app).get('/api/students/conversas/' + k), a)).body;
+  assert.ok(th.msgs.every((m) => !m.sistema)); // o estudante não vê os registros internos
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const ult = th.msgs[th.msgs.length - 1];
+  const r = await B(request(app).post('/api/students/conversas/' + k), a).send({ texto: 'Segue o print', cita: ult.id, anexo: { url: png, nome: 'print.png' } });
+  assert.equal(r.status, 201); assert.equal(r.body.msg.cita.id, ult.id); assert.equal(r.body.msg.anexo.nome, 'print.png');
+  const eq = (await B(request(app).get('/api/conversas/' + k), secr)).body;
+  assert.equal(eq.status, 'aberta');
+  const textos = eq.msgs.filter((m) => m.sistema).map((m) => m.texto).join(' | ');
+  assert.match(textos, /Pendência: Aguardando documento/); assert.match(textos, /Resolvida/); assert.match(textos, /Reaberta/);
+  const an = await B(request(app).get('/api/conversas/' + k + '/anexo/' + r.body.msg.id), secr);
+  assert.equal(an.status, 200); assert.equal(an.headers['content-type'], 'image/png');
+  assert.equal((await B(request(app).get('/api/conversas/' + k + '/anexo/' + r.body.msg.id), outra)).status, 404);
+  // anexo de tipo proibido
+  assert.equal((await B(request(app).post('/api/students/conversas/' + k), a).send({ texto: 'x', anexo: { url: 'data:text/html;base64,PGI+', nome: 'x.html' } })).status, 400);
+  // Painel: suporte com pendência e resolver
+  const lumen = (await B(request(app).get('/api/owner/conversas'), dono)).body.conversas.find((c) => c.escola === 'Lumen School');
+  assert.equal((await B(request(app).post('/api/owner/conversas/' + lumen.schoolId + '/status'), dono).send({ status: 'resolvida' })).status, 200);
+  await B(request(app).post('/api/conversas/evolution'), dir).send({ texto: 'Mais uma dúvida' });
+  assert.equal((await B(request(app).get('/api/owner/conversas/' + lumen.schoolId), dono)).body.status, 'aberta');
+});
