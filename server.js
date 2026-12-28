@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const { seedIfEmpty } = require('./db');
+const { middlewareIdioma } = require('./idioma');
+const { cabecalhos } = require('./seguranca');
 
 const authRoutes = require('./auth');
 const classesRoutes = require('./classes');
@@ -17,7 +19,14 @@ const ticketsRoutes = require('./tickets');
 
 function createApp() {
   const app = express();
-  app.use(cors());
+  app.set('trust proxy', 1); // Railway fica na frente: o IP real vem do proxy
+  app.disable('x-powered-by');
+  // CORS: por padrão aceita qualquer site (o acesso é por token, não por cookie).
+  // Para travar no domínio do site, crie no Railway ALLOWED_ORIGINS=https://seu-site,https://outro
+  const origens = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+  app.use(cors(origens.length ? { origin: origens } : {}));
+  app.use(cabecalhos);
+  app.use(middlewareIdioma); // mensagens em pt-BR, en ou es (cabeçalho X-Lang)
   app.use(express.json({ limit: '2mb' })); // limite maior por causa do upload de logo em base64
 
   app.get('/api/health', (req, res) => {
@@ -36,6 +45,15 @@ function createApp() {
   app.use('/api/students/tickets', studentTicketsRoutes);
   app.use('/api/students', studentsRoutes);
   app.use('/api/tickets', ticketsRoutes);
+
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Endereço não encontrado' }));
+  // erro inesperado: nunca derruba o servidor nem mostra detalhes técnicos
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err && (err.type === 'entity.parse.failed' || err.type === 'entity.too.large')) return res.status(400).json({ error: 'Dados inválidos' });
+    console.error('[erro]', req.method, req.path, err && err.message);
+    res.status(500).json({ error: 'Algo deu errado. Tente de novo.' });
+  });
 
   return app;
 }

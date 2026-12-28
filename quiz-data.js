@@ -281,4 +281,15 @@ const QUIZZES = {
   },
 };
 
-module.exports = { QUIZZES };
+// Versões em inglês e espanhol (quiz-i18n.js). Se faltar, usa o português.
+let EXTRA = {};
+try { EXTRA = require('./quiz-i18n'); } catch (_) { EXTRA = {}; }
+function quizPara(moduleId, lang) {
+  const base = QUIZZES[moduleId];
+  if (!base) return null;
+  const tr = EXTRA[lang] && EXTRA[lang][moduleId];
+  if (!tr) return base;
+  return { title: tr.title, passingScore: base.passingScore, questions: base.questions.map((q, i) => ({ q: tr.questions[i].q, options: tr.questions[i].options, correct: q.correct })) };
+}
+
+module.exports = { QUIZZES, quizPara };

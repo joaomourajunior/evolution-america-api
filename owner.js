@@ -2,6 +2,8 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb, hash } = require('./db');
 const tokenLib = require('./token');
+const S = require('./seguranca');
+const fs = require('fs');
 
 const router = express.Router();
 
@@ -13,11 +15,14 @@ async function requireOwner(req, res, next) {
   if (!payload || !payload.owner || !db.data.owner) {
     return res.status(401).json({ error: 'Acesso restrito ao dono da plataforma' });
   }
+  // senha provisória: só deixa trocar a senha
+  if (db.data.owner.mustChangePassword && req.path !== '/change-password') return res.status(403).json({ error: 'Troque sua senha para continuar.' });
   req.db = db;
   next();
 }
 
 async function logVisit(db, { acao, escolaId, escolaNome, detalhe }) {
+  if (db.data.ownerVisitLog.length > 5000) db.data.ownerVisitLog.splice(0, db.data.ownerVisitLog.length - 5000); // guarda os 5.000 mais recentes
   db.data.ownerVisitLog.push({
     id: db.data.ownerVisitLog.length + 1,
     quando: new Date().toISOString(),
@@ -32,14 +37,18 @@ async function logVisit(db, { acao, escolaId, escolaNome, detalhe }) {
 // POST /api/owner/login { username, password } — sem campo "escola"
 router.post('/login', async (req, res) => {
   const { username, password } = req.body || {};
+  if (S.bloqueado(req, 'dono')) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   const db = await getDb();
   const owner = db.data.owner;
-  if (!owner || owner.username !== username || !bcrypt.compareSync(password || '', owner.passwordHash)) {
+  const ok = owner && owner.username === String(username || '').trim();
+  if (!S.confere(password, ok ? owner.passwordHash : null)) {
+    S.registraFalha(req, 'dono');
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });
   }
-  const t = tokenLib.sign({ owner: true, username });
+  S.limpaFalhas(req, 'dono');
+  const t = tokenLib.sign({ owner: true, username: owner.username }, 1000 * 60 * 60 * 12); // sessão do dono: 12 h
   await logVisit(db, { acao: 'login', detalhe: 'Login do dono na plataforma' });
-  res.json({ token: t, user: { username: owner.username, role: 'owner' } });
+  res.json({ token: t, mustChangePassword: !!owner.mustChangePassword, user: { username: owner.username, role: 'owner' } });
 });
 
 // GET /api/owner/schools — lista todas as escolas (a escola nunca é notificada)
@@ -109,10 +118,12 @@ router.put('/schools/:id/users/:userId', requireOwner, async (req, res) => {
     user.username = username.trim();
   }
   if (password) {
-    if (password.length < 6) return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+    if (!S.senhaForte(password)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+    if (S.ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
     user.passwordHash = hash(password);
+    user.mustChangePassword = true; // senha provisória: a pessoa cria a dela no próximo acesso
   }
-  if (name && name.trim()) user.name = name.trim();
+  if (name && name.trim()) user.name = S.txt(name, 120);
 
   await db.write();
   await logVisit(db, {
@@ -144,13 +155,16 @@ router.put('/schools/:id/status', requireOwner, async (req, res) => {
 router.put('/change-password', requireOwner, async (req, res) => {
   const db = req.db;
   const { currentPassword, newPassword } = req.body || {};
-  if (!newPassword || newPassword.length < 6) {
-    return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
-  }
+  if (!S.senhaForte(newPassword)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(newPassword)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  if (S.bloqueado(req, 'dono-troca')) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   if (!bcrypt.compareSync(currentPassword || '', db.data.owner.passwordHash)) {
+    S.registraFalha(req, 'dono-troca');
     return res.status(401).json({ error: 'Senha atual incorreta' });
   }
+  if (currentPassword === newPassword) return res.status(400).json({ error: 'A nova senha precisa ser diferente da atual' });
   db.data.owner.passwordHash = hash(newPassword);
+  db.data.owner.mustChangePassword = false;
   await db.write();
   res.json({ ok: true });
 });
@@ -160,13 +174,14 @@ router.put('/change-password', requireOwner, async (req, res) => {
 // a autorização do dono É o próprio ato de criar por aqui.
 router.post('/schools', requireOwner, async (req, res) => {
   const db = req.db;
-  const { schoolName, city, state, adminName, adminUsername, adminPassword } = req.body || {};
+  const b = req.body || {};
+  const schoolName = S.txt(b.schoolName, 120), city = S.txt(b.city, 80), state = S.txt(b.state, 40);
+  const adminName = S.txt(b.adminName, 120), adminUsername = S.txt(b.adminUsername, 60), adminPassword = typeof b.adminPassword === 'string' ? b.adminPassword : '';
   if (!schoolName || !adminName || !adminUsername || !adminPassword) {
     return res.status(400).json({ error: 'Preencha nome da escola, nome do admin, usuário e senha' });
   }
-  if (adminPassword.length < 6) {
-    return res.status(400).json({ error: 'A senha do administrador deve ter pelo menos 6 caracteres' });
-  }
+  if (!S.senhaForte(adminPassword)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(adminPassword)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
   const slugify = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   let slug = slugify(schoolName);
@@ -178,13 +193,16 @@ router.post('/schools', requireOwner, async (req, res) => {
   const school = {
     id: (db.data.schools.reduce((max, s) => Math.max(max, s.id), 0) || 0) + 1,
     slug, name: schoolName, city: city || '', state: state || '',
-    active: true, logoDataUrl: null, email: '', phone: '', cpfCnpj: '',
+    active: true, logoDataUrl: null, email: '', phone: '', cpfCnpj: '', taxId: '', zip: S.txt(b.zip, 10),
+    lang: ['pt-BR', 'en', 'es'].includes(b.lang) ? b.lang : 'en',
     users: [{
       id: 1, username: adminUsername, name: adminName, role: 'admin',
       passwordHash: hash(adminPassword), email: '', phone: '', cpf: '',
-      permissions: { turmas: true, relatorios: true, evoia: true },
+      permissions: { turmas: true, relatorios: true, evoia: true, tickets: true },
+      mustChangePassword: true, pwChecked: true, // senha provisória: a direção cria a dela no 1º acesso
     }],
     classes: [],
+    tickets: [],
   };
   db.data.schools.push(school);
   await db.write();
@@ -201,6 +219,22 @@ router.delete('/schools/:id', requireOwner, async (req, res) => {
   await db.write();
   await logVisit(db, { acao: 'excluir_escola', escolaId: school.id, escolaNome: school.name, detalhe: 'Escola excluída pelo dono' });
   res.json({ ok: true });
+});
+
+// GET /api/owner/backup — baixa uma cópia completa dos dados (só o dono)
+router.get('/backup', requireOwner, async (req, res) => {
+  const db = req.db;
+  await logVisit(db, { acao: 'baixar_backup', detalhe: 'Dono baixou a cópia de segurança completa' });
+  res.set('Content-Disposition', 'attachment; filename="evolution-america-backup-' + new Date().toISOString().slice(0, 10) + '.json"');
+  res.type('application/json').send(JSON.stringify(db.data, null, 2));
+});
+
+// GET /api/owner/status — saúde dos dados: onde estão gravados e quando foi o último backup
+router.get('/status', requireOwner, async (req, res) => {
+  const { DATA_DIR } = require('./db');
+  let backups = [];
+  try { backups = fs.readdirSync(require('path').join(DATA_DIR, 'backups')).filter((f) => f.endsWith('.json')).sort().reverse(); } catch (_) {}
+  res.json({ persistent: !!process.env.DATA_DIR, lastBackup: backups[0] || null, backups: backups.length });
 });
 
 // GET /api/owner/search?q=termo — busca estudantes por nome em todas as escolas

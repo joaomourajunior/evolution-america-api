@@ -13,7 +13,10 @@
 // de ambiente DATA_DIR=/data. A partir daí, os dados sobrevivem a qualquer
 // novo deploy.
 const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { PRODUCAO, hashEhPublico, ehSenhaPublica } = require('./seguranca');
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DB_FILE = path.join(DATA_DIR, 'evolution-america.json');
@@ -57,15 +60,28 @@ async function seedIfEmpty() {
   const db = await getDb();
   let changed = false;
 
+  // Dono da plataforma: nunca nasce com uma senha conhecida em produção.
+  // Sem OWNER_PASSWORD (ou com uma senha pública), gera uma senha provisória,
+  // mostra UMA vez nos Deploy Logs do Railway e exige a troca no primeiro acesso.
+  const envPw = process.env.OWNER_PASSWORD;
+  const envOk = envPw && !ehSenhaPublica(envPw);
   if (!db.data.owner) {
-    db.data.owner = {
-      username: 'owner.master',
-      passwordHash: hash(process.env.OWNER_PASSWORD || 'trocar-esta-senha-2026'),
-    };
+    const prov = envOk ? envPw : (PRODUCAO ? senhaProvisoria() : 'trocar-esta-senha-2026');
+    db.data.owner = { username: 'owner.master', passwordHash: hash(prov), mustChangePassword: !envOk && PRODUCAO };
+    if (!envOk && PRODUCAO) avisoSenha(prov, 'criada');
+    changed = true;
+  } else if (PRODUCAO && !db.data.owner.pwChecked && hashEhPublico(db.data.owner.passwordHash)) {
+    const prov = envOk ? envPw : senhaProvisoria();
+    db.data.owner.passwordHash = hash(prov);
+    db.data.owner.mustChangePassword = !envOk;
+    if (!envOk) avisoSenha(prov, 'trocada (a antiga estava publicada no GitHub)');
     changed = true;
   }
+  if (PRODUCAO && db.data.owner && !db.data.owner.pwChecked) { db.data.owner.pwChecked = true; changed = true; }
 
-  if (db.data.schools.length === 0) {
+  // Escolas de demonstração (Colégio Atlas e Instituto Nova Era): só fora de produção,
+  // ou se a variável SEED_DEMO=1 for criada no Railway.
+  if (db.data.schools.length === 0 && (!PRODUCAO || process.env.SEED_DEMO === '1')) {
     db.data.schools.push(
       {
         id: 1,
@@ -118,22 +134,65 @@ async function seedIfEmpty() {
     if (s.phone === undefined) { s.phone = ''; migrated = true; }
     if (s.cpfCnpj === undefined) { s.cpfCnpj = ''; migrated = true; }
     if (s.tickets === undefined) { s.tickets = []; migrated = true; }
+    if (s.taxId === undefined) { s.taxId = s.cpfCnpj || ''; migrated = true; } // EUA: EIN (antes CPF/CNPJ)
+    if (s.zip === undefined) { s.zip = ''; migrated = true; }
+    if (s.lang === undefined) { s.lang = 'en'; migrated = true; }
     s.users.forEach((u) => {
       if (u.email === undefined) { u.email = ''; migrated = true; }
       if (u.phone === undefined) { u.phone = ''; migrated = true; }
       if (u.cpf === undefined) { u.cpf = ''; migrated = true; }
       if (u.permissions === undefined) { u.permissions = { turmas: true, relatorios: true, evoia: true, tickets: true }; migrated = true; }
       if (u.permissions && u.permissions.tickets === undefined) { u.permissions.tickets = true; migrated = true; }
+      // senha de demonstração publicada no GitHub: em produção, obriga a trocar no próximo acesso
+      if (PRODUCAO && !u.pwChecked) { if (hashEhPublico(u.passwordHash)) u.mustChangePassword = true; u.pwChecked = true; migrated = true; }
     });
     s.classes.forEach((c) => {
       c.students.forEach((st) => {
         if (st.enrolledModule === undefined) { st.enrolledModule = 'm1'; migrated = true; }
         if (st.progress === undefined) { st.progress = {}; migrated = true; }
         if (st.assessments === undefined) { st.assessments = {}; migrated = true; }
+        if (PRODUCAO && !st.pwChecked) { if (hashEhPublico(st.passwordHash)) st.mustChangePassword = true; st.pwChecked = true; migrated = true; }
       });
     });
   });
   if (migrated) await db.write();
+
+  if (PRODUCAO && !process.env.DATA_DIR) {
+    console.warn('⚠️  [dados] DATA_DIR não está configurado: os dados ficam dentro do app e SOMEM a cada atualização.');
+    console.warn('⚠️  [dados] No Railway: serviço da API → Settings → Volumes → New Volume (mount path /data) e variável DATA_DIR=/data.');
+  }
+  fazerBackup();
 }
 
-module.exports = { getDb, seedIfEmpty, hash, nextId };
+function senhaProvisoria() {
+  // fácil de digitar no celular: 3 blocos de letras minúsculas + números
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const bloco = () => Array.from(crypto.randomBytes(4), (b) => a[b % a.length]).join('');
+  return bloco() + '-' + bloco() + '-' + bloco() + '7';
+}
+function avisoSenha(prov, como) {
+  console.log('==================== EVOLUTION AMÉRICA ====================');
+  console.log('Senha provisória do dono (owner.master) ' + como + ':');
+  console.log('   ' + prov);
+  console.log('Entre no Painel Evolution com ela: o sistema vai pedir para criar a sua senha.');
+  console.log('Ela aparece só desta vez. Não compartilhe este log.');
+  console.log('============================================================');
+}
+
+// Cópia de segurança diária em DATA_DIR/backups (guarda as 14 mais recentes)
+function fazerBackup() {
+  try {
+    if (!fs.existsSync(DB_FILE)) return null;
+    const dir = path.join(DATA_DIR, 'backups');
+    fs.mkdirSync(dir, { recursive: true });
+    const nome = 'evolution-america-' + new Date().toISOString().slice(0, 10) + '.json';
+    fs.copyFileSync(DB_FILE, path.join(dir, nome));
+    const todos = fs.readdirSync(dir).filter((f) => /^evolution-america-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    todos.slice(0, Math.max(0, todos.length - 14)).forEach((f) => fs.unlinkSync(path.join(dir, f)));
+    return nome;
+  } catch (e) { console.error('[backup] falhou:', e.message); return null; }
+}
+const timerBackup = setInterval(fazerBackup, 24 * 60 * 60 * 1000);
+if (timerBackup.unref) timerBackup.unref();
+
+module.exports = { getDb, seedIfEmpty, hash, nextId, fazerBackup, DB_FILE, DATA_DIR };

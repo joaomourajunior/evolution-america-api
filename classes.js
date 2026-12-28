@@ -2,6 +2,9 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { hash, nextId } = require('./db');
 const { requireSchoolAuth, requirePermission } = require('./auth-middleware');
+const { txt, ehSenhaPublica } = require('./seguranca');
+const { MODULES } = require('./course-catalog');
+const moduloOk = (m) => MODULES.some((x) => x.id === m);
 
 const router = express.Router();
 router.use(requireSchoolAuth);
@@ -15,7 +18,7 @@ router.get('/', async (req, res) => {
 
 // POST /api/classes { name }
 router.post('/', async (req, res) => {
-  const name = (req.body && req.body.name || '').trim();
+  const name = txt(req.body && req.body.name, 100);
   if (!name) return res.status(400).json({ error: 'Nome da turma é obrigatório' });
   const db = req.db;
   const newClass = { id: nextId(db, 'classId'), name, students: [] };
@@ -53,13 +56,16 @@ router.post('/:id/students', async (req, res) => {
   const klass = req.school.classes.find((c) => c.id === id);
   if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
 
-  const { name, username, password, enrolledModule } = req.body || {};
+  const b = req.body || {};
+  const name = txt(b.name, 120), username = txt(b.username, 60), password = typeof b.password === 'string' ? b.password : '';
+  const enrolledModule = moduloOk(b.enrolledModule) ? b.enrolledModule : 'm1';
   if (!name || !username || !password) {
     return res.status(400).json({ error: 'name, username e password são obrigatórios' });
   }
-  if (password.length < 6) {
+  if (password.length < 6 || password.length > 200) {
     return res.status(400).json({ error: 'A senha deve ter pelo menos 6 caracteres' });
   }
+  if (ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
   const allStudents = req.school.classes.flatMap((c) => c.students);
   if (allStudents.some((s) => s.username === username)) {
     return res.status(409).json({ error: 'Já existe um estudante com esse username nesta escola' });
@@ -67,7 +73,7 @@ router.post('/:id/students', async (req, res) => {
 
   const student = {
     id: nextId(db, 'studentId'), name, username, passwordHash: hash(password),
-    enrolledModule: enrolledModule || 'm1', progress: {}, assessments: {},
+    enrolledModule, progress: {}, assessments: {}, pwChecked: true,
   };
   klass.students.push(student);
   await db.write();
@@ -87,20 +93,23 @@ router.put('/:id/students/:studentId', async (req, res) => {
   const student = klass.students.find((s) => s.id === studentId);
   if (!student) return res.status(404).json({ error: 'Estudante não encontrado' });
 
-  const { name, username, password, enrolledModule } = req.body || {};
-  if (username && username.trim() && username.trim() !== student.username) {
+  const { name, password, enrolledModule } = req.body || {};
+  const username = txt((req.body || {}).username, 60);
+  if (username && username !== student.username) {
     const allStudents = req.school.classes.flatMap((c) => c.students);
-    if (allStudents.some((s) => s.id !== student.id && s.username === username.trim())) {
+    if (allStudents.some((s) => s.id !== student.id && s.username === username)) {
       return res.status(409).json({ error: 'Já existe um estudante com esse username nesta escola' });
     }
-    student.username = username.trim();
+    student.username = username;
   }
-  if (name && name.trim()) student.name = name.trim();
+  if (typeof name === 'string' && name.trim()) student.name = txt(name, 120);
   if (password) {
-    if (password.length < 6) return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+    if (typeof password !== 'string' || password.length < 6 || password.length > 200) return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+    if (ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
     student.passwordHash = hash(password);
+    student.mustChangePassword = false;
   }
-  if (enrolledModule) student.enrolledModule = enrolledModule;
+  if (enrolledModule && moduloOk(enrolledModule)) student.enrolledModule = enrolledModule;
 
   await db.write();
   res.json({ student: { id: student.id, name: student.name, username: student.username, enrolledModule: student.enrolledModule } });

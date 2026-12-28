@@ -2,33 +2,37 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const tokenLib = require('./token');
 const { requireStudentAuth } = require('./student-auth-middleware');
-const { getDb } = require('./db');
+const { getDb, hash } = require('./db');
+const S = require('./seguranca');
 const { MODULES, moduleIndex, lessonKeys, nextModuleId } = require('./course-catalog');
-const { QUIZZES } = require('./quiz-data');
+const { quizPara } = require('./quiz-data');
 
 const router = express.Router();
 
 // POST /api/students/login { schoolSlug, username, password }
 router.post('/login', async (req, res) => {
   const { schoolSlug, username, password } = req.body || {};
+  const quem = 'aluno/' + schoolSlug + '/' + username;
+  if (S.bloqueado(req, quem)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   const db = await getDb();
   const school = db.data.schools.find((s) => s.slug === schoolSlug);
-  if (!school) return res.status(401).json({ error: 'Escola não encontrada' });
-  if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso.' });
-
   let found = null;
-  for (const c of school.classes) {
-    const st = c.students.find((s) => s.username === username);
+  for (const c of (school ? school.classes : [])) {
+    const st = c.students.find((s) => s.username === String(username || '').trim());
     if (st) { found = st; break; }
   }
-  if (!found || !bcrypt.compareSync(password || '', found.passwordHash)) {
+  if (!S.confere(password, found && found.passwordHash)) {
+    S.registraFalha(req, quem);
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });
   }
+  S.limpaFalhas(req, quem);
+  if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso.' });
 
   const t = tokenLib.sign({ student: true, schoolId: school.id, studentId: found.id });
   res.json({
     token: t,
-    student: { id: found.id, name: found.name, username: found.username, enrolledModule: found.enrolledModule },
+    mustChangePassword: !!found.mustChangePassword,
+    student: { id: found.id, name: found.name, username: found.username, enrolledModule: found.enrolledModule, lang: found.lang || null },
     school: { id: school.id, name: school.name, logoDataUrl: school.logoDataUrl || null, phone: school.phone || '' },
   });
 });
@@ -60,9 +64,10 @@ router.get('/me', requireStudentAuth, async (req, res) => {
   const totalLessons = MODULES.reduce((a, m) => a + m.lessonCount, 0);
   const totalDone = Object.values(req.student.progress || {}).filter(Boolean).length;
   res.json({
+    mustChangePassword: !!req.student.mustChangePassword,
     student: {
       id: req.student.id, name: req.student.name, username: req.student.username,
-      enrolledModule: req.student.enrolledModule,
+      enrolledModule: req.student.enrolledModule, lang: req.student.lang || null,
       overallPercent: totalLessons ? Math.round((totalDone / totalLessons) * 100) : 0,
     },
     school: { id: req.school.id, name: req.school.name, logoDataUrl: req.school.logoDataUrl || null, phone: req.school.phone || '' },
@@ -111,7 +116,7 @@ router.get('/assessment/:moduleId', requireStudentAuth, async (req, res) => {
   if (!allDone) {
     return res.status(403).json({ error: 'Termine todas as aulas do módulo antes de fazer a avaliação.' });
   }
-  const quiz = QUIZZES[moduleId];
+  const quiz = quizPara(moduleId, req.lang);
   if (!quiz) return res.status(404).json({ error: 'Avaliação não encontrada para este módulo' });
   res.json({
     title: quiz.title,
@@ -126,7 +131,7 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
   if (moduleId !== (req.student.enrolledModule || 'm1')) {
     return res.status(403).json({ error: 'Esta avaliação não é do seu módulo atual.' });
   }
-  const quiz = QUIZZES[moduleId];
+  const quiz = quizPara(moduleId, req.lang);
   if (!quiz) return res.status(404).json({ error: 'Avaliação não encontrada' });
 
   const { answers } = req.body || {};
@@ -157,6 +162,29 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
     advanced, nextModule: advanced ? req.student.enrolledModule : null,
     modules: computeModuleStatus(req.student),
   });
+});
+
+// PUT /api/students/change-password { currentPassword, newPassword } — o estudante troca a própria senha
+router.put('/change-password', requireStudentAuth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof newPassword !== 'string' || newPassword.length < 6 || newPassword.length > 200) return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+  if (S.ehSenhaPublica(newPassword)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  const quem = 'aluno-troca/' + req.student.id;
+  if (S.bloqueado(req, quem)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
+  if (!bcrypt.compareSync(currentPassword || '', req.student.passwordHash)) { S.registraFalha(req, quem); return res.status(401).json({ error: 'Senha atual incorreta' }); }
+  if (currentPassword === newPassword) return res.status(400).json({ error: 'A nova senha precisa ser diferente da atual' });
+  req.student.passwordHash = hash(newPassword);
+  req.student.mustChangePassword = false;
+  await req.db.write();
+  res.json({ ok: true });
+});
+
+// PUT /api/students/lang { lang } — idioma preferido do estudante
+router.put('/lang', requireStudentAuth, async (req, res) => {
+  const { lang } = req.body || {};
+  if (!['pt-BR', 'en', 'es'].includes(lang)) return res.status(400).json({ error: 'Dados inválidos' });
+  req.student.lang = lang; await req.db.write();
+  res.json({ ok: true });
 });
 
 module.exports = router;

@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb, hash } = require('./db');
 const token = require('./token');
+const S = require('./seguranca');
 
 const router = express.Router();
 
@@ -13,8 +14,8 @@ function findSchoolBySlug(db, slug) {
 // valem de fato para outros papéis (ex: "professor"), que a diretora
 // restringe aos poucos pelo Painel da Escola.
 function effectivePermissions(user) {
-  if (user.role === 'admin') return { turmas: true, relatorios: true, evoia: true };
-  return user.permissions || { turmas: true, relatorios: true, evoia: true };
+  if (user.role === 'admin') return { turmas: true, relatorios: true, evoia: true, tickets: true };
+  return { turmas: true, relatorios: true, evoia: true, tickets: true, ...(user.permissions || {}) };
 }
 
 // GET /api/auth/schools — usado para popular os <select> de escola no login
@@ -27,14 +28,15 @@ router.get('/schools', async (req, res) => {
 // POST /api/auth/login { schoolSlug, username, password }
 router.post('/login', async (req, res) => {
   const { schoolSlug, username, password } = req.body || {};
+  if (S.bloqueado(req, schoolSlug + '/' + username)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   const db = await getDb();
   const school = findSchoolBySlug(db, schoolSlug);
-  if (!school) return res.status(401).json({ error: 'Escola não encontrada' });
-
-  const user = school.users.find((u) => u.username === username);
-  if (!user || !bcrypt.compareSync(password || '', user.passwordHash)) {
+  const user = school && school.users.find((u) => u.username === String(username || '').trim());
+  if (!S.confere(password, user && user.passwordHash)) {
+    S.registraFalha(req, schoolSlug + '/' + username);
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });
   }
+  S.limpaFalhas(req, schoolSlug + '/' + username);
   if (school.active === false) {
     return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
   }
@@ -42,7 +44,8 @@ router.post('/login', async (req, res) => {
   const t = token.sign({ schoolId: school.id, userId: user.id });
   res.json({
     token: t,
-    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user) },
+    mustChangePassword: !!user.mustChangePassword,
+    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
     school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null },
   });
 });
@@ -59,10 +62,27 @@ router.get('/me', async (req, res) => {
   const user = school && school.users.find((u) => u.id === payload.userId);
   if (!school || !user) return res.status(401).json({ error: 'Sessão inválida' });
 
+  if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
   res.json({
-    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user) },
+    mustChangePassword: !!user.mustChangePassword,
+    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
     school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null },
   });
+});
+
+// PUT /api/auth/lang { lang } — guarda o idioma preferido do usuário da escola
+router.put('/lang', async (req, res) => {
+  const auth = req.header('authorization') || '';
+  const payload = token.verify(auth.startsWith('Bearer ') ? auth.slice(7) : null);
+  if (!payload) return res.status(401).json({ error: 'Não autenticado' });
+  const db = await getDb();
+  const school = db.data.schools.find((s) => s.id === payload.schoolId);
+  const user = school && school.users.find((u) => u.id === payload.userId);
+  if (!user) return res.status(401).json({ error: 'Sessão inválida' });
+  const { lang } = req.body || {};
+  if (!['pt-BR', 'en', 'es'].includes(lang)) return res.status(400).json({ error: 'Dados inválidos' });
+  user.lang = lang; await db.write();
+  res.json({ ok: true });
 });
 
 // POST /api/auth/forgot-password { schoolSlug, email }
@@ -86,13 +106,16 @@ router.put('/change-password', async (req, res) => {
   if (!school || !user) return res.status(401).json({ error: 'Sessão inválida' });
 
   const { currentPassword, newPassword } = req.body || {};
-  if (!newPassword || newPassword.length < 6) {
-    return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
-  }
+  if (!S.senhaForte(newPassword)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(newPassword)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  if (S.bloqueado(req, 'troca/' + user.username)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   if (!bcrypt.compareSync(currentPassword || '', user.passwordHash)) {
+    S.registraFalha(req, 'troca/' + user.username);
     return res.status(401).json({ error: 'Senha atual incorreta' });
   }
+  if (currentPassword === newPassword) return res.status(400).json({ error: 'A nova senha precisa ser diferente da atual' });
   user.passwordHash = hash(newPassword);
+  user.mustChangePassword = false;
   await db.write();
   res.json({ ok: true });
 });

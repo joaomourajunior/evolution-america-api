@@ -14,6 +14,9 @@ async function requireSchoolAuth(req, res, next) {
   const user = school && school.users.find((u) => u.id === payload.userId);
   if (!school || !user) return res.status(401).json({ error: 'Sessão inválida' });
 
+  if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
+  if (user.mustChangePassword) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
+
   req.db = db;
   req.school = school;
   req.user = user;

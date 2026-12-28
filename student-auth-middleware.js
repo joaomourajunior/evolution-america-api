@@ -19,6 +19,8 @@ async function requireStudentAuth(req, res, next) {
   }
   if (!student) return res.status(401).json({ error: 'Sessão inválida' });
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso.' });
+  // senha publicada: só deixa ver o perfil e trocar a senha
+  if (student.mustChangePassword && !['/me', '/change-password'].includes(req.path)) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
 
   req.db = db;
   req.school = school;

@@ -8,8 +8,8 @@ router.use(requirePermission('evoia'));
 
 // POST /api/evoia/chat { message }
 router.post('/chat', async (req, res) => {
-  const message = (req.body && req.body.message) || '';
-  const reply = answerFromFAQ(message);
+  const message = String((req.body && req.body.message) || '').slice(0, 2000);
+  const reply = answerFromFAQ(message, req.lang);
   res.json({ reply, source: 'local' });
 });
 

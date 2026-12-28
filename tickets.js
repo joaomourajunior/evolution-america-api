@@ -17,10 +17,10 @@ router.put('/:id/reply', async (req, res) => {
   const ticket = (req.school.tickets || []).find((t) => t.id === Number(req.params.id));
   if (!ticket) return res.status(404).json({ error: 'Ticket não encontrado' });
 
-  const { reply } = req.body || {};
-  if (!reply || !reply.trim()) return res.status(400).json({ error: 'Escreva uma resposta' });
+  const reply = typeof (req.body || {}).reply === 'string' ? req.body.reply.trim().slice(0, 3000) : '';
+  if (!reply) return res.status(400).json({ error: 'Escreva uma resposta' });
 
-  ticket.professorReply = reply.trim();
+  ticket.professorReply = reply;
   ticket.professorRepliedAt = new Date().toISOString();
   ticket.status = 'respondido_pelo_professor';
   await db.write();
