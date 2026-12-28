@@ -36,7 +36,7 @@
     rever: { p: 'Rever no canal', e: 'Review in channel', s: 'Repasar en el canal' },
     tentarDeNovo: { p: '🔁 Tentar de novo (perguntas novas)', e: '🔁 Try again (new questions)', s: '🔁 Intentar de nuevo (preguntas nuevas)' },
     revisarAula: { p: '📖 Rever a aula', e: '📖 Review the lesson', s: '📖 Repasar la clase' },
-    continuar: { p: 'Continuar a trilha →', e: 'Continue the track →', s: 'Continuar la ruta →' },
+    continuar: { p: 'Continuar o caminho →', e: 'Continue the track →', s: 'Continuar la ruta →' },
     fechar: { p: 'Fechar', e: 'Close', s: 'Cerrar' },
     avancou: { p: 'Novo módulo liberado! 🚀', e: 'New module unlocked! 🚀', s: '¡Nuevo módulo desbloqueado! 🚀' },
     boletim: { p: 'Meu boletim', e: 'My report card', s: 'Mi boletín' },
@@ -67,7 +67,7 @@
     faltaCurso: { p: 'Diploma do curso: aprove a prova do módulo com média de pelo menos {m}%.', e: 'Course diploma: pass the module exam with an average of at least {m}%.', s: 'Diploma del curso: aprueba el examen del módulo con promedio de al menos {m}%.' },
     aulasFase: { p: 'Escolha o canal em cada aula e faça o checkpoint para liberar a próxima.', e: 'Pick a channel in each lesson and take the checkpoint to unlock the next one.', s: 'Elige el canal en cada clase y haz el checkpoint para habilitar la siguiente.' },
     dipTitulo: { p: 'DIPLOMA', e: 'DIPLOMA', s: 'DIPLOMA' },
-    dipTexto: { p: 'concluiu a trilha de Inteligência Artificial da Evolution America', e: 'has completed the Evolution America Artificial Intelligence track', s: 'completó la ruta de Inteligencia Artificial de Evolution America' },
+    dipTexto: { p: 'concluiu o caminho de Inteligência Artificial da Evolution America', e: 'has completed the Evolution America Artificial Intelligence track', s: 'completó la ruta de Inteligencia Artificial de Evolution America' },
     dipMedia: { p: 'Média final {m}% · Conceito {c}', e: 'Final average {m}% · Grade {c}', s: 'Promedio final {m}% · Concepto {c}' },
     dipVerif: { p: 'Confira em', e: 'Verify at', s: 'Verifica en' },
     verifTitulo: { p: 'Conferir certificado', e: 'Verify certificate', s: 'Verificar certificado' },
@@ -94,7 +94,7 @@
     return BOLETIM;
   }
 
-  /* ---------- trilha: aulas da fase atual com checkpoint ---------- */
+  /* ---------- caminho: aulas da fase atual com checkpoint ---------- */
   const _box = window.renderCurrentModuleBox;
   window.renderCurrentModuleBox = function (modules) {
     if (!BOLETIM) return _box(modules);

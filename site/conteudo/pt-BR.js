@@ -1,10 +1,10 @@
-// Conteúdo da trilha em português do Brasil: módulos, aulas, respostas da EVO IA e teste de nivelamento.
+// Conteúdo do caminho em português do Brasil: módulos, aulas, respostas da EVO IA e teste de nivelamento.
 // O app carrega só o arquivo do idioma escolhido (conteudo/pt-BR.js, en.js ou es.js).
 (function () {
 const COURSE = {
   id: "trilha-evolution-america",
-  title: "Trilha Evolution America de Inteligência Artificial",
-  desc: "6 níveis progressivos — de IA Explorer (7-10 anos) até IA Master & Trainer (formação de formadores) — cada um com sua própria faixa etária, chave de acesso e identidade visual, em três canais de aprendizagem por aula: visual, auditivo e cinestésico.",
+  title: "Caminho Evolution America de Inteligência Artificial",
+  desc: "6 cursos em sequência, do IA Explorer (7 a 10 anos) ao IA Master & Trainer. Cada aula tem 3 canais (visual, auditivo e cinestésico) e abre depois do checkpoint da aula anterior. Cada curso concluído gera um certificado, e quem conclui os 6 cursos está preparado para ensinar IA como professor formador.",
   modules: [
     {
       id:"m1", title:"Fundamentos da IA", level:"explorer", levelLabel:"IA Explorer", accessKey:"EXPLORER-KEY", ageRange:"7-10 anos",
@@ -57,8 +57,8 @@ const COURSE = {
       ]
     },
     {
-      id:"m6", title:"Trilha Profissional & Certificação", level:"master", levelLabel:"IA Master & Trainer", accessKey:"MASTER-KEY", ageRange:"Formação de formadores",
-      desc:"Carreira, portfólio e um estudo de caso final — o fechamento da trilha rumo à certificação.",
+      id:"m6", title:"Caminho Profissional & Certificação", level:"master", levelLabel:"IA Master & Trainer", accessKey:"MASTER-KEY", ageRange:"Formação de formadores",
+      desc:"Carreira, portfólio e um estudo de caso final — o fechamento do caminho rumo à certificação.",
       lessons:[
         {title:"Carreiras em IA: que profissões esse mercado está criando", duration:"14 min", ready:true},
         {title:"Montando um portfólio de projetos com IA", duration:"17 min", ready:true},
@@ -123,7 +123,7 @@ LESSON_CONTENT['m1-l1'] = {
       <p><span class="cue">00:42</span>Pensa em três coisas que você fez hoje que envolveram IA sem você perceber: talvez o corretor do teclado do celular, talvez uma sugestão de vídeo, talvez até o caminho que o aplicativo de mapa escolheu pra você. Em todos esses casos, tem um sistema tentando prever a próxima ação mais provável, com base em padrões que ele já viu antes.</p>
       <p><span class="cue">03:10</span>É isso, basicamente: reconhecimento de padrão em escala gigante. Não tem mistério, não tem consciência, não tem uma "mente" ali dentro. E entender isso já tira metade do medo que muita gente carrega sobre o assunto.</p>
       <p><span class="cue">06:20</span>Agora, por que isso virou assunto justamente agora, e não há vinte anos? Três coisas aconteceram ao mesmo tempo: ficou barato guardar dado, ficou rápido processar dado, e a gente descobriu técnicas melhores pra ensinar computador a aprender com dado. Quando essas três curvas se encontraram, a IA saiu do laboratório e entrou no seu bolso.</p>
-      <p><span class="cue">10:05</span>Guarda essa ideia com você pro resto da trilha: toda vez que alguém falar "a IA decidiu" ou "a IA pensou", troque mentalmente por "o sistema reconheceu um padrão e escolheu a resposta mais provável". Isso vai te ajudar a entender — e também a desconfiar na hora certa.</p>
+      <p><span class="cue">10:05</span>Guarda essa ideia com você pro resto do caminho: toda vez que alguém falar "a IA decidiu" ou "a IA pensou", troque mentalmente por "o sistema reconheceu um padrão e escolheu a resposta mais provável". Isso vai te ajudar a entender — e também a desconfiar na hora certa.</p>
       <p><span class="cue">12:50</span>Na próxima aula, a gente abre o capô e entende como, exatamente, uma máquina "aprende" um padrão. Te vejo lá.</p>
     </div>
   `,
@@ -295,10 +295,10 @@ LESSON_CONTENT['m1-l4'] = {
       <div class="audio-scrub"><span>0:00</span><span>15:00</span></div>
     </div>
     <div class="transcript">
-      <p><span class="cue">00:00</span>Chegamos na parte que provavelmente te trouxe até essa trilha: a IA generativa. O tipo de sistema que escreve, desenha e conversa com você.</p>
+      <p><span class="cue">00:00</span>Chegamos na parte que provavelmente te trouxe até esse caminho: a IA generativa. O tipo de sistema que escreve, desenha e conversa com você.</p>
       <p><span class="cue">02:10</span>A diferença dela pra tudo que vimos até agora é simples de entender: em vez de só classificar ou prever um número, ela cria algo novo. Um texto inteiro, uma imagem, um trecho de código.</p>
       <p><span class="cue">05:30</span>E o "truque" por trás disso, no caso de texto, é prever a próxima palavra mais provável, repetidamente, até formar uma frase inteira. O modelo não planeja a resposta toda de uma vez — ele constrói peça por peça, em uma velocidade que engana o olho humano.</p>
-      <p><span class="cue">09:15</span>Isso explica também por que, às vezes, essas ferramentas erram com muita confiança — o que a gente chama de alucinação. Elas não estão mentindo de propósito; estão prevendo o que soa mais provável, e às vezes isso não bate com a realidade. A gente aprofunda esse ponto mais pra frente na trilha, com ferramentas pra você verificar informação.</p>
+      <p><span class="cue">09:15</span>Isso explica também por que, às vezes, essas ferramentas erram com muita confiança — o que a gente chama de alucinação. Elas não estão mentindo de propósito; estão prevendo o que soa mais provável, e às vezes isso não bate com a realidade. A gente aprofunda esse ponto mais pra frente no caminho, com ferramentas pra você verificar informação.</p>
       <p><span class="cue">12:40</span>Fecha os olhos um segundo e pensa: há poucos anos, isso era coisa de filme. Hoje, é uma aba aberta no seu navegador. Módulo 1 concluído — no próximo módulo, a gente coloca a mão na massa e começa a conversar de verdade com uma IA.</p>
     </div>
   `,
@@ -699,7 +699,7 @@ LESSON_CONTENT['m3-l4'] = {
   visual: `
     <div class="panel-grid">
       <div class="rich-text">
-        <p>Fechamos o módulo com uma das habilidades mais importantes desta trilha inteira: saber <strong>verificar</strong> o que uma IA te entrega, para não cair em alucinações.</p>
+        <p>Fechamos o módulo com uma das habilidades mais importantes desta caminho inteiro: saber <strong>verificar</strong> o que uma IA te entrega, para não cair em alucinações.</p>
         <h3>O que é uma alucinação, na prática</h3>
         <p>Alucinação é quando a IA gera uma informação que <strong>soa correta e confiante, mas é falsa</strong> — uma citação que nunca existiu, uma data errada, uma fonte inventada. Como vimos no Módulo 1, isso acontece porque o modelo prevê "o que é mais provável", não porque consulta um banco de fatos verificados em tempo real.</p>
         <h3>Sinais de alerta</h3>
@@ -1136,7 +1136,7 @@ LESSON_CONTENT['m5-l4'] = {
         <p>Imagine a tarefa "produzir um relatório semanal de notícias do setor": um primeiro agente busca as notícias, um segundo resume cada uma, um terceiro organiza por relevância, e um quarto formata o relatório final — cada etapa validada antes de passar para a próxima.</p>
         <h3>O papel humano nesse processo</h3>
         <p>Mesmo em sistemas mais sofisticados, definir <strong>pontos de checagem</strong> — momentos em que uma pessoa revisa antes de seguir adiante — continua sendo uma prática recomendada, especialmente para decisões com impacto real.</p>
-        <div class="callout">💡 <strong>Você já viu isso na prática:</strong> a apostila em PDF desta trilha, que você gerou no início do curso, é um exemplo simples de "várias etapas automatizadas" — estrutura, capa, sumário e fechamento — encadeadas em sequência.</div>
+        <div class="callout">💡 <strong>Você já viu isso na prática:</strong> a apostila em PDF deste caminho, que você gerou no início do curso, é um exemplo simples de "várias etapas automatizadas" — estrutura, capa, sumário e fechamento — encadeadas em sequência.</div>
       </div>
       <div class="infographic">
         <h4>Exemplo de fluxo multi-agente</h4>
@@ -1156,11 +1156,11 @@ LESSON_CONTENT['m5-l4'] = {
       <div class="audio-scrub"><span>0:00</span><span>19:00</span></div>
     </div>
     <div class="transcript">
-      <p><span class="cue">00:00</span>Fechando o módulo com o conceito mais avançado da trilha até aqui: multi-agentes, várias IAs trabalhando juntas.</p>
+      <p><span class="cue">00:00</span>Fechando o módulo com o conceito mais avançado do caminho até aqui: multi-agentes, várias IAs trabalhando juntas.</p>
       <p><span class="cue">02:40</span>A lógica é parecida com uma equipe humana bem organizada: em vez de uma pessoa fazer tudo, você divide em papéis especializados. Um agente pesquisa, outro escreve, outro revisa, outro organiza o resultado final.</p>
       <p><span class="cue">07:00</span>Pensa num exemplo: produzir um relatório semanal de notícias do setor. Um agente busca as notícias, outro resume cada uma, outro organiza por relevância, e outro formata o relatório final — cada etapa validada antes de passar pra próxima.</p>
       <p><span class="cue">11:40</span>E mesmo nesses sistemas mais sofisticados, o papel humano continua importante: definir pontos de checagem, momentos em que uma pessoa revisa antes de seguir adiante, principalmente quando a decisão tem impacto real.</p>
-      <p><span class="cue">15:20</span>E olha só: você já viu isso na prática. A apostila em PDF que você gerou lá no início da trilha é um exemplo simples disso — várias etapas encadeadas em sequência, cada uma fazendo sua parte. Módulo 5 concluído. Falta só o último: a trilha profissional e certificação.</p>
+      <p><span class="cue">15:20</span>E olha só: você já viu isso na prática. A apostila em PDF que você gerou lá no início do caminho é um exemplo simples disso — várias etapas encadeadas em sequência, cada uma fazendo sua parte. Módulo 5 concluído. Falta só o último: o caminho profissional e certificação.</p>
     </div>
   `,
   kin: `
@@ -1210,7 +1210,7 @@ LESSON_CONTENT['m6-l1'] = {
       <div class="audio-scrub"><span>0:00</span><span>14:00</span></div>
     </div>
     <div class="transcript">
-      <p><span class="cue">00:00</span>Módulo final da trilha. Antes de fechar com estudo de caso e certificação, vale entender onde você se encaixa nesse mercado.</p>
+      <p><span class="cue">00:00</span>Módulo final do caminho. Antes de fechar com estudo de caso e certificação, vale entender onde você se encaixa nesse mercado.</p>
       <p><span class="cue">01:50</span>Não existe só "trabalhar com IA" como um bloco único. Tem quem constrói os modelos, pesquisa avançada. Tem quem aplica IA dentro de produto e processo de empresa. E tem quem usa IA como ferramenta na profissão que já tem — em qualquer área.</p>
       <p><span class="cue">05:30</span>Algumas profissões que já existem: engenheiro de prompt, especializado em desenhar instrução eficaz pra produto real. Especialista em automação, conectando IA a processo de negócio, como vimos no módulo passado. Analista de ética em IA, avaliando risco e viés antes de um sistema ir ao ar. E o "power user", que usa IA pra multiplicar produtividade na própria área.</p>
       <p><span class="cue">10:00</span>E o mais importante: você não precisa escolher agora. O mais comum e realista é que IA vire uma habilidade a mais dentro da área que você já tem interesse — não necessariamente uma troca de profissão. Na próxima aula, vamos falar de portfólio.</p>
@@ -1236,7 +1236,7 @@ LESSON_CONTENT['m6-l2'] = {
   visual: `
     <div class="panel-grid">
       <div class="rich-text">
-        <p>Um portfólio de projetos com IA é a forma mais concreta de mostrar, para uma escola, empresa ou cliente, que você sabe aplicar tudo que aprendeu nesta trilha — não apenas descrever conceitos.</p>
+        <p>Um portfólio de projetos com IA é a forma mais concreta de mostrar, para uma escola, empresa ou cliente, que você sabe aplicar tudo que aprendeu neste caminho — não apenas descrever conceitos.</p>
         <h3>O que vale a pena incluir</h3>
         <p>Não é necessário ter projetos grandiosos. Vale mais mostrar 3 ou 4 exemplos pequenos, bem documentados, do que um projeto ambicioso e incompleto. Bons candidatos: a automação que você desenhou no Módulo 5, um exemplo de prompt bem construído com antes/depois, ou uma atividade que você aplicou de verdade no seu dia a dia.</p>
         <h3>Como documentar um projeto</h3>
@@ -1266,16 +1266,16 @@ LESSON_CONTENT['m6-l2'] = {
       <p><span class="cue">02:30</span>Não precisa ser grandioso. Vale mais 3 ou 4 exemplos pequenos e bem documentados do que um projeto ambicioso e incompleto. A automação do módulo passado, um exemplo de prompt bem construído com antes e depois, uma atividade que você aplicou de verdade — tudo isso conta.</p>
       <p><span class="cue">06:50</span>Pra documentar cada projeto, use uma estrutura simples: qual era o problema, qual foi a solução construída com apoio de IA, e qual foi o resultado — mesmo que simples, tipo "economizei 20 minutos por semana".</p>
       <p><span class="cue">10:40</span>E um ponto importante sobre honestidade: é perfeitamente aceitável, e até recomendado, explicar exatamente onde e como você usou IA em cada projeto. Isso mostra domínio da ferramenta, não falta de esforço.</p>
-      <p><span class="cue">13:50</span>Não precisa de plataforma sofisticada pra reunir isso — documento simples, pasta compartilhada, poucos slides já resolvem. O que importa é a clareza de cada exemplo. Próxima aula: o estudo de caso final da trilha.</p>
+      <p><span class="cue">13:50</span>Não precisa de plataforma sofisticada pra reunir isso — documento simples, pasta compartilhada, poucos slides já resolvem. O que importa é a clareza de cada exemplo. Próxima aula: o estudo de caso final do caminho.</p>
     </div>
   `,
   kin: `
     <div class="activity-card">
       <div class="badge">✋ Atividade prática · 16 min</div>
       <h3>Documente seu primeiro item de portfólio</h3>
-      <p>Vamos transformar algo que você já fez nesta trilha em um item de portfólio real.</p>
+      <p>Vamos transformar algo que você já fez neste caminho em um item de portfólio real.</p>
       <div class="checklist" id="checklist">
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escolha uma atividade prática que você já fez em uma aula anterior desta trilha.</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escolha uma atividade prática que você já fez em uma aula anterior deste caminho.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva o problema que motivou essa atividade.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Descreva a solução, explicando especificamente como você usou IA.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva o resultado obtido, mesmo que simples.</span></div>
@@ -1290,7 +1290,7 @@ LESSON_CONTENT['m6-l3'] = {
   visual: `
     <div class="panel-grid">
       <div class="rich-text">
-        <p>Chegou o estudo de caso final: a oportunidade de aplicar, em um problema completo, tudo que você aprendeu nas cinco unidades anteriores da trilha.</p>
+        <p>Chegou o estudo de caso final: a oportunidade de aplicar, em um problema completo, tudo que você aprendeu nas cinco unidades anteriores do caminho.</p>
         <h3>O desafio</h3>
         <p>Escolha um problema real — da sua escola, do seu trabalho ou da sua vida pessoal — que envolva pelo menos três destas etapas: <strong>entender o problema</strong>, <strong>conversar com uma IA usando boas técnicas de prompt</strong> (Módulo 2), <strong>criar ou verificar conteúdo</strong> (Módulo 3), e, se possível, <strong>pensar em como automatizar</strong> parte do processo (Módulo 5).</p>
         <h3>Estrutura sugerida para o estudo de caso</h3>
@@ -1300,7 +1300,7 @@ LESSON_CONTENT['m6-l3'] = {
         <strong>4. Reflexão:</strong> o que você faria diferente, sabendo o que sabe agora?</p>
         <div class="callout">💡 <strong>Não existe problema "pequeno demais":</strong> um bom estudo de caso mostra raciocínio claro, não necessariamente um problema complexo. Resolver bem algo simples vale mais do que tentar (e não terminar) algo ambicioso.</div>
         <h3>Você já está mais perto do que imagina</h3>
-        <p>Se você completou as atividades práticas ao longo da trilha, provavelmente já tem material suficiente para montar esse estudo de caso — é hora de organizar o que já foi feito em uma narrativa coerente.</p>
+        <p>Se você completou as atividades práticas ao longo do caminho, provavelmente já tem material suficiente para montar esse estudo de caso — é hora de organizar o que já foi feito em uma narrativa coerente.</p>
       </div>
       <div class="infographic">
         <h4>4 partes do estudo de caso</h4>
@@ -1324,14 +1324,14 @@ LESSON_CONTENT['m6-l3'] = {
       <p><span class="cue">03:00</span>Escolha um problema real, da sua escola, do trabalho, ou da vida pessoal, que envolva pelo menos três coisas: entender o problema, conversar com IA usando boa técnica de prompt, criar ou verificar conteúdo, e se der, pensar em como automatizar parte do processo.</p>
       <p><span class="cue">08:30</span>Uma estrutura simples de seguir: contexto, qual é o problema e por que importa. Abordagem, como você usou IA passo a passo. Resultado, o que foi entregue no final. E reflexão, o que você faria diferente sabendo o que sabe agora.</p>
       <p><span class="cue">15:00</span>E um lembrete importante: não existe problema pequeno demais. Um bom estudo de caso mostra raciocínio claro, não necessariamente complexidade. Resolver bem algo simples vale muito mais do que tentar algo ambicioso e não terminar.</p>
-      <p><span class="cue">20:30</span>E aqui vai uma boa notícia: se você fez as atividades práticas ao longo da trilha, você provavelmente já tem material suficiente pra montar isso. Agora é hora de organizar o que já foi feito numa narrativa coerente. Última aula: avaliação final e certificado.</p>
+      <p><span class="cue">20:30</span>E aqui vai uma boa notícia: se você fez as atividades práticas ao longo do caminho, você provavelmente já tem material suficiente pra montar isso. Agora é hora de organizar o que já foi feito numa narrativa coerente. Última aula: avaliação final e certificado.</p>
     </div>
   `,
   kin: `
     <div class="activity-card">
       <div class="badge">✋ Atividade prática · 30 min</div>
       <h3>Monte seu estudo de caso</h3>
-      <p>Esta é a atividade mais longa da trilha — reserve um tempo tranquilo para desenvolvê-la com calma.</p>
+      <p>Esta é a atividade mais longa do caminho — reserve um tempo tranquilo para desenvolvê-la com calma.</p>
       <div class="checklist" id="checklist">
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escolha o problema real que será o tema do seu estudo de caso.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva o contexto: o que é o problema e por que ele importa.</span></div>
@@ -1348,14 +1348,14 @@ LESSON_CONTENT['m6-l4'] = {
   visual: `
     <div class="panel-grid">
       <div class="rich-text">
-        <p>Você chegou à última aula da trilha "Inteligência Artificial: do Zero ao Profissional". Esta aula fecha o percurso com uma avaliação final e o caminho para a certificação.</p>
+        <p>Você chegou à última aula do caminho "Inteligência Artificial: do Zero ao Profissional". Esta aula fecha o percurso com uma avaliação final e o caminho para a certificação.</p>
         <h3>O que a avaliação final considera</h3>
-        <p>Diferente de uma prova tradicional de decoreba, a avaliação final desta trilha olha para o <strong>conjunto do que você construiu</strong>: as atividades práticas concluídas ao longo dos 6 módulos, e principalmente o estudo de caso da aula anterior — sua aplicação real do conhecimento.</p>
+        <p>Diferente de uma prova tradicional de decoreba, a avaliação final deste caminho olha para o <strong>conjunto do que você construiu</strong>: as atividades práticas concluídas ao longo dos 6 módulos, e principalmente o estudo de caso da aula anterior — sua aplicação real do conhecimento.</p>
         <h3>O que você já deveria conseguir fazer</h3>
         <p>Ao chegar até aqui, espera-se que você seja capaz de: explicar o que é IA sem recorrer a mitos, escrever prompts eficazes usando as técnicas do Módulo 2, aplicar IA com responsabilidade e verificação (Módulo 3), reconhecer oportunidades de produtividade (Módulo 4), e entender a lógica por trás de agentes e automações (Módulo 5).</p>
         <h3>Emissão do certificado</h3>
-        <p>Com o estudo de caso entregue e as atividades práticas concluídas, sua escola poderá emitir o certificado de conclusão da trilha — o registro formal de que você percorreu, do zero ao profissional, todo o caminho da Inteligência Artificial aplicada.</p>
-        <div class="callout">🎉 <strong>Parabéns por chegar até aqui.</strong> O conhecimento técnico sobre IA muda rápido — mas a forma de pensar que você desenvolveu nesta trilha (questionar, verificar, testar, refinar) continua valendo, não importa quais ferramentas novas surjam depois.</div>
+        <p>Com o estudo de caso entregue e as atividades práticas concluídas, sua escola poderá emitir o certificado de conclusão do caminho — o registro formal de que você percorreu, do zero ao profissional, todo o caminho da Inteligência Artificial aplicada.</p>
+        <div class="callout">🎉 <strong>Parabéns por chegar até aqui.</strong> O conhecimento técnico sobre IA muda rápido — mas a forma de pensar que você desenvolveu neste caminho (questionar, verificar, testar, refinar) continua valendo, não importa quais ferramentas novas surjam depois.</div>
       </div>
       <div class="infographic">
         <h4>Sua jornada, em resumo</h4>
@@ -1374,22 +1374,22 @@ LESSON_CONTENT['m6-l4'] = {
       <div class="audio-scrub"><span>0:00</span><span>20:00</span></div>
     </div>
     <div class="transcript">
-      <p><span class="cue">00:00</span>Última aula da trilha inteira. Chegou até aqui, e essa aula fecha o percurso com avaliação final e caminho pra certificação.</p>
+      <p><span class="cue">00:00</span>Última aula da caminho inteiro. Chegou até aqui, e essa aula fecha o percurso com avaliação final e caminho pra certificação.</p>
       <p><span class="cue">02:30</span>Diferente de prova de decoreba, essa avaliação olha pro conjunto do que você construiu: as atividades práticas dos 6 módulos, e principalmente o estudo de caso da aula passada, sua aplicação real do conhecimento.</p>
       <p><span class="cue">06:40</span>Ao chegar até aqui, você já deveria conseguir explicar o que é IA sem recorrer a mito, escrever prompt eficaz, aplicar IA com responsabilidade e verificação, reconhecer oportunidade de produtividade, e entender a lógica por trás de agente e automação.</p>
       <p><span class="cue">11:20</span>Com o estudo de caso entregue e as atividades concluídas, sua escola pode emitir o certificado de conclusão — o registro formal de que você percorreu, do zero ao profissional, todo esse caminho.</p>
-      <p><span class="cue">15:00</span>E pra fechar: parabéns por chegar até aqui de verdade. O conhecimento técnico sobre IA muda rápido, mas a forma de pensar que você desenvolveu — questionar, verificar, testar, refinar — continua valendo, não importa quais ferramentas novas apareçam depois. Essa foi a trilha "Inteligência Artificial: do Zero ao Profissional".</p>
+      <p><span class="cue">15:00</span>E pra fechar: parabéns por chegar até aqui de verdade. O conhecimento técnico sobre IA muda rápido, mas a forma de pensar que você desenvolveu — questionar, verificar, testar, refinar — continua valendo, não importa quais ferramentas novas apareçam depois. Essa foi o caminho "Inteligência Artificial: do Zero ao Profissional".</p>
     </div>
   `,
   kin: `
     <div class="activity-card">
       <div class="badge">✋ Atividade prática · 10 min</div>
       <h3>Revisão final e próximos passos</h3>
-      <p>A última atividade da trilha — um fechamento reflexivo antes da certificação.</p>
+      <p>A última atividade do caminho — um fechamento reflexivo antes da certificação.</p>
       <div class="checklist" id="checklist">
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Releia rapidamente as 5 atividades práticas que mais te marcaram na trilha.</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Releia rapidamente as 5 atividades práticas que mais te marcaram no caminho.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Confirme que seu estudo de caso final está completo, com as 4 partes (contexto, abordagem, resultado, reflexão).</span></div>
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva uma frase sobre como pretende continuar aplicando IA depois desta trilha.</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva uma frase sobre como pretende continuar aplicando IA depois deste caminho.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Compartilhe essa frase com sua turma ou professor(a).</span></div>
       </div>
       <div class="activity-progress"><div class="bar"><i id="activity-bar" style="width:0%"></i></div><span id="activity-count">0 / 4 concluídas</span></div>
@@ -1421,21 +1421,21 @@ const EVOIA_LESSON_ANSWERS = {
   'm5-l4': "Multi-agentes é quando várias IAs especializadas trabalham juntas, cada uma com um papel — como um agente pesquisador, um redator, um revisor e um organizador.",
   'm6-l1': "O mercado de IA se divide em quem constrói modelos, quem aplica IA em produtos/processos, e quem usa IA como ferramenta em qualquer profissão já existente — este último é o caminho mais comum.",
   'm6-l2': "Um bom portfólio tem 3 ou 4 exemplos pequenos, bem documentados, mostrando o problema, a solução com IA, e o resultado obtido — com honestidade sobre como a IA foi usada.",
-  'm6-l3': "O estudo de caso final pede que você aplique o conhecimento da trilha inteira em um problema real, estruturado em: contexto, abordagem, resultado e reflexão.",
+  'm6-l3': "O estudo de caso final pede que você aplique o conhecimento da caminho inteiro em um problema real, estruturado em: contexto, abordagem, resultado e reflexão.",
   'm6-l4': "A avaliação final considera o conjunto das atividades práticas e o estudo de caso — não uma prova de decoreba. Com isso entregue, sua escola pode emitir seu certificado.",
 };
 
 const EVOIA_FAQ = [
   { words:['apostila','pdf','imprimir','gráfica','baixar'], answer:'Você pode gerar a apostila completa em PDF direto na página do curso — é só clicar no botão "📘 Gerar apostila (PDF)". Ela sai pronta para imprimir em gráfica, com todos os módulos e aulas.' },
-  { words:['canais','visual','auditivo','cinestésico','estilos','aprendizagem'], answer:'Toda aula da trilha é entregue em 3 canais: 👁 Visual (texto + infográfico), 🎧 Auditivo (narração + transcrição) e ✋ Cinestésico (atividade prática com checklist) — assim cada estudante aprende do jeito que funciona melhor para ele.' },
-  { words:['certificado','certificação','concluir','terminar'], answer:'O certificado é emitido ao completar todos os 6 níveis da trilha (de IA Explorer até IA Master & Trainer), incluindo a avaliação de cada módulo.' },
-  { words:['módulos','quantos','estrutura','trilha','nível','niveis'], answer:`A trilha tem ${COURSE.modules.length} níveis (IA Explorer, IA Builder, IA Creator, IA Professional, IA Specialist e IA Master & Trainer) e ${COURSE.modules.reduce((a,m)=>a+m.lessons.length,0)} aulas ao todo — cada nível com sua própria faixa etária.` },
+  { words:['canais','visual','auditivo','cinestésico','estilos','aprendizagem'], answer:'Toda aula do caminho é entregue em 3 canais: 👁 Visual (texto + infográfico), 🎧 Auditivo (narração + transcrição) e ✋ Cinestésico (atividade prática com checklist) — assim cada estudante aprende do jeito que funciona melhor para ele.' },
+  { words:['certificado','certificação','concluir','terminar'], answer:'O certificado é emitido ao completar todos os 6 níveis do caminho (de IA Explorer até IA Master & Trainer), incluindo a avaliação de cada módulo.' },
+  { words:['módulos','quantos','estrutura','trilha','nível','niveis'], answer:`O caminho tem ${COURSE.modules.length} níveis (IA Explorer, IA Builder, IA Creator, IA Professional, IA Specialist e IA Master & Trainer) e ${COURSE.modules.reduce((a,m)=>a+m.lessons.length,0)} aulas ao todo — cada nível com sua própria faixa etária.` },
   { words:['senha','esqueci','login','entrar','acessar'], answer:'Se você esqueceu sua senha, use o link "Esqueci minha senha" na tela de login — é só informar sua escola e o e-mail cadastrado para receber as instruções de redefinição.' },
   { words:['escola','turma','professor','matrícula','matricular','estudante','aluno'], answer:'Cada escola tem acesso isolado à plataforma, sem visibilidade sobre dados de outras instituições. Turmas e matrícula de estudantes ficam em "Minhas Turmas" — lá você já pode criar turma, matricular estudante (com nível escolhido ou pelo teste de nivelamento) e editar dados.' },
   { words:['nivelamento','teste','qual nível','recomendar'], answer:'Ao matricular um estudante novo, clique em "🎯 Não sei qual nível — fazer teste de nivelamento" dentro do formulário de matrícula. Ele pergunta idade e conhecimento prévio, e sugere o nível ideal pra começar.' },
   { words:['mensalidade','pagamento','financeiro','boleto','valor'], answer:'Questões de mensalidade e financeiro são tratadas diretamente pela secretaria da escola — eu não tenho acesso a dados de pagamento. Fale com a direção da sua escola pra essa dúvida.' },
   { words:['ticket','dúvida','estudante pergunta','suporte estudante'], answer:'Os estudantes conseguem abrir dúvidas em "Minhas Dúvidas", na própria Área do Estudante — eu (EVO IA) já respondo automaticamente na hora, e o professor pode complementar depois na tela "🎫 Dúvidas dos Estudantes".' },
-  { words:['quem','você','evoia','assistente'], answer:'Eu sou o EVO IA, o assistente de estudos e suporte da Evolution America! Posso ajudar com dúvidas sobre qualquer aula da trilha, sobre como usar a plataforma (turmas, matrícula, relatórios) e sobre assuntos gerais da escola.' },
+  { words:['quem','você','evoia','assistente'], answer:'Eu sou o EVO IA, o assistente de estudos e suporte da Evolution America! Posso ajudar com dúvidas sobre qualquer aula do caminho, sobre como usar a plataforma (turmas, matrícula, relatórios) e sobre assuntos gerais da escola.' },
 ];
 
 const LEVELING_QUIZ = [

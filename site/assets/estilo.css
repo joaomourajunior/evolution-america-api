@@ -1490,10 +1490,10 @@ html:not([data-tema="claro"]) .sb-brand-escola.logo-escura .sb-escola-img{ filte
 .course-card .course-cover .cover-tag, .course-card .course-cover .edit-cover{ z-index:2; }
 .course-card .course-cover .edit-cover{ font-size:12.5px; padding:8px 12px; }
 .ea-capa-editor{ display:flex; flex-direction:column; gap:8px; }
-.ea-capa-prev{ width:min(100%,320px); aspect-ratio:1/1; border-radius:14px; background:rgba(255,255,255,.05) url('capas/hub-tecnologico.webp?v=1') center/cover; border:1px dashed var(--gold-2); display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+.ea-capa-prev{ width:min(100%,320px); aspect-ratio:1/1; border-radius:14px; background:rgba(255,255,255,.05) url('capas/hub-tecnologico.webp?v=2') center/cover; border:1px dashed var(--gold-2); display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
 .ea-capa-bt{ align-self:flex-start; cursor:pointer; }
 /* capa padrão do HUB Tecnológico (imagem oficial com a logo da plataforma) */
-.course-card .course-cover{ height:auto; aspect-ratio:1/1; background:#0b1d22 url('capas/hub-tecnologico.webp?v=1') center/cover no-repeat !important; }
+.course-card .course-cover{ height:auto; aspect-ratio:1/1; background:#0b1d22 url('capas/hub-tecnologico.webp?v=2') center/cover no-repeat !important; }
 .course-card .course-cover .cover-icon:not([src^="data:"]){ display:none; }
 .course-card .course-cover .cover-tag{ display:none; }
 .course-card .course-cover .edit-cover{ top:auto; bottom:10px; right:10px; }
@@ -1531,3 +1531,5 @@ html[data-tema="claro"] .cv-resp{ background:#fff; }
 .cv-pre-it button{ margin-left:auto; border:0; background:none; color:inherit; cursor:pointer; font-size:14px; }
 .cv-motivos{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
 @media (max-width:820px){ .cv-resp{ position:static; opacity:.8; margin-top:4px; } .cv-msg.minha .cv-resp{ left:auto; } }
+.vt-seq{ font-size:13px; color:var(--ink-300); margin:-14px 0 22px; padding:10px 14px; border:1px dashed rgba(212,175,55,.35); border-radius:12px; }
+.vt-ov .vt-cad{ color:#f2dea0 !important; font-weight:700; }

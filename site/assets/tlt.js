@@ -1,5 +1,5 @@
 /* Evolution America — TLT Fácil: treinamento interativo da própria plataforma.
-   3 trilhas (Dono da plataforma, Master da escola, Equipe), em português, inglês e espanhol.
+   3 caminhos (Dono da plataforma, Master da escola, Equipe), em português, inglês e espanhol.
    Cada estação tem: história curta, "Mostrar na tela" (tour ao vivo que acende o botão de verdade),
    "Ouvir" (narração), missão prática verificada automaticamente, XP e níveis; no fim, quiz e certificado. */
 'use strict';
@@ -11,7 +11,7 @@
   const U = {
     titulo: { p: 'TLT Fácil', e: 'TLT Easy', s: 'TLT Fácil' },
     sub: { p: 'Treinamento interativo da plataforma: veja, ouça e pratique — no seu ritmo.', e: 'Interactive platform training: see it, hear it and practice — at your own pace.', s: 'Entrenamiento interactivo de la plataforma: mira, escucha y practica, a tu ritmo.' },
-    trilhas: { p: 'Escolha a trilha', e: 'Choose a track', s: 'Elige la ruta' },
+    caminhos: { p: 'Escolha o caminho', e: 'Choose a track', s: 'Elige el camino' },
     estacoes: { p: 'estações', e: 'stops', s: 'estaciones' },
     comecar: { p: 'Começar', e: 'Start', s: 'Empezar' },
     continuar: { p: 'Continuar', e: 'Continue', s: 'Continuar' },
@@ -26,7 +26,7 @@
     concluida: { p: 'Estação concluída', e: 'Stop completed', s: 'Estación completada' },
     missaoOk: { p: 'Missão cumprida! +20 XP', e: 'Mission accomplished! +20 XP', s: '¡Misión cumplida! +20 XP' },
     missaoNao: { p: 'Ainda não encontrei. Faça a missão e verifique de novo.', e: 'Not found yet. Do the mission and check again.', s: 'Aún no lo encuentro. Haz la misión y verifica de nuevo.' },
-    voltar: { p: '← Trilhas', e: '← Tracks', s: '← Rutas' },
+    voltar: { p: '← Caminhos', e: '← Tracks', s: '← Caminos' },
     anterior: { p: '← Anterior', e: '← Back', s: '← Anterior' },
     proximo: { p: 'Próximo →', e: 'Next →', s: 'Siguiente →' },
     fechar: { p: 'Fechar tour', e: 'Close tour', s: 'Cerrar tour' },
@@ -39,7 +39,7 @@
     cert: { p: '🏅 Baixar certificado (PDF)', e: '🏅 Download certificate (PDF)', s: '🏅 Descargar certificado (PDF)' },
     guia: { p: '📖 Guia completo passo a passo', e: '📖 Full step-by-step guide', s: '📖 Guía completa paso a paso' },
     imprimir: { p: '🖨️ Imprimir / salvar PDF', e: '🖨️ Print / save PDF', s: '🖨️ Imprimir / guardar PDF' },
-    previa: { p: 'Prévia: o tour ao vivo acontece dentro do ambiente da escola, quando o master ou a equipe abrem esta trilha.', e: 'Preview: the live tour runs inside the school workspace, when the master or the team open this track.', s: 'Vista previa: el tour en vivo ocurre dentro del entorno de la escuela, cuando el máster o el equipo abren esta ruta.' },
+    previa: { p: 'Prévia: o tour ao vivo acontece dentro do ambiente da escola, quando o master ou a equipe abrem este caminho.', e: 'Preview: the live tour runs inside the school workspace, when the master or the team open this track.', s: 'Vista previa: el tour en vivo ocurre dentro del entorno de la escuela, cuando el máster o el equipo abren esta camino.' },
     semTela: { p: 'Esta parte não está liberada para o seu acesso, então pulei.', e: 'This part is not enabled for your access, so I skipped it.', s: 'Esta parte no está habilitada para tu acceso, así que la salté.' },
     gravar: { p: '🎙️ Gravar minha voz', e: '🎙️ Record my voice', s: '🎙️ Grabar mi voz' },
     regravar: { p: '🎙️ Regravar', e: '🎙️ Re-record', s: '🎙️ Volver a grabar' },
@@ -61,8 +61,8 @@
     nivel: { p: 'Nível', e: 'Level', s: 'Nivel' },
     niveis: [{ p: 'Aprendiz', e: 'Apprentice', s: 'Aprendiz' }, { p: 'Explorador', e: 'Explorer', s: 'Explorador' }, { p: 'Especialista', e: 'Specialist', s: 'Especialista' }, { p: 'Mestre da plataforma', e: 'Platform master', s: 'Maestro de la plataforma' }],
     enviar: { p: '📨 Enviar o TLT', e: '📨 Send the TLT', s: '📨 Enviar el TLT' },
-    enviarDono: { p: 'Mande para cada dono de escola. Ele entra com o acesso master e encontra a trilha dele no menu 🎯 TLT Fácil.', e: 'Send it to each school owner. They sign in with their master access and find their track in the 🎯 TLT Easy menu.', s: 'Envíalo a cada dueño de escuela. Entra con su acceso máster y encuentra su ruta en el menú 🎯 TLT Fácil.' },
-    enviarEquipe: { p: 'Mande para a sua equipe. Cada pessoa entra com o próprio acesso e faz a trilha da equipe. Para liberar ou bloquear, use 🛡️ Acesso em Configurações → Equipe.', e: 'Send it to your team. Each person signs in with their own access and takes the team track. To allow or block it, use 🛡️ Access in Settings → Team.', s: 'Envíalo a tu equipo. Cada persona entra con su propio acceso y hace la ruta del equipo. Para habilitar o bloquear, usa 🛡️ Acceso en Configuración → Equipo.' },
+    enviarDono: { p: 'Mande para cada dono de escola. Ele entra com o acesso master e encontra o caminho dele no menu 🎯 TLT Fácil.', e: 'Send it to each school owner. They sign in with their master access and find their track in the 🎯 TLT Easy menu.', s: 'Envíalo a cada dueño de escuela. Entra con su acceso máster y encuentra su camino en el menú 🎯 TLT Fácil.' },
+    enviarEquipe: { p: 'Mande para a sua equipe. Cada pessoa entra com o próprio acesso e faz o caminho da equipe. Para liberar ou bloquear, use 🛡️ Acesso em Configurações → Equipe.', e: 'Send it to your team. Each person signs in with their own access and takes the team track. To allow or block it, use 🛡️ Access in Settings → Team.', s: 'Envíalo a tu equipo. Cada persona entra con su propio acceso y hace el camino del equipo. Para habilitar o bloquear, usa 🛡️ Acceso en Configuración → Equipo.' },
     copiar: { p: '📋 Copiar convite', e: '📋 Copy invite', s: '📋 Copiar invitación' },
     copiado: { p: 'Convite copiado!', e: 'Invite copied!', s: '¡Invitación copiada!' },
     equipeTlt: { p: 'Sua equipe no TLT', e: 'Your team in the TLT', s: 'Tu equipo en el TLT' },
@@ -72,16 +72,16 @@
     passos: { p: 'passos', e: 'steps', s: 'pasos' },
     nomeCert: { p: 'Nome no certificado', e: 'Name on the certificate', s: 'Nombre en el certificado' },
     certTitulo: { p: 'Certificado de conclusão', e: 'Certificate of completion', s: 'Certificado de finalización' },
-    certTexto: { p: 'concluiu o treinamento TLT Fácil da plataforma Evolution America — trilha', e: 'has completed the Evolution America platform TLT Easy training — track', s: 'completó el entrenamiento TLT Fácil de la plataforma Evolution America — ruta' },
+    certTexto: { p: 'concluiu o treinamento TLT Fácil da plataforma Evolution America — caminho', e: 'has completed the Evolution America platform TLT Easy training — track', s: 'completó el entrenamiento TLT Fácil de la plataforma Evolution America — camino' },
     certNota: { p: 'Nota no desafio final', e: 'Final challenge score', s: 'Nota en el desafío final' },
     invite: {
-      p: 'Olá! 👋 Preparei um treinamento rápido e interativo da plataforma Evolution America.\n\n1) Entre em: {link}\n2) Use o seu usuário e senha\n3) Abra o menu 🎯 TLT Fácil e comece pela trilha "{trilha}"\n\nSão poucos minutos: a própria plataforma acende cada botão e mostra o que fazer.',
-      e: 'Hi! 👋 Here is a quick, interactive training for the Evolution America platform.\n\n1) Go to: {link}\n2) Sign in with your username and password\n3) Open the 🎯 TLT Easy menu and start the "{trilha}" track\n\nIt only takes a few minutes: the platform itself lights up each button and shows you what to do.',
-      s: '¡Hola! 👋 Preparé un entrenamiento rápido e interactivo de la plataforma Evolution America.\n\n1) Entra en: {link}\n2) Usa tu usuario y contraseña\n3) Abre el menú 🎯 TLT Fácil y empieza por la ruta "{trilha}"\n\nSon pocos minutos: la propia plataforma ilumina cada botón y te muestra qué hacer.',
+      p: 'Olá! 👋 Preparei um treinamento rápido e interativo da plataforma Evolution America.\n\n1) Entre em: {link}\n2) Use o seu usuário e senha\n3) Abra o menu 🎯 TLT Fácil e comece pelo caminho "{caminho}"\n\nSão poucos minutos: a própria plataforma acende cada botão e mostra o que fazer.',
+      e: 'Hi! 👋 Here is a quick, interactive training for the Evolution America platform.\n\n1) Go to: {link}\n2) Sign in with your username and password\n3) Open the 🎯 TLT Easy menu and start the "{caminho}" track\n\nIt only takes a few minutes: the platform itself lights up each button and shows you what to do.',
+      s: '¡Hola! 👋 Preparé un entrenamiento rápido e interactivo de la plataforma Evolution America.\n\n1) Entra en: {link}\n2) Usa tu usuario y contraseña\n3) Abre el menú 🎯 TLT Fácil y empieza por el camino "{caminho}"\n\nSon pocos minutos: la propia plataforma ilumina cada botón y te muestra qué hacer.',
     },
   };
 
-  /* ---------------- conteúdo das trilhas ---------------- */
+  /* ---------------- conteúdo dos caminhos ---------------- */
   const sel1 = (s) => s; // marcador de seletor
   const TRILHAS = {
     dono: {
@@ -104,7 +104,7 @@
           ],
           missao: { t: { p: 'Cadastre uma escola (pode ser de teste).', e: 'Register a school (a test one is fine).', s: 'Registra una escuela (puede ser de prueba).' }, go: 'goToOwnerSchools', check: async () => ((await apiFetch('/owner/schools')).schools || []).length > 0 } },
         { id: 'cursos', ic: '📦', t: { p: 'Cursos são produtos', e: 'Courses are products', s: 'Los cursos son productos' },
-          h: { p: 'O catálogo fica em Cursos (produtos). Os 6 níveis da trilha de IA já estão prontos para vender. Criou um curso novo? Ele entra "Em preparação" e você já pode vendê-lo e liberá-lo; o conteúdo é publicado pela Evolution America.', e: 'The catalog is in Courses (products). The 6 levels of the AI track are ready to sell. Created a new course? It starts as "In preparation" and you can already sell and assign it; the content is published by Evolution America.', s: 'El catálogo está en Cursos (productos). Los 6 niveles de la ruta de IA ya están listos para vender. ¿Creaste un curso nuevo? Entra "En preparación" y ya puedes venderlo y asignarlo; el contenido lo publica Evolution America.' },
+          h: { p: 'O catálogo fica em Cursos (produtos). Os 6 níveis do caminho de IA já estão prontos para vender. Criou um curso novo? Ele entra "Em preparação" e você já pode vendê-lo e liberá-lo; o conteúdo é publicado pela Evolution America.', e: 'The catalog is in Courses (products). The 6 levels of the AI track are ready to sell. Created a new course? It starts as "In preparation" and you can already sell and assign it; the content is published by Evolution America.', s: 'El catálogo está en Cursos (productos). Los 6 niveles de el camino de IA ya están listos para vender. ¿Creaste un curso nuevo? Entra "En preparación" y ya puedes venderlo y asignarlo; el contenido lo publica Evolution America.' },
           tour: [
             { go: 'goToOwnerCourses', sel: '#owner-courses-list', t: { p: 'Cada cartão mostra o curso, para quem é e quantas escolas contrataram.', e: 'Each card shows the course, who it is for and how many schools bought it.', s: 'Cada tarjeta muestra el curso, para quién es y cuántas escuelas lo contrataron.' } },
             { sel: '#owner-view-courses .hero-actions', t: { p: 'Aqui você cria um curso novo, com nome em português, inglês e espanhol.', e: 'Here you create a new course, with its name in Portuguese, English and Spanish.', s: 'Aquí creas un curso nuevo, con nombre en portugués, inglés y español.' } },
@@ -139,7 +139,7 @@
             { sel: '#view-owner-shell .topbar .ea-lang', t: { p: 'Idioma: português, inglês ou espanhol.', e: 'Language: Portuguese, English or Spanish.', s: 'Idioma: portugués, inglés o español.' } },
           ] },
         { id: 'convite', ic: '📨', t: { p: 'Treinar os donos de escola', e: 'Train the school owners', s: 'Capacitar a los dueños de escuela' },
-          h: { p: 'Cada dono de escola tem a própria trilha no TLT Fácil, com tour ao vivo dentro do ambiente dele. Use "📨 Enviar o TLT" nesta página para mandar o convite por WhatsApp.', e: 'Each school owner has their own TLT Easy track, with a live tour inside their workspace. Use “📨 Send the TLT” on this page to send the invite on WhatsApp.', s: 'Cada dueño de escuela tiene su propia ruta en el TLT Fácil, con tour en vivo dentro de su entorno. Usa “📨 Enviar el TLT” en esta página para mandar la invitación por WhatsApp.' },
+          h: { p: 'Cada dono de escola tem a própria caminho no TLT Fácil, com tour ao vivo dentro do ambiente dele. Use "📨 Enviar o TLT" nesta página para mandar o convite por WhatsApp.', e: 'Each school owner has their own TLT Easy track, with a live tour inside their workspace. Use “📨 Send the TLT” on this page to send the invite on WhatsApp.', s: 'Cada dueño de escuela tiene su propia camino en el TLT Fácil, con tour en vivo dentro de su entorno. Usa “📨 Enviar el TLT” en esta página para mandar la invitación por WhatsApp.' },
           tour: [{ sel: '#view-owner-shell [data-ownernav="tlt"]', t: { p: 'Volte aqui sempre que quiser rever ou enviar o treinamento.', e: 'Come back here whenever you want to review or send the training.', s: 'Vuelve aquí cuando quieras repasar o enviar el entrenamiento.' } }] },
       ],
       quiz: [
@@ -187,10 +187,10 @@
         { id: 'conversas', ic: '💬', t: { p: 'Conversas com alunos, famílias e equipe', e: 'Messages with students, families and team', s: 'Conversaciones con alumnos, familias y equipo' },
           h: { p: 'Converse com cada estudante, mande avisos para a turma, fale com os responsáveis, com a sua equipe e com a Evolution (suporte). Cada pessoa vê só as conversas dela; a Evolution vê apenas o canal de suporte.', e: 'Talk to each student, send class notices, talk to guardians, your team and Evolution (support). Each person only sees their own conversations; Evolution only sees the support channel.', s: 'Conversa con cada estudiante, envía avisos al grupo, habla con los responsables, tu equipo y Evolution (soporte). Cada persona ve solo sus conversaciones; Evolution ve solo el canal de soporte.' },
           tour: [{ go: 'goToConversas', sel: '#view-conversas .cv-nova', t: { p: 'Toque em "+ Nova conversa" e escolha com quem falar.', e: 'Tap “+ New conversation” and choose who to talk to.', s: 'Toca “+ Nueva conversación” y elige con quién hablar.' } }] },
-        { id: 'trilha', ic: '🧭', t: { p: 'Conheça a trilha', e: 'Get to know the track', s: 'Conoce la ruta' },
+        { id: 'trilha', ic: '🧭', t: { p: 'Conheça o caminho', e: 'Get to know the track', s: 'Conoce el camino' },
           h: { p: 'Cada aula ensina por 3 canais: visual, auditivo e cinestésico (prática), além de vídeo. Você também gera a apostila em PDF.', e: 'Each lesson teaches through 3 channels: visual, auditory and kinesthetic (hands-on), plus video. You can also generate the workbook as a PDF.', s: 'Cada clase enseña por 3 canales: visual, auditivo y kinestésico (práctica), además de video. También generas el cuadernillo en PDF.' },
           tour: [
-            { go: 'goToCourse', sel: '#trail-list', t: { p: 'Os níveis da trilha. Os que não estão liberados aparecem com cadeado.', e: 'The levels of the track. The ones that aren’t turned on show a lock.', s: 'Los niveles de la ruta. Los que no están habilitados aparecen con candado.' } },
+            { go: 'goToCourse', sel: '#trail-list', t: { p: 'Os níveis do caminho. Os que não estão liberados aparecem com cadeado.', e: 'The levels of the track. The ones that aren’t turned on show a lock.', s: 'Los niveles de el camino. Los que no están habilitados aparecen con candado.' } },
             { sel: '#view-course .hero-actions', t: { p: 'Gere a apostila ou edite a capa do curso.', e: 'Generate the workbook or edit the course cover.', s: 'Genera el cuadernillo o edita la portada del curso.' } },
           ] },
         { id: 'acompanhar', ic: '📊', t: { p: 'Acompanhe e certifique', e: 'Track and certify', s: 'Acompaña y certifica' },
@@ -209,14 +209,14 @@
           h: { p: 'Coloque a logo, o contato e o WhatsApp de suporte que os estudantes vão ver.', e: 'Add the logo, contact details and the support WhatsApp that students will see.', s: 'Pon el logo, el contacto y el WhatsApp de soporte que verán los estudiantes.' },
           tour: [{ go: 'goToConfig', sel: '#config-brand-section', t: { p: 'Marca e contato da escola.', e: 'School brand and contact.', s: 'Marca y contacto de la escuela.' } }] },
         { id: 'liberar-tlt', ic: '🎯', t: { p: 'Libere o TLT para a equipe', e: 'Give your team the TLT', s: 'Habilita el TLT para el equipo' },
-          h: { p: 'Cada funcionário tem a trilha da equipe. Em "🛡️ Acesso", deixe marcado "TLT Fácil". Nesta página, "📨 Enviar o TLT" gera o convite, e você vê quem já concluiu.', e: 'Each staff member has the team track. In “🛡️ Access”, keep “TLT Easy” ticked. On this page, “📨 Send the TLT” creates the invite, and you can see who has finished.', s: 'Cada funcionario tiene la ruta del equipo. En “🛡️ Acceso”, deja marcado “TLT Fácil”. En esta página, “📨 Enviar el TLT” genera la invitación y ves quién ya terminó.' },
+          h: { p: 'Cada funcionário tem o caminho da equipe. Em "🛡️ Acesso", deixe marcado "TLT Fácil". Nesta página, "📨 Enviar o TLT" gera o convite, e você vê quem já concluiu.', e: 'Each staff member has the team track. In “🛡️ Access”, keep “TLT Easy” ticked. On this page, “📨 Send the TLT” creates the invite, and you can see who has finished.', s: 'Cada funcionario tiene el camino del equipo. En “🛡️ Acceso”, deja marcado “TLT Fácil”. En esta página, “📨 Enviar el TLT” genera la invitación y ves quién ya terminó.' },
           tour: [{ go: 'goToConfig', sel: '#school-team-list', t: { p: 'O selo 🎯 de cada pessoa mostra como ela está no TLT.', e: 'Each person’s 🎯 badge shows their TLT progress.', s: 'El sello 🎯 de cada persona muestra cómo va en el TLT.' } }] },
       ],
       quiz: [
         { q: { p: 'Onde você liga ou desliga um curso na escola?', e: 'Where do you turn a course on or off at your school?', s: '¿Dónde activas o desactivas un curso en la escuela?' }, o: [{ p: 'Relatórios', e: 'Reports', s: 'Informes' }, { p: 'Configurações → Cursos da escola', e: 'Settings → School courses', s: 'Configuración → Cursos de la escuela' }, { p: 'EVO IA', e: 'EVO AI', s: 'EVO IA' }], c: 1 },
         { q: { p: 'Um funcionário saiu da escola. O melhor a fazer é:', e: 'A staff member left the school. The best thing to do is:', s: 'Un funcionario salió de la escuela. Lo mejor es:' }, o: [{ p: 'Pausar o acesso dele', e: 'Pause their access', s: 'Pausar su acceso' }, { p: 'Passar a senha dele para outra pessoa', e: 'Give their password to someone else', s: 'Pasar su contraseña a otra persona' }, { p: 'Não fazer nada', e: 'Do nothing', s: 'No hacer nada' }], c: 0 },
         { q: { p: 'O que o botão "Liberar senha" faz?', e: 'What does the “Issue password” button do?', s: '¿Qué hace el botón “Liberar contraseña”?' }, o: [{ p: 'Mostra a senha atual da pessoa', e: 'Shows the person’s current password', s: 'Muestra la contraseña actual' }, { p: 'Apaga o usuário', e: 'Deletes the user', s: 'Borra el usuario' }, { p: 'Cria uma senha provisória; a pessoa cria a dela no próximo acesso', e: 'Creates a temporary password; the person creates their own at the next sign-in', s: 'Crea una contraseña provisional; la persona crea la suya en el próximo acceso' }], c: 2 },
-        { q: { p: 'Cada aula da trilha ensina pelos canais:', e: 'Each lesson in the track teaches through these channels:', s: 'Cada clase de la ruta enseña por los canales:' }, o: [{ p: 'Visual, auditivo e cinestésico', e: 'Visual, auditory and kinesthetic', s: 'Visual, auditivo y kinestésico' }, { p: 'Só texto', e: 'Text only', s: 'Solo texto' }, { p: 'Só vídeo', e: 'Video only', s: 'Solo video' }], c: 0 },
+        { q: { p: 'Cada aula do caminho ensina pelos canais:', e: 'Each lesson in the track teaches through these channels:', s: 'Cada clase de el camino enseña por los canales:' }, o: [{ p: 'Visual, auditivo e cinestésico', e: 'Visual, auditory and kinesthetic', s: 'Visual, auditivo y kinestésico' }, { p: 'Só texto', e: 'Text only', s: 'Solo texto' }, { p: 'Só vídeo', e: 'Video only', s: 'Solo video' }], c: 0 },
         { q: { p: 'Para a equipe ver o TLT Fácil, você:', e: 'For your team to see TLT Easy, you:', s: 'Para que el equipo vea el TLT Fácil, tú:' }, o: [{ p: 'Muda o idioma', e: 'Change the language', s: 'Cambias el idioma' }, { p: 'Deixa marcado "TLT Fácil" em 🛡️ Acesso', e: 'Keep “TLT Easy” ticked in 🛡️ Access', s: 'Dejas marcado “TLT Fácil” en 🛡️ Acceso' }, { p: 'Cria uma turma', e: 'Create a class', s: 'Creas un grupo' }], c: 1 },
       ],
     },
@@ -232,7 +232,7 @@
         { id: 'trilha', ic: '🧭', t: { p: 'Explore os cursos', e: 'Explore the courses', s: 'Explora los cursos' },
           h: { p: 'No HUB Tecnológico ficam os cursos da escola. Cada aula tem 3 canais — visual, auditivo e cinestésico — e vídeo. Use o que funcionar melhor com a turma.', e: 'The Tech HUB holds the school’s courses. Each lesson has 3 channels — visual, auditory and kinesthetic — plus video. Use whatever works best with the class.', s: 'En el HUB Tecnológico están los cursos de la escuela. Cada clase tiene 3 canales — visual, auditivo y kinestésico — y video. Usa lo que mejor funcione con el grupo.' },
           tour: [
-            { go: 'goToHub', sel: '#course-grid .course-card', t: { p: 'Toque no curso para ver a trilha.', e: 'Tap the course to see the track.', s: 'Toca el curso para ver la ruta.' } },
+            { go: 'goToHub', sel: '#course-grid .course-card', t: { p: 'Toque no curso para ver o caminho.', e: 'Tap the course to see the track.', s: 'Toca el curso para ver el camino.' } },
             { go: 'goToCourse', sel: '#trail-list', t: { p: 'Os níveis com cadeado não estão liberados na sua escola.', e: 'Levels with a lock aren’t turned on at your school.', s: 'Los niveles con candado no están habilitados en tu escuela.' } },
           ] },
         { id: 'turmas', ic: '🎓', t: { p: 'Turmas e estudantes', e: 'Classes and students', s: 'Grupos y estudiantes' },
@@ -260,7 +260,7 @@
         { q: { p: 'O que ajuda a escolher o nível de um estudante?', e: 'What helps you choose a student’s level?', s: '¿Qué ayuda a elegir el nivel de un estudiante?' }, o: [{ p: 'O teste de nivelamento', e: 'The placement test', s: 'La prueba de nivelación' }, { p: 'O certificado', e: 'The certificate', s: 'El certificado' }, { p: 'A capa do curso', e: 'The course cover', s: 'La portada del curso' }], c: 0 },
         { q: { p: 'Quem responde primeiro a dúvida de um estudante?', e: 'Who answers a student’s question first?', s: '¿Quién responde primero la duda de un estudiante?' }, o: [{ p: 'Ninguém', e: 'No one', s: 'Nadie' }, { p: 'Só o dono da plataforma', e: 'Only the platform owner', s: 'Solo el dueño de la plataforma' }, { p: 'A EVO IA', e: 'EVO AI', s: 'La EVO IA' }], c: 2 },
         { q: { p: 'Onde você troca a sua senha?', e: 'Where do you change your password?', s: '¿Dónde cambias tu contraseña?' }, o: [{ p: 'Configurações → Trocar minha senha', e: 'Settings → Change my password', s: 'Configuración → Cambiar mi contraseña' }, { p: 'Relatórios', e: 'Reports', s: 'Informes' }, { p: 'HUB Tecnológico', e: 'Tech HUB', s: 'HUB Tecnológico' }], c: 0 },
-        { q: { p: 'Um nível com cadeado na trilha significa que:', e: 'A level with a lock in the track means that:', s: 'Un nivel con candado en la ruta significa que:' }, o: [{ p: 'Ele foi apagado', e: 'It was deleted', s: 'Fue borrado' }, { p: 'Ele não está liberado na sua escola', e: 'It is not turned on at your school', s: 'No está habilitado en tu escuela' }, { p: 'A internet caiu', e: 'The internet is down', s: 'Se cayó internet' }], c: 1 },
+        { q: { p: 'Um nível com cadeado no caminho significa que:', e: 'A level with a lock in the track means that:', s: 'Un nivel con candado en el camino significa que:' }, o: [{ p: 'Ele foi apagado', e: 'It was deleted', s: 'Fue borrado' }, { p: 'Ele não está liberado na sua escola', e: 'It is not turned on at your school', s: 'No está habilitado en tu escuela' }, { p: 'A internet caiu', e: 'The internet is down', s: 'Se cayó internet' }], c: 1 },
       ],
     },
   };
@@ -268,8 +268,8 @@
   /* ---------------- estado ---------------- */
   const VISITOU = new Set();
   let PROG = {};
-  let AUDIOS = {};      // { 'trilha/estacao/idioma': versão } — gravações com a voz do dono         // { dono:{done:[], score, certAt}, master:{...}, equipe:{...} }
-  let ATUAL = null;      // trilha aberta
+  let AUDIOS = {};      // { 'caminho/estacao/idioma': versão } — gravações com a voz do dono         // { dono:{done:[], score, certAt}, master:{...}, equipe:{...} }
+  let ATUAL = null;      // caminho aberta
   const ctxAtual = () => (IS_OWNER ? 'owner' : 'school');
   const ehMaster = () => !IS_OWNER && CURRENT_USER && CURRENT_USER.role === 'admin';
   const trilhasVisiveis = () => (IS_OWNER ? ['dono', 'master', 'equipe'] : ehMaster() ? ['master', 'equipe'] : ['equipe']);
@@ -348,7 +348,7 @@
       <a class="btn-gold ea-bt-link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(convite(alvo))}">💬 WhatsApp</a></div>
     </div>`;
   }
-  const convite = (k) => x(U.invite).replace('{link}', LINK_PLATAFORMA).replace('{trilha}', x(TRILHAS[k].nome));
+  const convite = (k) => x(U.invite).replace('{link}', LINK_PLATAFORMA).replace('{caminho}', x(TRILHAS[k].nome));
   async function copiaConvite(k) {
     const msg = convite(k);
     try { await navigator.clipboard.writeText(msg); } catch (_) { const t = document.createElement('textarea'); t.value = msg; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }

@@ -690,7 +690,7 @@
     pertence: ['Esta plataforma pertence a', 'This platform belongs to', 'Esta plataforma pertenece a'],
     inicio: ['Desenvolvimento iniciado em março de 2022.', 'Development started in March 2022.', 'Desarrollo iniciado en marzo de 2022.'],
     mantida: ['Mantida pelo Instituto Profissional do Futuro.', 'Run by Instituto Profissional do Futuro.', 'Mantenida por el Instituto Profissional do Futuro.'],
-    reservados: ['Todos os direitos reservados. A marca Evolution America, as trilhas, as aulas, os áudios e vídeos próprios, as avaliações, o design e o código desta plataforma são protegidos pela legislação de direitos autorais e não podem ser copiados, reproduzidos ou distribuídos sem autorização por escrito do titular.', 'All rights reserved. The Evolution America brand, tracks, lessons, own audio and video, assessments, design and code of this platform are protected by copyright law and may not be copied, reproduced or distributed without the owner’s written permission.', 'Todos los derechos reservados. La marca Evolution America, los trayectos, las clases, los audios y videos propios, las evaluaciones, el diseño y el código de esta plataforma están protegidos por la legislación de derechos de autor y no pueden copiarse, reproducirse ni distribuirse sin autorización escrita del titular.'],
+    reservados: ['Todos os direitos reservados. A marca Evolution America, os caminhos, as aulas, os áudios e vídeos próprios, as avaliações, o design e o código desta plataforma são protegidos pela legislação de direitos autorais e não podem ser copiados, reproduzidos ou distribuídos sem autorização por escrito do titular.', 'All rights reserved. The Evolution America brand, tracks, lessons, own audio and video, assessments, design and code of this platform are protected by copyright law and may not be copied, reproduced or distributed without the owner’s written permission.', 'Todos los derechos reservados. La marca Evolution America, los trayectos, las clases, los audios y videos propios, las evaluaciones, el diseño y el código de esta plataforma están protegidos por la legislación de derechos de autor y no pueden copiarse, reproducirse ni distribuirse sin autorización escrita del titular.'],
     dados: ['Cada escola é dona dos dados dos seus estudantes. A plataforma usa esses dados só para prestar o serviço, com cada escola isolada das outras e cuidado com a privacidade (LGPD).', 'Each school owns its students’ data. The platform uses it only to provide the service, keeping each school separate and protecting privacy.', 'Cada escuela es dueña de los datos de sus estudiantes. La plataforma los usa solo para prestar el servicio, con cada escuela aislada de las demás y cuidado con la privacidad.'],
     logo: ['📷 Colocar a logo da escola', '📷 Add the school logo', '📷 Poner el logo de la escuela'],
   };
@@ -818,7 +818,7 @@
   }
   document.querySelectorAll('.sb-escola-img').forEach((img) => { new MutationObserver(() => ajustaLogo(img)).observe(img, { attributes: true, attributeFilter: ['src'] }); ajustaLogo(img); });
 
-  /* capa da trilha (HUB): imagem grande, ajustada sozinha para 16:9 sem limite de tamanho de arquivo */
+  /* capa do caminho (HUB): imagem grande, ajustada sozinha para 16:9 sem limite de tamanho de arquivo */
   const inpCapa = document.getElementById('cover-image-input');
   if (inpCapa) inpCapa.addEventListener('change', async (ev) => {
     const file = inpCapa.files[0]; if (!file) return;

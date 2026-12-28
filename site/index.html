@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=31">
+<link rel="stylesheet" href="assets/estilo.css?v=32">
 </head>
 <body>
 
@@ -24,7 +24,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   <div class="login-visual">
     <div class="brandmark">
       <img class="ea-logo-completo" src="assets/logo-completo.webp?v=2" width="1200" height="1216" alt="Evolution America" fetchpriority="high">
-      <p class="sub ea-login-sub">Um ecossistema educacional completo — trilhas que ensinam pelo canal visual, auditivo e cinestésico.</p>
+      <p class="sub ea-login-sub">Um ecossistema educacional completo — caminhos que ensinam pelo canal visual, auditivo e cinestésico.</p>
     </div>
     <div class="login-quote">
       “Não ensinamos apenas tecnologia. Desenvolvemos a inteligência humana, despertamos o potencial criativo e preparamos pessoas para pensar, inovar e construir o futuro.”
@@ -191,7 +191,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     <button class="modal-close" onclick="closeCourseCoverEditor()">✕</button>
     <div class="modal-icon">🖼️</div>
     <h2>Editar capa do curso</h2>
-    <p class="lead">Personalize como a trilha aparece no HUB Tecnológico. Fica salvo de verdade, só muda se alguém editar de novo.</p>
+    <p class="lead">Personalize como o caminho aparece no HUB Tecnológico. Fica salvo de verdade, só muda se alguém editar de novo.</p>
     <div class="field">
       <label>Imagem da capa (opcional)</label>
       <div class="ea-capa-editor">
@@ -204,7 +204,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     </div>
     <div class="field"><label>Título</label><input type="text" id="cover-edit-title"></div>
     <div class="field"><label>Descrição</label><textarea id="cover-edit-desc" rows="3"></textarea></div>
-    <div class="field"><label>Etiqueta de destaque</label><input type="text" id="cover-edit-tag" placeholder="Ex: Trilha completa · IA"></div>
+    <div class="field"><label>Etiqueta de destaque</label><input type="text" id="cover-edit-tag" placeholder="Ex: Caminho completo · IA"></div>
     <div class="field">
       <label>Cor de destaque</label>
       <input type="color" id="cover-edit-color" style="height:44px;padding:4px;cursor:pointer;">
@@ -244,7 +244,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     <button class="modal-close" onclick="closeStudentModal()">✕</button>
     <div class="modal-icon">🎓</div>
     <h2 id="student-modal-title">Matricular estudante</h2>
-    <p class="lead">Escolha o nível em que o estudante vai começar a trilha.</p>
+    <p class="lead">Escolha o nível em que o estudante vai começar o caminho.</p>
     <div class="field">
       <label>Nome completo</label>
       <input type="text" id="student-form-name" placeholder="Nome completo do estudante">
@@ -261,7 +261,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       </div>
     </div>
     <div class="field">
-      <label>Nível da trilha (curso escolhido)</label>
+      <label>Nível do caminho (curso escolhido)</label>
       <select id="student-form-module">
         <option value="m1">IA Explorer · 7-10 anos</option>
         <option value="m2">IA Builder · 11-14 anos</option>
@@ -365,7 +365,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="page-head">
           <div class="eyebrow">Catálogo de cursos</div>
           <h1>HUB Tecnológico</h1>
-          <div class="desc">Trilhas de tecnologia prontas para sua escola aplicar em sala — do primeiro contato com um conceito até a certificação profissional.</div>
+          <div class="desc">Caminhos de tecnologia prontos para sua escola aplicar em sala — do primeiro contato com um conceito até a certificação profissional.</div>
         </div>
 
         <div class="course-grid" id="course-grid"></div>
@@ -376,8 +376,8 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="course-hero">
           <div class="cover-lg"><img src="assets/simbolo.webp?v=3" alt=""></div>
           <div class="info">
-            <div class="tag" id="course-tag">Trilha completa · IA</div>
-            <h1 id="course-title">Trilha Evolution America de Inteligência Artificial</h1>
+            <div class="tag" id="course-tag">Caminho completo · IA</div>
+            <h1 id="course-title">Caminho Evolution America de Inteligência Artificial</h1>
             <p id="course-desc"></p>
             <div class="stats">
               <div><b>6</b>Módulos</div>
@@ -392,7 +392,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
           </div>
         </div>
 
-        <h2 style="font-size:19px;margin-bottom:20px;">Trilha de aprendizagem</h2>
+        <h2 style="font-size:19px;margin-bottom:20px;">Caminho de aprendizagem</h2>
         <div class="trail" id="trail-list"></div>
       </section>
 
@@ -450,7 +450,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="page-head">
           <div class="eyebrow">Gestão de turmas</div>
           <h1>Minhas Turmas</h1>
-          <div class="desc">Crie turmas, matricule estudantes e acompanhe o progresso de cada um na trilha.</div>
+          <div class="desc">Crie turmas, matricule estudantes e acompanhe o progresso de cada um no caminho.</div>
         </div>
         <div id="turmas-list-view">
           <div class="hero-actions" style="margin-bottom:22px;">
@@ -487,7 +487,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="page-head">
           <div class="eyebrow">Acompanhamento</div>
           <h1>Relatórios</h1>
-          <div class="desc">Progresso das turmas da sua escola na trilha de Inteligência Artificial.</div>
+          <div class="desc">Progresso das turmas da sua escola no caminho de Inteligência Artificial.</div>
         </div>
         <div class="course-hero" style="margin-bottom:28px;">
           <div class="info" style="width:100%;">
@@ -589,7 +589,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
           <img src="logo-evoia.png" alt="EVO IA">
           <div>
             <h1>EVO IA</h1>
-            <p>Seu assistente de estudos do HUB Tecnológico — tire dúvidas sobre qualquer aula da trilha.</p>
+            <p>Seu assistente de estudos do HUB Tecnológico — tire dúvidas sobre qualquer aula do caminho.</p>
           </div>
           <span class="evoia-badge">Respostas automáticas</span>
         </div>
@@ -599,7 +599,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="evoia-chat" id="evoia-chat"></div>
 
         <div class="evoia-inputbar">
-          <input type="text" id="evoia-input" placeholder="Pergunte sobre qualquer aula da trilha de IA..." onkeydown="if(event.key==='Enter') sendEvoiaMessage()">
+          <input type="text" id="evoia-input" placeholder="Pergunte sobre qualquer aula do caminho de IA..." onkeydown="if(event.key==='Enter') sendEvoiaMessage()">
           <button class="btn-gold" onclick="sendEvoiaMessage()">Enviar</button>
         </div>
         <div class="evoia-footnote">💡 O EVO IA responde com base no conteúdo já publicado no HUB Tecnológico e em regras de atendimento configuradas pela sua escola. Uma versão conectada a um modelo de linguagem completo pode ser ativada depois, configurando uma chave de API no backend.</div>
@@ -736,7 +736,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
         <div class="page-head">
           <div class="eyebrow">Enviadas pelas escolas</div>
           <h1>Sugestões</h1>
-          <div class="desc">A escola nunca edita o conteúdo pedagógico diretamente — só sugere, e você decide o que entra na trilha.</div>
+          <div class="desc">A escola nunca edita o conteúdo pedagógico diretamente — só sugere, e você decide o que entra no caminho.</div>
         </div>
         <div class="lesson-list" id="owner-suggestions-list"></div>
       </section>
@@ -776,7 +776,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       </div>
     </div>
     <nav class="sb-nav">
-      <button class="sb-item active" data-snav="dashboard" onclick="goToStudentDashboard()"><span class="ic ic3d"><img src="assets/ic-hub.webp?v=1" alt=""></span><span class="label">Minha Trilha</span></button>
+      <button class="sb-item active" data-snav="dashboard" onclick="goToStudentDashboard()"><span class="ic ic3d"><img src="assets/ic-hub.webp?v=1" alt=""></span><span class="label">Meu Caminho</span></button>
       <button class="sb-item" data-snav="boletim" onclick="goToBoletim()"><span class="ic ic3d"><img src="assets/ic-relatorios.webp?v=1" alt=""></span><span class="label">Meu boletim</span></button>
       <button class="sb-item" data-snav="conversas" onclick="goToStudentConversas()"><span class="ic ic3d ic-emoji">💬</span><span class="label">Conversas</span></button>
       <button class="sb-item" data-snav="tickets" onclick="goToStudentTickets()"><span class="ic ic3d"><img src="assets/ic-duvidas.webp?v=1" alt=""></span><span class="label">Minhas Dúvidas</span></button>
@@ -800,11 +800,11 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
     <div class="content">
 
-      <!-- ========== DASHBOARD: TRILHA EM FASES ========== -->
+      <!-- ========== DASHBOARD: CAMINHO EM FASES ========== -->
       <section id="student-view-dashboard" class="subview">
         <div class="page-head">
           <div class="eyebrow">Sua jornada na Evolution America</div>
-          <h1>Minha Trilha</h1>
+          <h1>Meu Caminho</h1>
           <div class="desc">Complete cada fase para desbloquear a próxima. Boa sorte, explorador!</div>
         </div>
 
@@ -816,7 +816,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
       <!-- ========== TELA DE AULA (ESTUDANTE) ========== -->
       <section id="student-view-lesson" class="subview" style="display:none;">
-        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para minha trilha</button>
+        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para meu caminho</button>
         <div class="lesson-head">
           <div class="lvl-tag" id="student-lesson-module-name"></div>
           <h1 id="student-lesson-title"></h1>
@@ -835,7 +835,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
       <!-- ========== TELA DE AVALIAÇÃO (CHECKPOINT) ========== -->
       <section id="student-view-quiz" class="subview" style="display:none;">
-        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para minha trilha</button>
+        <button class="btn-ghost" style="margin-bottom:20px;" onclick="backToStudentDashboard()">← Voltar para meu caminho</button>
         <div class="page-head">
           <div class="eyebrow">🏁 Checkpoint</div>
           <h1 id="student-quiz-title">Avaliação do módulo</h1>
@@ -873,15 +873,15 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=20"></script>
-<script src="assets/i18n.js?v=5"></script>
+<script src="assets/textos.js?v=21"></script>
+<script src="assets/i18n.js?v=6"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=9"></script>
-<script src="assets/gestao.js?v=13"></script>
+<script src="assets/gestao.js?v=14"></script>
 <script src="assets/voz.js?v=6"></script>
 <script src="assets/tlt.js?v=6"></script>
 <script src="assets/aprender.js?v=4"></script>
-<script src="assets/vitrine.js?v=1"></script>
+<script src="assets/vitrine.js?v=2"></script>
 <script src="assets/escola.js?v=10"></script>
 <script src="assets/qrcode.js?v=1"></script>
 <script src="assets/certificado.js?v=1"></script>

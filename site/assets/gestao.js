@@ -393,7 +393,7 @@ async function atualizaModulos(){
 const _renderCourseOrig = renderCourse;
 renderCourse = function(){
   _renderCourseOrig();
-  // estrutura: cada nível é um CURSO; dentro dele, o módulo com a sua trilha de aulas
+  // estrutura: cada nível é um CURSO; dentro dele, o módulo com a seu caminho de aulas
   const st = document.querySelector('#view-course .stats div:first-child');
   if (st) st.innerHTML = `<b>${COURSE.modules.length}</b>${esc(T('Cursos'))}`;
   document.querySelectorAll('#trail-list .trail-item').forEach((item, idx) => {
@@ -434,7 +434,7 @@ renderHub = function(){
   }
   if (API_AVAILABLE && CURRENT_SCHOOL && Array.isArray(CURRENT_SCHOOL.modules)) {
     const meta = document.querySelector('#course-grid .course-card .course-meta');
-    if (meta && !meta.querySelector('.ea-lib')) meta.insertAdjacentHTML('beforeend', `<span class="ea-lib">🔓 ${esc(T('{n} de {t} níveis liberados', { n: CURRENT_SCHOOL.modules.length, t: COURSE.modules.length }))}</span>`);
+    if (meta && !meta.querySelector('.ea-lib')) meta.insertAdjacentHTML('beforeend', `<span class="ea-lib">🔓 ${esc(T('{n} de {t} cursos liberados', { n: CURRENT_SCHOOL.modules.length, t: COURSE.modules.length }))}</span>`);
   }
 };
 

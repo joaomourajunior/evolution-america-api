@@ -782,14 +782,14 @@ function renderHub(){
           <span>⏱ ~9h</span>
         </div>
         <div class="progress-bar"><i style="width:${pct}%"></i></div>
-        <button class="course-cta">Acessar trilha →</button>
+        <button class="course-cta">Acessar caminho →</button>
       </div>
     </div>
     <div class="course-card new-course" onclick="showToast('🚧 Criação de novos cursos chega na próxima etapa da plataforma.')">
       <div class="new-course-inner">
         <div class="plus">+</div>
         <b>Criar novo curso</b>
-        <span>Monte outra trilha para o HUB Tecnológico</span>
+        <span>Monte outro caminho para o HUB Tecnológico</span>
       </div>
     </div>
   `;
@@ -800,7 +800,7 @@ function openCourseCoverEditor(e){
   if(e) e.stopPropagation();
   document.getElementById('cover-edit-title').value = COURSE.title;
   document.getElementById('cover-edit-desc').value = COURSE.desc;
-  document.getElementById('cover-edit-tag').value = COURSE.coverTag || 'Trilha completa · IA';
+  document.getElementById('cover-edit-tag').value = COURSE.coverTag || 'Caminho completo · IA';
   document.getElementById('cover-edit-color').value = COURSE.coverColor || '#D4AF37';
   PENDING_COVER_IMAGE = null;
   document.getElementById('cover-image-input').value = '';
@@ -839,14 +839,14 @@ async function saveCourseCover(){
   const color = document.getElementById('cover-edit-color').value;
   if(!title){ showToast('⚠️ O título não pode ficar em branco.'); return; }
 
-  const body = { title, desc, tag: tag || 'Trilha completa · IA', color };
+  const body = { title, desc, tag: tag || 'Caminho completo · IA', color };
   if(PENDING_COVER_IMAGE) body.imageDataUrl = PENDING_COVER_IMAGE;
 
   try{
     const data = await apiFetch('/schools/course-cover', { method:'PUT', body: JSON.stringify(body) });
     applyCourseCover(data.courseCover);
     closeCourseCoverEditor();
-    showToast('✅ Capa da trilha salva de verdade!');
+    showToast('✅ Capa do caminho salva de verdade!');
   }catch(err){
     showToast('⚠️ ' + (err.message || 'Não foi possível salvar a capa agora.'));
   }
@@ -1081,7 +1081,7 @@ function nextLesson(){
   } else if(state.moduleIdx < COURSE.modules.length-1){
     goToLesson(state.moduleIdx+1, 0);
   } else {
-    showToast('🎉 Você chegou à última aula da trilha!');
+    showToast('🎉 Você chegou à última aula do caminho!');
   }
 }
 function prevLesson(){
@@ -1091,7 +1091,7 @@ function prevLesson(){
     const pm = COURSE.modules[state.moduleIdx-1];
     goToLesson(state.moduleIdx-1, pm.lessons.length-1);
   } else {
-    showToast('Você está na primeira aula da trilha.');
+    showToast('Você está na primeira aula do caminho.');
   }
 }
 
@@ -1261,7 +1261,7 @@ function goToEvoia(){
   if(!window.__evoiaStarted){
     window.__evoiaStarted = true;
     renderEvoiaChips();
-    addEvoiaMessage('bot', T('Oi! 👋 Eu sou o EVO IA, seu assistente de estudos do HUB Tecnológico. Posso te ajudar com qualquer dúvida sobre a trilha "{trilha}" — pergunte sobre um conceito, uma aula específica, ou como usar a plataforma.', { trilha: COURSE.title }));
+    addEvoiaMessage('bot', T('Oi! 👋 Eu sou o EVO IA, seu assistente de estudos do HUB Tecnológico. Posso te ajudar com qualquer dúvida sobre o caminho "{caminho}" — pergunte sobre um conceito, uma aula específica, ou como usar a plataforma.', { caminho: COURSE.title }));
   }
 }
 
@@ -1441,7 +1441,7 @@ function renderStudentProfile(s, className){
   } else if(s.certificateEligible){
     certBox.innerHTML = `
       <div class="celebration-box" style="padding:18px;text-align:left;">
-        <p style="margin:0 0 10px;">🎉 Este estudante já concluiu toda a trilha e está elegível ao certificado!</p>
+        <p style="margin:0 0 10px;">🎉 Este estudante já concluiu todo o caminho e está elegível ao certificado!</p>
         <button class="btn-primary" onclick="issueCertificate()">Emitir certificado</button>
       </div>
     `;
@@ -1501,7 +1501,7 @@ function downloadStudentCertificate(studentName, issuedAt){
 
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(13);
-  doc.text('concluiu com êxito a trilha completa de Inteligência Artificial da Evolution America,', w / 2, 105, { align: 'center' });
+  doc.text('concluiu com êxito a caminho completo de Inteligência Artificial da Evolution America,', w / 2, 105, { align: 'center' });
   doc.text('do nível IA Explorer ao IA Master & Trainer.', w / 2, 113, { align: 'center' });
 
   doc.setFontSize(11);
@@ -1806,7 +1806,7 @@ async function goToRelatorios(){
 function renderReport(report){
   document.getElementById('report-summary-stats').innerHTML = `
     <div><b>${report.totalClasses}</b>Turmas</div>
-    <div><b>${report.totalLessons}</b>Aulas na trilha</div>
+    <div><b>${report.totalLessons}</b>Aulas no caminho</div>
     <div><b>${report.totalCompletions}</b>Aulas concluídas (total)</div>
   `;
   const el = document.getElementById('report-classes');
@@ -1876,7 +1876,7 @@ async function printReport(){
 
     doc.setTextColor(0);
     doc.setFontSize(11);
-    doc.text(`Turmas: ${report.totalClasses}   |   Aulas na trilha: ${report.totalLessons}   |   Aulas concluídas: ${report.totalCompletions}`, margin, y);
+    doc.text(`Turmas: ${report.totalClasses}   |   Aulas no caminho: ${report.totalLessons}   |   Aulas concluídas: ${report.totalCompletions}`, margin, y);
     y += 10;
 
     report.classReports.forEach(c => {
@@ -2240,7 +2240,7 @@ async function loadStudentProfile(){
     renderGamePath(data.modules);
     renderCurrentModuleBox(data.modules);
   }catch(err){
-    showToast('⚠️ ' + (err.message || 'Não foi possível carregar sua trilha.'));
+    showToast('⚠️ ' + (err.message || 'Não foi possível carregar seu caminho.'));
   }
 }
 
@@ -2270,7 +2270,7 @@ function renderCurrentModuleBox(modules){
     box.innerHTML = `
       <div class="celebration-box">
         <div class="big-icon">🏆</div>
-        <h2 style="margin:0 0 8px;">Você concluiu toda a trilha!</h2>
+        <h2 style="margin:0 0 8px;">Você concluiu todo o caminho!</h2>
         <p style="color:var(--ink-300);">Parabéns por chegar até o fim da jornada Evolution America.</p>
       </div>
     `;
@@ -2314,7 +2314,7 @@ function renderCurrentModuleBox(modules){
 }
 
 // Títulos das aulas (mesma ordem usada no catálogo do frontend) — usados só
-// para exibição amigável nos chips da trilha do estudante.
+// para exibição amigável nos chips do caminho do estudante.
 const STUDENT_LESSON_TITLES = {};
 (function buildStudentLessonTitles(){
   if(typeof COURSE === 'undefined' || !COURSE.modules) return;
@@ -2406,7 +2406,7 @@ async function submitStudentQuiz(){
           <div class="big-icon">🎉</div>
           <h2 style="margin:0 0 8px;">Parabéns! Você passou!</h2>
           <p style="color:var(--ink-300);">Acertou ${result.correctCount} de ${result.total} (${result.score}%). Nova fase desbloqueada!</p>
-          <button class="btn-primary" style="margin-top:16px;" onclick="backToStudentDashboard()">Ver minha trilha →</button>
+          <button class="btn-primary" style="margin-top:16px;" onclick="backToStudentDashboard()">Ver meu caminho →</button>
         </div>
       `;
     } else {
@@ -2437,7 +2437,7 @@ function mdBold(str){
 function answerEvoiaQuestion(question){
   const qWords = question.toLowerCase().replace(/[^\wà-ú\s]/g,' ').split(/\s+/).filter(w=>w.length>3);
   if(qWords.length === 0){
-    return 'Pode reformular sua pergunta? Quero entender melhor o que você precisa saber sobre a trilha.';
+    return 'Pode reformular sua pergunta? Quero entender melhor o que você precisa saber sobre o caminho.';
   }
 
   // 1) tenta bater com FAQ da plataforma
@@ -2447,7 +2447,7 @@ function answerEvoiaQuestion(question){
     if(score > bestFaqScore){ bestFaqScore = score; bestFaq = f; }
   });
 
-  // 2) tenta bater com uma aula específica da trilha
+  // 2) tenta bater com uma aula específica do caminho
   let bestLesson = null, bestLessonScore = 0;
   EVOIA_INDEX.forEach(entry=>{
     const score = qWords.filter(w=> [...entry.words].some(ew => ew.includes(w) || w.includes(ew))).length;
@@ -2455,7 +2455,7 @@ function answerEvoiaQuestion(question){
   });
 
   if(bestLesson && bestLessonScore >= 2 && bestLessonScore >= bestFaqScore){
-    const answer = EVOIA_LESSON_ANSWERS[bestLesson.key] || 'Essa é uma ótima pergunta para explorar na aula correspondente da trilha.';
+    const answer = EVOIA_LESSON_ANSWERS[bestLesson.key] || 'Essa é uma ótima pergunta para explorar na aula correspondente do caminho.';
     const readyNote = bestLesson.ready ? '' : ' <em style="color:var(--ink-400);">(conteúdo completo desta aula chega em breve)</em>';
     return `${mdBold(answer)}${readyNote}<br><button class="go-lesson" onclick="goToLesson(${bestLesson.moduleIdx},${bestLesson.lessonIdx})">Ir para a aula: ${bestLesson.lessonTitle} →</button>`;
   }
@@ -2469,7 +2469,7 @@ function answerEvoiaQuestion(question){
     return `Não encontrei uma resposta exata, mas isso parece relacionado à aula <strong>"${bestLesson.lessonTitle}"</strong>. ${mdBold(answer)}<br><button class="go-lesson" onclick="goToLesson(${bestLesson.moduleIdx},${bestLesson.lessonIdx})">Ir para a aula →</button>`;
   }
 
-  return 'Ainda não tenho uma resposta direta para isso no conteúdo publicado. Tente perguntar sobre um dos temas da trilha — como prompts, agentes de IA, ética ou automações — ou navegue pelo HUB Tecnológico para explorar os módulos.';
+  return 'Ainda não tenho uma resposta direta para isso no conteúdo publicado. Tente perguntar sobre um dos temas do caminho — como prompts, agentes de IA, ética ou automações — ou navegue pelo HUB Tecnológico para explorar os módulos.';
 }
 
 /* ======================= TOAST ======================= */
