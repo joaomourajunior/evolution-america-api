@@ -20,6 +20,11 @@ const { PRODUCAO, hashEhPublico, ehSenhaPublica } = require('./seguranca');
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DB_FILE = path.join(DATA_DIR, 'evolution-america.json');
+// cria a pasta dos dados se ela ainda não existir (ex.: DATA_DIR=/data antes de ligar o Volume): o sistema nunca cai por isso
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) { console.error('[dados] não consegui criar a pasta', DATA_DIR, e.message); }
+// dados realmente permanentes: no Railway só com um Volume ligado (o Railway avisa pela variável RAILWAY_VOLUME_MOUNT_PATH)
+const NO_RAILWAY = !!(process.env.RAILWAY_PROJECT_ID || process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_SERVICE_ID);
+const DADOS_PERMANENTES = NO_RAILWAY ? !!process.env.RAILWAY_VOLUME_MOUNT_PATH : !!process.env.DATA_DIR;
 
 const defaultData = {
   schools: [],        // { id, slug, name, city, state, users:[...], classes:[{id,name,students:[...]}] }
@@ -177,8 +182,8 @@ async function seedIfEmpty() {
   });
   if (migrated) await db.write();
 
-  if (PRODUCAO && !process.env.DATA_DIR) {
-    console.warn('⚠️  [dados] DATA_DIR não está configurado: os dados ficam dentro do app e SOMEM a cada atualização.');
+  if (PRODUCAO && !DADOS_PERMANENTES) {
+    console.warn('⚠️  [dados] Sem Volume ligado: os dados SOMEM a cada atualização.');
     console.warn('⚠️  [dados] No Railway: serviço da API → Settings → Volumes → New Volume (mount path /data) e variável DATA_DIR=/data.');
   }
   fazerBackup();
@@ -211,4 +216,4 @@ function fazerBackup() {
 const timerBackup = setInterval(fazerBackup, 24 * 60 * 60 * 1000);
 if (timerBackup.unref) timerBackup.unref();
 
-module.exports = { getDb, seedIfEmpty, hash, nextId, fazerBackup, DB_FILE, DATA_DIR };
+module.exports = { getDb, seedIfEmpty, hash, nextId, fazerBackup, DB_FILE, DATA_DIR, DADOS_PERMANENTES };

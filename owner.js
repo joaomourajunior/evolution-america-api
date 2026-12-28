@@ -245,7 +245,7 @@ router.get('/status', requireOwner, async (req, res) => {
   const { DATA_DIR } = require('./db');
   let backups = [];
   try { backups = fs.readdirSync(require('path').join(DATA_DIR, 'backups')).filter((f) => f.endsWith('.json')).sort().reverse(); } catch (_) {}
-  res.json({ persistent: !!process.env.DATA_DIR, lastBackup: backups[0] || null, backups: backups.length });
+  res.json({ persistent: require('./db').DADOS_PERMANENTES, lastBackup: backups[0] || null, backups: backups.length });
 });
 
 // GET /api/owner/search?q=termo — busca estudantes por nome em todas as escolas
