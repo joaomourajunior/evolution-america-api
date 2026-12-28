@@ -4,19 +4,23 @@ const { hash, nextId } = require('./db');
 const { requireSchoolAuth, requirePermission } = require('./auth-middleware');
 const { txt, ehSenhaPublica } = require('./seguranca');
 const { MODULES, rotuloNivel } = require('./course-catalog');
+const CAT = require('./catalogo');
 const moduloOk = (m) => MODULES.some((x) => x.id === m);
 const TOTAL_AULAS = MODULES.reduce((a, m) => a + m.lessonCount, 0);
 const PAGAMENTO = ['em_dia', 'atrasado', 'isento'];
 const rotulo = (id, lang) => { const m = MODULES.find((x) => x.id === id); return m ? rotuloNivel(m, lang) : id; };
 // resumo do estudante para a escola: progresso, pagamento e certificado
-function resumo(s, lang) {
-  const feitas = Object.values(s.progress || {}).filter(Boolean).length;
-  const elegivel = MODULES.every((m) => s.assessments && s.assessments[m.id] && s.assessments[m.id].passed);
+function resumo(s, lang, disp) {
+  // certificado e % contam só os níveis que a escola liberou
+  const mods = disp && disp.length ? MODULES.filter((m) => disp.includes(m.id)) : MODULES;
+  const total = mods.reduce((a, m) => a + m.lessonCount, 0);
+  const feitas = Object.keys(s.progress || {}).filter((k) => s.progress[k] && mods.some((m) => k.startsWith(m.id + '-'))).length;
+  const elegivel = mods.every((m) => s.assessments && s.assessments[m.id] && s.assessments[m.id].passed);
   return {
     id: s.id, name: s.name, username: s.username, enrolledModule: s.enrolledModule || 'm1',
     enrolledModuleLabel: rotulo(s.enrolledModule || 'm1', lang),
-    overallPercent: TOTAL_AULAS ? Math.round((feitas / TOTAL_AULAS) * 100) : 0,
-    completedLessons: feitas, totalLessons: TOTAL_AULAS,
+    overallPercent: total ? Math.round((feitas / total) * 100) : 0,
+    completedLessons: feitas, totalLessons: total,
     paymentStatus: PAGAMENTO.includes(s.paymentStatus) ? s.paymentStatus : 'em_dia',
     certificateEligible: elegivel, certificateIssuedAt: s.certificateIssuedAt || null,
   };
@@ -58,7 +62,7 @@ router.get('/:id/students', async (req, res) => {
   const id = Number(req.params.id);
   const klass = req.school.classes.find((c) => c.id === id);
   if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
-  res.json({ students: klass.students.map((x) => resumo(x, req.lang)) });
+  res.json({ students: klass.students.map((x) => resumo(x, req.lang, CAT.modulosDaEscola(req.db, req.school))) });
 });
 
 // GET /api/classes/:id/students/:studentId — perfil completo (avaliações, pagamento, certificado)
@@ -71,7 +75,7 @@ router.get('/:id/students/:studentId', async (req, res) => {
   res.json({
     className: klass.name,
     student: {
-      ...resumo(s, req.lang),
+      ...resumo(s, req.lang, CAT.modulosDaEscola(req.db, req.school)),
       assessments: MODULES.map((m, i) => {
         const a = (s.assessments || {})[m.id];
         return { moduleId: m.id, levelLabel: rotuloNivel(m, req.lang), done: !!a, passed: !!(a && a.passed), score: a ? a.score : null, current: i === atual };
@@ -86,9 +90,9 @@ router.post('/:id/students/:studentId/issue-certificate', async (req, res) => {
   if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
   const s = klass.students.find((x) => x.id === Number(req.params.studentId));
   if (!s) return res.status(404).json({ error: 'Estudante não encontrado' });
-  if (!resumo(s, req.lang).certificateEligible) return res.status(400).json({ error: 'O estudante ainda não concluiu todas as avaliações' });
+  if (!resumo(s, req.lang, CAT.modulosDaEscola(req.db, req.school)).certificateEligible) return res.status(400).json({ error: 'O estudante ainda não concluiu todas as avaliações' });
   if (!s.certificateIssuedAt) { s.certificateIssuedAt = new Date().toISOString(); await req.db.write(); }
-  res.json({ student: { ...resumo(s, req.lang), assessments: MODULES.map((m) => { const a = (s.assessments || {})[m.id]; return { moduleId: m.id, levelLabel: rotuloNivel(m, req.lang), done: !!a, passed: !!(a && a.passed), score: a ? a.score : null }; }) } });
+  res.json({ student: { ...resumo(s, req.lang, CAT.modulosDaEscola(req.db, req.school)), assessments: MODULES.map((m) => { const a = (s.assessments || {})[m.id]; return { moduleId: m.id, levelLabel: rotuloNivel(m, req.lang), done: !!a, passed: !!(a && a.passed), score: a ? a.score : null }; }) } });
 });
 
 // POST /api/classes/:id/students { name, username, password, enrolledModule }
@@ -100,7 +104,10 @@ router.post('/:id/students', async (req, res) => {
 
   const b = req.body || {};
   const name = txt(b.name, 120), username = txt(b.username, 60), password = typeof b.password === 'string' ? b.password : '';
-  const enrolledModule = moduloOk(b.enrolledModule) ? b.enrolledModule : 'm1';
+  const disponiveis = CAT.modulosDaEscola(db, req.school);
+  if (!disponiveis.length) return res.status(400).json({ error: 'Sua escola ainda não tem nenhum curso liberado. Ligue um curso em Configurações → Cursos da escola.' });
+  if (b.enrolledModule && moduloOk(b.enrolledModule) && !disponiveis.includes(b.enrolledModule)) return res.status(400).json({ error: 'Este curso não está liberado na sua escola' });
+  const enrolledModule = disponiveis.includes(b.enrolledModule) ? b.enrolledModule : disponiveis[0];
   if (!name || !username || !password) {
     return res.status(400).json({ error: 'name, username e password são obrigatórios' });
   }
@@ -151,14 +158,17 @@ router.put('/:id/students/:studentId', async (req, res) => {
     student.passwordHash = hash(password);
     student.mustChangePassword = false;
   }
-  if (enrolledModule && moduloOk(enrolledModule)) student.enrolledModule = enrolledModule;
+  if (enrolledModule && moduloOk(enrolledModule) && enrolledModule !== student.enrolledModule) {
+    if (!CAT.modulosDaEscola(db, req.school).includes(enrolledModule)) return res.status(400).json({ error: 'Este curso não está liberado na sua escola' });
+    student.enrolledModule = enrolledModule;
+  }
   if ((req.body || {}).paymentStatus !== undefined) {
     if (!PAGAMENTO.includes(req.body.paymentStatus)) return res.status(400).json({ error: 'Dados inválidos' });
     student.paymentStatus = req.body.paymentStatus;
   }
 
   await db.write();
-  res.json({ student: resumo(student, req.lang) });
+  res.json({ student: resumo(student, req.lang, CAT.modulosDaEscola(req.db, req.school)) });
 });
 
 // DELETE /api/classes/:id/students/:studentId

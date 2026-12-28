@@ -1,6 +1,12 @@
 const express = require('express');
 const { requireSchoolAuth, requireSchoolAdmin } = require('./auth-middleware');
-const { txt } = require('./seguranca');
+const S = require('./seguranca');
+const { txt } = S;
+const { hash } = require('./db');
+const CAT = require('./catalogo');
+const PAPEIS_EQUIPE = ['coordenacao', 'professor', 'secretaria'];
+const PERMS_PADRAO = { turmas: true, relatorios: true, evoia: true, tickets: true, treinamento: true };
+const ehLogin = (u) => /^[a-z0-9._-]{3,40}$/i.test(u || '');
 
 const router = express.Router();
 router.use(requireSchoolAuth);
@@ -16,6 +22,7 @@ router.get('/me', async (req, res) => {
       email: s.email || '', phone: s.phone || '', cpfCnpj: s.cpfCnpj || '',
       taxId: s.taxId || s.cpfCnpj || '', zip: s.zip || '', lang: s.lang || 'en',
       courseCover: s.courseCover || null,
+      modules: CAT.modulosDaEscola(req.db, s),
     },
   });
 });
@@ -75,8 +82,10 @@ router.put('/branding', requireSchoolAdmin, async (req, res) => {
 // GET /api/schools/users — lista os usuários da própria escola, com permissões
 router.get('/users', requireSchoolAdmin, async (req, res) => {
   const users = req.school.users.map((u) => ({
-    id: u.id, username: u.username, name: u.name, role: u.role,
-    permissions: u.role === 'admin' ? { turmas: true, relatorios: true, evoia: true, tickets: true } : { turmas: true, relatorios: true, evoia: true, tickets: true, ...(u.permissions || {}) },
+    id: u.id, username: u.username, name: u.name, role: u.role, active: u.active !== false, me: u.id === req.user.id,
+    mustChangePassword: !!u.mustChangePassword,
+    permissions: u.role === 'admin' ? { ...PERMS_PADRAO } : { ...PERMS_PADRAO, ...(u.permissions || {}) },
+    tlt: u.tlt || {},
   }));
   res.json({ users });
 });
@@ -100,9 +109,91 @@ router.put('/users/:userId/permissions', requireSchoolAdmin, async (req, res) =>
     relatorios: !!permissions.relatorios,
     evoia: !!permissions.evoia,
     tickets: permissions.tickets === undefined ? (user.permissions || {}).tickets !== false : !!permissions.tickets,
+    treinamento: permissions.treinamento === undefined ? (user.permissions || {}).treinamento !== false : !!permissions.treinamento,
   };
   await db.write();
   res.json({ user: { id: user.id, username: user.username, permissions: user.permissions } });
+});
+
+// ===================== EQUIPE (o master da escola cuida) =====================
+function achaUsuario(req, res) {
+  const user = req.school.users.find((u) => u.id === Number(req.params.userId));
+  if (!user) { res.status(404).json({ error: 'Usuário não encontrado nesta escola' }); return null; }
+  if (user.role === 'admin') { res.status(403).json({ error: 'Acessos master são cuidados pelo Painel Evolution' }); return null; }
+  return user;
+}
+
+// POST /api/schools/users { name, username, password, role, permissions } — novo funcionário
+router.post('/users', requireSchoolAdmin, async (req, res) => {
+  const b = req.body || {};
+  const name = txt(b.name, 120), username = txt(b.username, 40), password = typeof b.password === 'string' ? b.password : '';
+  const role = PAPEIS_EQUIPE.includes(b.role) ? b.role : 'professor';
+  if (!name || !username || !password) return res.status(400).json({ error: 'Preencha nome, usuário e senha' });
+  if (!ehLogin(username)) return res.status(400).json({ error: 'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)' });
+  if (!S.senhaForte(password)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  if (req.school.users.some((u) => u.username === username)) return res.status(409).json({ error: 'Já existe outro usuário com esse login nesta escola' });
+  if (req.school.users.length >= 300) return res.status(400).json({ error: 'Limite de usuários da escola atingido' });
+  const p = b.permissions && typeof b.permissions === 'object' ? b.permissions : {};
+  const user = {
+    id: req.school.users.reduce((m, u) => Math.max(m, u.id), 0) + 1, username, name, role,
+    passwordHash: hash(password), email: '', phone: '', cpf: '',
+    permissions: Object.fromEntries(Object.keys(PERMS_PADRAO).map((k) => [k, p[k] === undefined ? true : !!p[k]])),
+    active: true, mustChangePassword: true, pwChecked: true, createdBy: req.user.username,
+  };
+  req.school.users.push(user);
+  await req.db.write();
+  res.status(201).json({ user: { id: user.id, username, name, role, active: true, permissions: user.permissions } });
+});
+
+// PUT /api/schools/users/:userId/password { password } — o master libera uma senha provisória
+router.put('/users/:userId/password', requireSchoolAdmin, async (req, res) => {
+  const user = achaUsuario(req, res); if (!user) return;
+  const password = (req.body || {}).password;
+  if (!S.senhaForte(password)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  user.passwordHash = hash(password);
+  user.mustChangePassword = true; // a pessoa cria a dela no próximo acesso
+  await req.db.write();
+  res.json({ ok: true });
+});
+
+// PUT /api/schools/users/:userId/active { active } — pausar ou reativar o acesso de um funcionário (nada é apagado)
+router.put('/users/:userId/active', requireSchoolAdmin, async (req, res) => {
+  const user = achaUsuario(req, res); if (!user) return;
+  user.active = !!(req.body || {}).active;
+  await req.db.write();
+  res.json({ user: { id: user.id, active: user.active } });
+});
+
+// PUT /api/schools/users/:userId/role { role } — função do funcionário (coordenação, professor, secretaria)
+router.put('/users/:userId/role', requireSchoolAdmin, async (req, res) => {
+  const user = achaUsuario(req, res); if (!user) return;
+  const role = (req.body || {}).role;
+  if (!PAPEIS_EQUIPE.includes(role)) return res.status(400).json({ error: 'Dados inválidos' });
+  user.role = role;
+  await req.db.write();
+  res.json({ user: { id: user.id, role } });
+});
+
+// ===================== CURSOS DA ESCOLA =====================
+// GET /api/schools/courses — cursos contratados (e se estão ligados no ambiente da escola)
+router.get('/courses', async (req, res) => {
+  const lic = CAT.licencas(req.school), on = CAT.ligados(req.school);
+  const courses = (req.db.data.catalog || []).filter((c) => lic.includes(c.id) && !c.archived)
+    .map((c) => ({ ...CAT.publico(c, req.lang), enabled: on.includes(c.id) }));
+  res.json({ courses, modules: CAT.modulosDaEscola(req.db, req.school) });
+});
+
+// PUT /api/schools/courses/:id { enabled } — o master liga/desliga um curso contratado no ambiente da escola
+router.put('/courses/:id', requireSchoolAdmin, async (req, res) => {
+  const id = req.params.id;
+  if (!CAT.licencas(req.school).includes(id)) return res.status(403).json({ error: 'Este curso não foi contratado pela sua escola' });
+  const on = new Set(CAT.ligados(req.school));
+  if ((req.body || {}).enabled) on.add(id); else on.delete(id);
+  req.school.enabledCourses = [...on];
+  await req.db.write();
+  res.json({ enabledCourses: req.school.enabledCourses, modules: CAT.modulosDaEscola(req.db, req.school) });
 });
 
 module.exports = router;

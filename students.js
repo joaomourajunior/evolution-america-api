@@ -6,6 +6,7 @@ const { getDb, hash } = require('./db');
 const S = require('./seguranca');
 const { MODULES, moduleIndex, lessonKeys, nextModuleId, rotuloNivel, faixaEtaria } = require('./course-catalog');
 const { quizPara } = require('./quiz-data');
+const CAT = require('./catalogo');
 
 const router = express.Router();
 
@@ -37,8 +38,9 @@ router.post('/login', async (req, res) => {
   });
 });
 
-function computeModuleStatus(student, lang) {
+function computeModuleStatus(student, lang, disponiveis) {
   const currentIdx = moduleIndex(student.enrolledModule || 'm1');
+  const disp = disponiveis || MODULES.map((m) => m.id);
   return MODULES.map((m, idx) => {
     const keys = lessonKeys(m.id);
     const completedCount = keys.filter((k) => student.progress && student.progress[k]).length;
@@ -47,6 +49,8 @@ function computeModuleStatus(student, lang) {
     if (idx < currentIdx) status = 'concluido';
     else if (idx === currentIdx) status = 'atual';
     else status = 'bloqueado';
+    // curso não contratado/desligado pela escola: não aparece como próximo passo
+    if (!disp.includes(m.id) && !((student.assessments || {})[m.id] || {}).passed) status = idx === currentIdx ? 'pausado' : 'nao_liberado';
     return {
       id: m.id, level: m.level, levelLabel: rotuloNivel(m, lang), ageRange: faixaEtaria(m, lang),
       status,
@@ -60,7 +64,7 @@ function computeModuleStatus(student, lang) {
 
 // GET /api/students/me — perfil + trilha com bloqueio calculado
 router.get('/me', requireStudentAuth, async (req, res) => {
-  const modules = computeModuleStatus(req.student, req.lang);
+  const modules = computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school));
   const totalLessons = MODULES.reduce((a, m) => a + m.lessonCount, 0);
   const totalDone = Object.values(req.student.progress || {}).filter(Boolean).length;
   res.json({
@@ -86,6 +90,7 @@ router.post('/lessons/:lessonKey/complete', requireStudentAuth, async (req, res)
   if (moduleId !== currentModule) {
     return res.status(403).json({ error: 'Essa aula não pertence ao seu módulo atual.' });
   }
+  if (!CAT.modulosDaEscola(req.db, req.school).includes(currentModule)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
   const keys = lessonKeys(currentModule);
   if (!keys.includes(lessonKey)) {
     return res.status(404).json({ error: 'Aula não encontrada' });
@@ -101,7 +106,7 @@ router.post('/lessons/:lessonKey/complete', requireStudentAuth, async (req, res)
   const db = req.db;
   req.student.progress = { ...progress, [lessonKey]: true };
   await db.write();
-  res.json({ ok: true, modules: computeModuleStatus(req.student, req.lang) });
+  res.json({ ok: true, modules: computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school)) });
 });
 
 // GET /api/students/assessment/:moduleId — perguntas (sem a resposta certa)
@@ -110,6 +115,7 @@ router.get('/assessment/:moduleId', requireStudentAuth, async (req, res) => {
   if (moduleId !== (req.student.enrolledModule || 'm1')) {
     return res.status(403).json({ error: 'Esta avaliação não é do seu módulo atual.' });
   }
+  if (!CAT.modulosDaEscola(req.db, req.school).includes(moduleId)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
   const keys = lessonKeys(moduleId);
   const progress = req.student.progress || {};
   const allDone = keys.every((k) => progress[k]);
@@ -149,7 +155,9 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
 
   let advanced = false;
   if (passed) {
-    const next = nextModuleId(moduleId);
+    // próximo nível que a escola liberou (pula níveis não contratados ou desligados)
+    const disp = CAT.modulosDaEscola(req.db, req.school);
+    const next = MODULES.slice(moduleIndex(moduleId) + 1).map((m) => m.id).find((id) => disp.includes(id));
     if (next) {
       req.student.enrolledModule = next;
       advanced = true;
@@ -160,7 +168,7 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
   res.json({
     passed, score, correctCount, total: quiz.questions.length,
     advanced, nextModule: advanced ? req.student.enrolledModule : null,
-    modules: computeModuleStatus(req.student, req.lang),
+    modules: computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school)),
   });
 });
 

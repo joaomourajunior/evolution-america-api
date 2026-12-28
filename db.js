@@ -141,8 +141,11 @@ async function seedIfEmpty() {
 
   // Migração leve: escolas/usuários criados antes desta versão ganham os
   // campos novos com valores padrão seguros, sem perder nenhum dado existente.
-  let migrated = false;
+  let migrated = require('./catalogo').garantirCatalogo(db);
   db.data.schools.forEach((s) => {
+    // cursos contratados: escolas antigas continuam com todos os níveis da trilha de IA
+    if (!Array.isArray(s.licenses)) { s.licenses = require('./catalogo').IDS_BASE.slice(); migrated = true; }
+    if (!Array.isArray(s.enabledCourses)) { s.enabledCourses = s.licenses.slice(); migrated = true; }
     if (s.active === undefined) { s.active = true; migrated = true; }
     if (s.logoDataUrl === undefined) { s.logoDataUrl = null; migrated = true; }
     if (s.email === undefined) { s.email = ''; migrated = true; }
@@ -158,6 +161,8 @@ async function seedIfEmpty() {
       if (u.cpf === undefined) { u.cpf = ''; migrated = true; }
       if (u.permissions === undefined) { u.permissions = { turmas: true, relatorios: true, evoia: true, tickets: true }; migrated = true; }
       if (u.permissions && u.permissions.tickets === undefined) { u.permissions.tickets = true; migrated = true; }
+      if (u.permissions && u.permissions.treinamento === undefined) { u.permissions.treinamento = true; migrated = true; }
+      if (u.active === undefined) { u.active = true; migrated = true; }
       // senha de demonstração publicada no GitHub: em produção, obriga a trocar no próximo acesso
       if (PRODUCAO && !u.pwChecked) { if (hashEhPublico(u.passwordHash)) u.mustChangePassword = true; u.pwChecked = true; migrated = true; }
     });

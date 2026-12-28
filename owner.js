@@ -4,6 +4,10 @@ const { getDb, hash } = require('./db');
 const tokenLib = require('./token');
 const S = require('./seguranca');
 const fs = require('fs');
+const CAT = require('./catalogo');
+const PAPEIS = ['admin', 'coordenacao', 'professor', 'secretaria'];
+const PERMS_PADRAO = { turmas: true, relatorios: true, evoia: true, tickets: true, treinamento: true };
+const ehLogin = (u) => /^[a-z0-9._-]{3,40}$/i.test(u || '');
 
 const router = express.Router();
 
@@ -60,6 +64,8 @@ router.get('/schools', requireOwner, async (req, res) => {
     totalUsers: s.users.length,
     totalClasses: s.classes.length,
     totalStudents: s.classes.reduce((a, c) => a + c.students.length, 0),
+    totalCourses: CAT.licencas(s).length,
+    masters: s.users.filter((u) => u.role === 'admin').map((u) => u.name || u.username),
   }));
   await logVisit(db, { acao: 'listar_escolas', detalhe: `${schools.length} escolas listadas` });
   res.json({ schools });
@@ -82,7 +88,8 @@ router.get('/schools/:id', requireOwner, async (req, res) => {
       active: school.active !== false,
       logoDataUrl: school.logoDataUrl || null,
       email: school.email || '', phone: school.phone || '', cpfCnpj: school.cpfCnpj || '',
-      users: school.users.map((u) => ({ id: u.id, username: u.username, name: u.name, role: u.role, email: u.email || '', phone: u.phone || '' })),
+      users: school.users.map((u) => ({ id: u.id, username: u.username, name: u.name, role: u.role, email: u.email || '', phone: u.phone || '', active: u.active !== false })),
+      licenses: CAT.licencas(school), enabledCourses: CAT.ligados(school),
       classes: school.classes.map((c) => ({
         id: c.id, name: c.name,
         students: c.students.map((s) => ({ id: s.id, name: s.name, username: s.username })),
@@ -190,6 +197,9 @@ router.post('/schools', requireOwner, async (req, res) => {
     slug = slugify(schoolName) + '-' + (++suffix);
   }
 
+  if (!ehLogin(adminUsername)) return res.status(400).json({ error: 'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)' });
+  const validos = (db.data.catalog || []).filter((c) => !c.archived).map((c) => c.id);
+  const licenses = Array.isArray(b.licenses) ? [...new Set(b.licenses.filter((id) => validos.includes(id)))] : CAT.IDS_BASE.slice();
   const school = {
     id: (db.data.schools.reduce((max, s) => Math.max(max, s.id), 0) || 0) + 1,
     slug, name: schoolName, city: city || '', state: state || '',
@@ -198,16 +208,17 @@ router.post('/schools', requireOwner, async (req, res) => {
     users: [{
       id: 1, username: adminUsername, name: adminName, role: 'admin',
       passwordHash: hash(adminPassword), email: '', phone: '', cpf: '',
-      permissions: { turmas: true, relatorios: true, evoia: true, tickets: true },
+      permissions: { ...PERMS_PADRAO }, active: true,
       mustChangePassword: true, pwChecked: true, // senha provisória: a direção cria a dela no 1º acesso
     }],
     classes: [],
     tickets: [],
+    licenses, enabledCourses: licenses.slice(),
   };
   db.data.schools.push(school);
   await db.write();
   await logVisit(db, { acao: 'criar_escola', escolaId: school.id, escolaNome: school.name, detalhe: 'Escola cadastrada pelo dono' });
-  res.status(201).json({ school: { id: school.id, slug: school.slug, name: school.name } });
+  res.status(201).json({ school: { id: school.id, slug: school.slug, name: school.name, licenses } });
 });
 
 // DELETE /api/owner/schools/:id — exclusão de escola é sempre ação exclusiva do dono.
@@ -259,6 +270,130 @@ router.get('/search', requireOwner, async (req, res) => {
     });
   });
   res.json({ results });
+});
+
+// ===================== CURSOS (PRODUTOS) =====================
+// GET /api/owner/catalog — todos os cursos, com quantas escolas contrataram cada um
+router.get('/catalog', requireOwner, async (req, res) => {
+  const db = req.db;
+  const courses = (db.data.catalog || []).map((c) => ({
+    ...CAT.publico(c, req.lang),
+    schools: db.data.schools.filter((s) => CAT.licencas(s).includes(c.id)).length,
+  }));
+  res.json({ courses });
+});
+
+function textos3(v, max) {
+  const o = {};
+  if (v && typeof v === 'object') ['pt-BR', 'en', 'es'].forEach((l) => { const t = S.txt(v[l], max); if (t) o[l] = t; });
+  return o;
+}
+
+// POST /api/owner/catalog { names:{pt-BR,en,es}, descs, audiences, icon } — novo curso (produto) no catálogo
+router.post('/catalog', requireOwner, async (req, res) => {
+  const db = req.db;
+  const b = req.body || {};
+  const names = textos3(b.names, 100);
+  if (!names['pt-BR'] && !names.en && !names.es) return res.status(400).json({ error: 'Dê um nome ao curso' });
+  const base = (names['pt-BR'] || names.en || names.es).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 40) || 'curso';
+  let id = 'c-' + base, n = 1;
+  while (db.data.catalog.some((c) => c.id === id)) id = 'c-' + base + '-' + (++n);
+  const curso = {
+    id, builtin: false, ready: false, modules: [], icon: S.txt(b.icon, 4) || '📘',
+    name: names, desc: textos3(b.descs, 600), audience: textos3(b.audiences, 60), archived: false, createdAt: new Date().toISOString(),
+  };
+  db.data.catalog.push(curso);
+  await db.write();
+  await logVisit(db, { acao: 'criar_curso', detalhe: 'Curso "' + CAT.nome(curso, 'pt-BR') + '" criado no catálogo' });
+  res.status(201).json({ course: CAT.publico(curso, req.lang) });
+});
+
+// PUT /api/owner/catalog/:id { names?, descs?, audiences?, icon?, archived? }
+router.put('/catalog/:id', requireOwner, async (req, res) => {
+  const db = req.db;
+  const c = db.data.catalog.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'Curso não encontrado' });
+  const b = req.body || {};
+  if (b.names) { const n = textos3(b.names, 100); if (Object.keys(n).length) c.name = { ...c.name, ...n }; }
+  if (b.descs) c.desc = { ...(c.desc || {}), ...textos3(b.descs, 600) };
+  if (b.audiences) c.audience = { ...(c.audience || {}), ...textos3(b.audiences, 60) };
+  if (typeof b.icon === 'string' && b.icon.trim()) c.icon = S.txt(b.icon, 4);
+  if (typeof b.archived === 'boolean') c.archived = b.archived;
+  await db.write();
+  await logVisit(db, { acao: 'editar_curso', detalhe: 'Curso "' + CAT.nome(c, 'pt-BR') + '" atualizado' + (b.archived === true ? ' (arquivado)' : b.archived === false ? ' (reativado)' : '') });
+  res.json({ course: CAT.publico(c, req.lang) });
+});
+
+// PUT /api/owner/schools/:id/licenses { licenses: [ids] } — quais cursos esta escola contratou
+router.put('/schools/:id/licenses', requireOwner, async (req, res) => {
+  const db = req.db;
+  const school = db.data.schools.find((s) => s.id === Number(req.params.id));
+  if (!school) return res.status(404).json({ error: 'Escola não encontrada' });
+  const lista = (req.body || {}).licenses;
+  if (!Array.isArray(lista)) return res.status(400).json({ error: 'Dados inválidos' });
+  const validos = db.data.catalog.map((c) => c.id);
+  const novas = [...new Set(lista.filter((id) => validos.includes(id)))];
+  const antes = CAT.licencas(school);
+  const ligadosAntes = CAT.ligados(school);
+  school.licenses = novas;
+  // curso recém-contratado já chega ligado; curso retirado sai do ambiente da escola
+  school.enabledCourses = novas.filter((id) => ligadosAntes.includes(id) || !antes.includes(id));
+  await db.write();
+  const add = novas.filter((id) => !antes.includes(id)), rem = antes.filter((id) => !novas.includes(id));
+  await logVisit(db, { acao: 'cursos_da_escola', escolaId: school.id, escolaNome: school.name, detalhe: 'Cursos contratados: +' + add.length + ' / -' + rem.length + (add.length ? ' (liberou ' + add.join(', ') + ')' : '') + (rem.length ? ' (retirou ' + rem.join(', ') + ')' : '') });
+  res.json({ licenses: school.licenses, enabledCourses: school.enabledCourses });
+});
+
+// ===================== ACESSOS DA ESCOLA (MASTER) =====================
+// POST /api/owner/schools/:id/users { name, username, password, role } — o dono cria um acesso (ex.: outro master)
+router.post('/schools/:id/users', requireOwner, async (req, res) => {
+  const db = req.db;
+  const school = db.data.schools.find((s) => s.id === Number(req.params.id));
+  if (!school) return res.status(404).json({ error: 'Escola não encontrada' });
+  const b = req.body || {};
+  const name = S.txt(b.name, 120), username = S.txt(b.username, 40), password = typeof b.password === 'string' ? b.password : '';
+  const role = PAPEIS.includes(b.role) ? b.role : 'admin';
+  if (!name || !username || !password) return res.status(400).json({ error: 'Preencha nome, usuário e senha' });
+  if (!ehLogin(username)) return res.status(400).json({ error: 'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)' });
+  if (!S.senhaForte(password)) return res.status(400).json({ error: 'A senha precisa ter pelo menos 8 caracteres, com letras e números' });
+  if (S.ehSenhaPublica(password)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
+  if (school.users.some((u) => u.username === username)) return res.status(409).json({ error: 'Já existe outro usuário com esse login nesta escola' });
+  const user = {
+    id: school.users.reduce((m, u) => Math.max(m, u.id), 0) + 1, username, name, role,
+    passwordHash: hash(password), email: '', phone: '', cpf: '', permissions: { ...PERMS_PADRAO }, active: true, mustChangePassword: true, pwChecked: true,
+  };
+  school.users.push(user);
+  await db.write();
+  await logVisit(db, { acao: 'criar_acesso', escolaId: school.id, escolaNome: school.name, detalhe: 'Acesso "' + username + '" (' + role + ') criado pelo dono' });
+  res.status(201).json({ user: { id: user.id, username, name, role, active: true } });
+});
+
+// PUT /api/owner/schools/:id/users/:userId/role { role } — dar ou tirar o nível master da escola
+router.put('/schools/:id/users/:userId/role', requireOwner, async (req, res) => {
+  const db = req.db;
+  const school = db.data.schools.find((s) => s.id === Number(req.params.id));
+  if (!school) return res.status(404).json({ error: 'Escola não encontrada' });
+  const user = school.users.find((u) => u.id === Number(req.params.userId));
+  if (!user) return res.status(404).json({ error: 'Usuário não encontrado' });
+  const role = (req.body || {}).role;
+  if (!PAPEIS.includes(role)) return res.status(400).json({ error: 'Dados inválidos' });
+  if (user.role === 'admin' && role !== 'admin' && school.users.filter((u) => u.role === 'admin' && u.active !== false).length <= 1) {
+    return res.status(400).json({ error: 'A escola precisa ter pelo menos um master ativo' });
+  }
+  user.role = role;
+  if (role === 'admin') user.active = true;
+  await db.write();
+  await logVisit(db, { acao: 'nivel_de_acesso', escolaId: school.id, escolaNome: school.name, detalhe: 'Nível de "' + user.username + '" agora é ' + role });
+  res.json({ user: { id: user.id, username: user.username, role: user.role } });
+});
+
+// ===================== TLT FÁCIL DO DONO =====================
+router.get('/tlt', requireOwner, async (req, res) => res.json({ tlt: req.db.data.owner.tlt || {} }));
+router.put('/tlt', requireOwner, async (req, res) => {
+  const t = require('./tlt-progresso').limpa(req.body, req.db.data.owner.tlt);
+  if (!t) return res.status(400).json({ error: 'Dados inválidos' });
+  req.db.data.owner.tlt = t; await req.db.write();
+  res.json({ tlt: t });
 });
 
 module.exports = { router, requireOwner };

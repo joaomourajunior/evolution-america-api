@@ -15,6 +15,7 @@ async function requireSchoolAuth(req, res, next) {
   if (!school || !user) return res.status(401).json({ error: 'Sessão inválida' });
 
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
+  if (user.active === false) return res.status(403).json({ error: 'Seu acesso foi pausado pela escola. Fale com a direção.' });
   if (user.mustChangePassword) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
 
   req.db = db;

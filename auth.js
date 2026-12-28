@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const { getDb, hash } = require('./db');
 const token = require('./token');
 const S = require('./seguranca');
+const CAT = require('./catalogo');
 
 const router = express.Router();
 
@@ -14,8 +15,9 @@ function findSchoolBySlug(db, slug) {
 // valem de fato para outros papéis (ex: "professor"), que a diretora
 // restringe aos poucos pelo Painel da Escola.
 function effectivePermissions(user) {
-  if (user.role === 'admin') return { turmas: true, relatorios: true, evoia: true, tickets: true };
-  return { turmas: true, relatorios: true, evoia: true, tickets: true, ...(user.permissions || {}) };
+  const todas = { turmas: true, relatorios: true, evoia: true, tickets: true, treinamento: true };
+  if (user.role === 'admin') return todas;
+  return { ...todas, ...(user.permissions || {}) };
 }
 
 // GET /api/auth/schools — usado para popular os <select> de escola no login
@@ -40,13 +42,14 @@ router.post('/login', async (req, res) => {
   if (school.active === false) {
     return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
   }
+  if (user.active === false) return res.status(403).json({ error: 'Seu acesso foi pausado pela escola. Fale com a direção.' });
 
   const t = token.sign({ schoolId: school.id, userId: user.id });
   res.json({
     token: t,
     mustChangePassword: !!user.mustChangePassword,
     user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
-    school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null },
+    school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null, modules: CAT.modulosDaEscola(db, school) },
   });
 });
 
@@ -63,10 +66,11 @@ router.get('/me', async (req, res) => {
   if (!school || !user) return res.status(401).json({ error: 'Sessão inválida' });
 
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
+  if (user.active === false) return res.status(403).json({ error: 'Seu acesso foi pausado pela escola. Fale com a direção.' });
   res.json({
     mustChangePassword: !!user.mustChangePassword,
     user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
-    school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null },
+    school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null, modules: CAT.modulosDaEscola(db, school) },
   });
 });
 
@@ -118,6 +122,32 @@ router.put('/change-password', async (req, res) => {
   user.mustChangePassword = false;
   await db.write();
   res.json({ ok: true });
+});
+
+// GET/PUT /api/auth/tlt — progresso do TLT Fácil de quem está logado (master ou funcionário)
+router.get('/tlt', async (req, res) => {
+  const auth = req.header('authorization') || '';
+  const payload = token.verify(auth.startsWith('Bearer ') ? auth.slice(7) : null);
+  if (!payload) return res.status(401).json({ error: 'Não autenticado' });
+  const db = await getDb();
+  const school = db.data.schools.find((s) => s.id === payload.schoolId);
+  const user = school && school.users.find((u) => u.id === payload.userId);
+  if (!user) return res.status(401).json({ error: 'Sessão inválida' });
+  res.json({ tlt: user.tlt || {} });
+});
+router.put('/tlt', async (req, res) => {
+  const auth = req.header('authorization') || '';
+  const payload = token.verify(auth.startsWith('Bearer ') ? auth.slice(7) : null);
+  if (!payload) return res.status(401).json({ error: 'Não autenticado' });
+  const db = await getDb();
+  const school = db.data.schools.find((s) => s.id === payload.schoolId);
+  const user = school && school.users.find((u) => u.id === payload.userId);
+  if (!user) return res.status(401).json({ error: 'Sessão inválida' });
+  if (user.role !== 'admin' && (user.permissions || {}).treinamento === false) return res.status(403).json({ error: 'Seu acesso a esta área foi restringido pela direção da escola' });
+  const t = require('./tlt-progresso').limpa(req.body, user.tlt);
+  if (!t) return res.status(400).json({ error: 'Dados inválidos' });
+  user.tlt = t; await db.write();
+  res.json({ tlt: t });
 });
 
 module.exports = router;

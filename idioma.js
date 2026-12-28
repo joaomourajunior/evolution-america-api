@@ -8,6 +8,18 @@ const LANGS = ['pt-BR', 'en', 'es'];
 
 // texto em português → [código, inglês, espanhol]
 const MSG = {
+  'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)': ['username_invalid', 'The username must have 3 to 40 characters: letters, numbers, dot, hyphen or underscore (no spaces)', 'El usuario debe tener de 3 a 40 caracteres: letras, números, punto, guion o guion bajo (sin espacios)'],
+  'Dê um nome ao curso': ['course_name_required', 'Give the course a name', 'Ponle un nombre al curso'],
+  'Curso não encontrado': ['course_not_found', 'Course not found', 'Curso no encontrado'],
+  'Preencha nome, usuário e senha': ['fields_required', 'Fill in name, username and password', 'Completa nombre, usuario y contraseña'],
+  'A escola precisa ter pelo menos um master ativo': ['last_master', 'The school needs at least one active master', 'La escuela necesita al menos un máster activo'],
+  'Acessos master são cuidados pelo Painel Evolution': ['master_owner_only', 'Master accounts are managed by the Evolution Panel', 'Los accesos máster los gestiona el Panel Evolution'],
+  'Limite de usuários da escola atingido': ['users_limit', 'The school user limit has been reached', 'Se alcanzó el límite de usuarios de la escuela'],
+  'Este curso não foi contratado pela sua escola': ['course_not_licensed', 'Your school has not purchased this course', 'Tu escuela no contrató este curso'],
+  'Sua escola ainda não tem nenhum curso liberado. Ligue um curso em Configurações → Cursos da escola.': ['no_courses', 'Your school has no courses turned on yet. Turn one on in Settings → School courses.', 'Tu escuela aún no tiene ningún curso habilitado. Activa uno en Configuración → Cursos de la escuela.'],
+  'Este curso não está liberado na sua escola': ['course_not_enabled', 'This course is not turned on at your school', 'Este curso no está habilitado en tu escuela'],
+  'Este curso está pausado pela sua escola.': ['course_paused', 'This course has been paused by your school.', 'Tu escuela pausó este curso.'],
+  'Seu acesso foi pausado pela escola. Fale com a direção.': ['user_paused', 'Your access has been paused by the school. Talk to the administration.', 'Tu acceso fue pausado por la escuela. Habla con la dirección.'],
   'A direção da escola sempre tem acesso completo': ['admin_full_access', 'The school administration always has full access', 'La dirección de la escuela siempre tiene acceso completo'],
   'A nova senha deve ter pelo menos 6 caracteres': ['password_short', 'The new password must have at least 6 characters', 'La nueva contraseña debe tener al menos 6 caracteres'],
   'A senha deve ter pelo menos 6 caracteres': ['password_short', 'The password must have at least 6 characters', 'La contraseña debe tener al menos 6 caracteres'],
