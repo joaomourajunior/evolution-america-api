@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=18">
+<link rel="stylesheet" href="assets/estilo.css?v=19">
 </head>
 <body>
 
@@ -615,13 +615,9 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
 <!-- ======================= PAINEL DO DONO DA PLATAFORMA ======================= -->
 <div id="view-owner-shell" class="view">
-  <aside class="sidebar">
-    <div class="sb-brand">
-      <img src="assets/simbolo-icone.webp?v=3" alt="Evolution America">
-      <div class="txt">
-        <b class="gold-text">Evolution America</b>
-        <small>Gestão da plataforma</small>
-      </div>
+  <aside class="sidebar sb-dono">
+    <div class="sb-brand sb-brand-full">
+      <img class="sb-logo-full" src="assets/logo-menu.webp?v=1" width="900" height="267" alt="Evolution America · Plataforma Digital">
     </div>
 
     <div class="sb-school">
@@ -633,11 +629,11 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     </div>
 
     <nav class="sb-nav">
-      <button class="sb-item active" data-ownernav="schools" onclick="goToOwnerSchools()"><span class="ic">🏫</span><span class="label">Escolas</span></button>
-      <button class="sb-item" data-ownernav="courses" onclick="goToOwnerCourses()"><span class="ic">📦</span><span class="label">Cursos (produtos)</span></button>
-      <button class="sb-item" data-ownernav="tlt" onclick="goToTlt()"><span class="ic">🎯</span><span class="label">TLT Fácil</span></button>
-      <button class="sb-item" data-ownernav="suggestions" onclick="goToOwnerSuggestions()"><span class="ic">💡</span><span class="label">Sugestões</span></button>
-      <button class="sb-item" data-ownernav="log" onclick="goToOwnerLog()"><span class="ic">🕵️</span><span class="label">Log de auditoria</span></button>
+      <button class="sb-item active" data-ownernav="schools" onclick="goToOwnerSchools()"><span class="ic ic3d"><img src="assets/ic-escolas.webp?v=1" alt=""></span><span class="label">Escolas</span></button>
+      <button class="sb-item" data-ownernav="courses" onclick="goToOwnerCourses()"><span class="ic ic3d"><img src="assets/ic-cursos.webp?v=1" alt=""></span><span class="label">Cursos (produtos)</span></button>
+      <button class="sb-item" data-ownernav="tlt" onclick="goToTlt()"><span class="ic ic3d"><img src="assets/ic-tlt.webp?v=1" alt=""></span><span class="label">TLT Fácil</span></button>
+      <button class="sb-item" data-ownernav="suggestions" onclick="goToOwnerSuggestions()"><span class="ic ic3d"><img src="assets/ic-sugestoes.webp?v=1" alt=""></span><span class="label">Sugestões</span></button>
+      <button class="sb-item" data-ownernav="log" onclick="goToOwnerLog()"><span class="ic ic3d"><img src="assets/ic-auditoria.webp?v=1" alt=""></span><span class="label">Log de auditoria</span></button>
     </nav>
 
     <div class="sb-foot">

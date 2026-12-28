@@ -1288,3 +1288,27 @@ html[data-tema="claro"] .ap-tab .ok{ color:#1f7a52; }
 .ea-capa-modelo .cm-cartao p{ color:#10272d; font-weight:600; text-shadow:0 0 5px rgba(255,255,255,1), 0 0 2px rgba(255,255,255,1); }
 .ea-capa-modelo .cm-idade{ box-shadow:0 2px 6px rgba(0,0,0,.25); }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .ea-capa-modelo .cm-cartao{ background:rgba(255,255,255,.78); } }
+
+/* menu lateral no modelo do Painel: logo completa, ícones 3D e aba ativa em dourado */
+.sb-brand.sb-brand-full{ display:block; padding:6px 4px 18px; margin-bottom:18px; border-bottom:0; position:relative; text-align:center; }
+.sb-brand.sb-brand-full::after{ content:""; position:absolute; left:6%; right:6%; bottom:0; height:1px; background:linear-gradient(90deg, transparent, rgba(212,175,55,.75), transparent); }
+.sb-brand .sb-logo-full{ width:100% !important; max-width:240px; height:auto; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+html[data-tema="claro"] .sb-brand .sb-logo-full{ filter:drop-shadow(0 4px 10px rgba(16,38,44,.18)); }
+.sb-dono .sb-school{ display:none; }
+.sb-dono .sb-nav{ gap:8px; }
+.sb-item{ font-size:15px; padding:11px 12px; border-radius:14px; gap:12px; }
+.sb-dono .sb-item{ font-size:16.5px; padding:10px 12px; }
+.sb-item .ic.ic3d{ width:42px; height:42px; display:grid; place-items:center; }
+.sb-item .ic.ic3d img{ max-width:42px; max-height:40px; width:auto; height:auto; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.sb-item.active, html[data-tema="claro"] .sb-item.active{
+  background:linear-gradient(180deg, #f6e3a1 0%, #e2c160 45%, #c9a23a 100%) !important;
+  color:#0d2228 !important; font-weight:800;
+  border:1px solid #f3dc8f !important;
+  box-shadow:0 0 0 1px rgba(160,120,30,.35) inset, 0 10px 26px -10px rgba(212,175,55,.75), 0 0 18px -6px rgba(242,214,120,.6);
+}
+.sb-item.active .label{ color:#0d2228 !important; }
+.sb-item.active .ic.ic3d img{ filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.sb-item.active .soon{ background:rgba(13,34,40,.12); color:#0d2228; }
+.sb-dono .sb-item{ font-size:17px; }
+.sb-dono .sb-item .ic.ic3d{ width:46px; height:46px; }
+.sb-dono .sb-item .ic.ic3d img{ max-width:46px; max-height:44px; }
