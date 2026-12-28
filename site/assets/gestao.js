@@ -143,7 +143,7 @@ async function carregaCatalogo(){
 function fotoCurso(c){
   const capa = urlCapa(c.cover) || '';
   if (/\/api\/capas\//.test(capa)) return capa;                 // foto própria enviada pelo dono
-  if (c.builtin) return 'assets/capas/foto-' + c.id + '.webp?v=1'; // foto padrão do curso
+  if (c.builtin) return 'assets/capas/foto-' + c.id + '.webp?v=2'; // foto padrão do curso
   return '';
 }
 // tira da descrição o que já aparece no selo de público (ex.: "Especialização: ...")

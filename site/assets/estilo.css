@@ -1312,3 +1312,6 @@ html[data-tema="claro"] .sb-brand .sb-logo-full{ filter:drop-shadow(0 4px 10px r
 .sb-dono .sb-item{ font-size:17px; }
 .sb-dono .sb-item .ic.ic3d{ width:46px; height:46px; }
 .sb-dono .sb-item .ic.ic3d img{ max-width:46px; max-height:44px; }
+/* linha de ouro igual em todas as capas, sempre por cima da foto */
+.ea-capa-modelo .cm-topo{ border-bottom:0; }
+.ea-capa-modelo .cm-foto::before{ content:""; position:absolute; left:0; right:0; top:0; height:3px; z-index:2; background:linear-gradient(90deg,#a8801c,#f2dea0 50%,#a8801c); box-shadow:0 1px 4px rgba(0,0,0,.35); }
