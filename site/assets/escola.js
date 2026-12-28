@@ -565,4 +565,93 @@
   document.querySelectorAll('.sb-escola-img').forEach((img) => new MutationObserver(marcaEscola).observe(img, { attributes: true, attributeFilter: ['src'] }));
   ['sb-school-name', 'student-sb-school'].forEach((id) => { const el = document.getElementById(id); if (el) new MutationObserver(marcaEscola).observe(el, { childList: true, characterData: true, subtree: true }); });
   marcaEscola();
+
+  /* =====================================================================
+     LOGO DA ESCOLA: tira o fundo sozinho e se ajusta à tela clara e escura
+     ===================================================================== */
+  // reconhece fundo de uma cor só (branco, cinza, colorido) pelas bordas e deixa transparente
+  function limpaLogo(src) {
+    return new Promise((ok) => {
+      const im = new Image();
+      im.onload = () => {
+        const max = 420, r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        const W = Math.max(1, Math.round(im.naturalWidth * r)), H = Math.max(1, Math.round(im.naturalHeight * r));
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
+        const img = g.getImageData(0, 0, W, H), d = img.data;
+        // cor das bordas
+        const borda = []; for (let x = 0; x < W; x++) { borda.push(x, x + (H - 1) * W); } for (let y = 0; y < H; y++) { borda.push(y * W, y * W + W - 1); }
+        let sr = 0, sg = 0, sb = 0, sa = 0, n = 0;
+        borda.forEach((p) => { const k = p * 4; sr += d[k]; sg += d[k + 1]; sb += d[k + 2]; sa += d[k + 3]; n++; });
+        const cr = sr / n, cg = sg / n, cb = sb / n, ca = sa / n;
+        let dev = 0; borda.forEach((p) => { const k = p * 4; dev += Math.abs(d[k] - cr) + Math.abs(d[k + 1] - cg) + Math.abs(d[k + 2] - cb); }); dev /= n;
+        let removido = false;
+        if (ca > 200 && dev < 40) { // fundo opaco e de uma cor só: apaga a partir das bordas (sem furar a logo por dentro)
+          removido = true;
+          const dist = (k) => Math.sqrt((d[k] - cr) ** 2 + (d[k + 1] - cg) ** 2 + (d[k + 2] - cb) ** 2);
+          const T1 = 38, T2 = 80, vis = new Uint8Array(W * H), fila = [];
+          borda.forEach((p) => { if (!vis[p] && dist(p * 4) < T2) { vis[p] = 1; fila.push(p); } });
+          while (fila.length) {
+            const p = fila.pop(), k = p * 4, dd = dist(k);
+            d[k + 3] = dd <= T1 ? 0 : Math.min(d[k + 3], Math.round(255 * (dd - T1) / (T2 - T1)));
+            if (dd > T1) continue; // borda suave: não avança para dentro da logo
+            const x = p % W, y = (p / W) | 0;
+            [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < W && b < H) { const q = b * W + a; if (!vis[q] && dist(q * 4) < T2) { vis[q] = 1; fila.push(q); } } });
+          }
+        }
+        // áreas grandes da mesma cor do fundo presas dentro da logo (ex.: miolo de uma engrenagem) também saem
+        if (removido) {
+          const dist = (k) => Math.sqrt((d[k] - cr) ** 2 + (d[k + 1] - cg) ** 2 + (d[k + 2] - cb) ** 2);
+          const marca = new Uint8Array(W * H), minimo = W * H * 0.015;
+          for (let p0 = 0; p0 < W * H; p0++) {
+            if (marca[p0] || d[p0 * 4 + 3] === 0 || dist(p0 * 4) > 30) continue;
+            const comp = [], fila = [p0]; marca[p0] = 1;
+            while (fila.length) { const p = fila.pop(); comp.push(p); const x = p % W, y = (p / W) | 0;
+              [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < W && b < H) { const q = b * W + a; if (!marca[q] && d[q * 4 + 3] > 0 && dist(q * 4) <= 30) { marca[q] = 1; fila.push(q); } } }); }
+            if (comp.length >= minimo) comp.forEach((p) => { d[p * 4 + 3] = 0; });
+          }
+        }
+        // corta as sobras transparentes e mede se a logo é escura
+        let x0 = W, y0 = H, x1 = -1, y1 = -1, lum = 0, cont = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; if (d[k + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; lum += (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255; cont++; } }
+        g.putImageData(img, 0, 0);
+        if (x1 < 0) return ok({ url: src, removido: false, escura: false });
+        const pad = 4, cw = x1 - x0 + 1 + pad * 2, ch = y1 - y0 + 1 + pad * 2, c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
+        c2.getContext('2d').drawImage(c, x0 - pad, y0 - pad, cw, ch, 0, 0, cw, ch);
+        ok({ url: c2.toDataURL('image/png'), removido, escura: cont ? lum / cont < 0.42 : false });
+      };
+      im.onerror = () => ok({ url: src, removido: false, escura: false });
+      im.src = src;
+    });
+  }
+  window.eaLimpaLogo = limpaLogo;
+  // no envio da logo (Configurações → Marca): já limpa o fundo antes de salvar
+  const inpLogo = document.getElementById('brand-logo-input');
+  if (inpLogo) {
+    inpLogo.setAttribute('accept', 'image/png,image/jpeg,image/webp');
+    const dica = inpLogo.nextElementSibling;
+    if (dica) { dica.setAttribute('data-notr', ''); dica.textContent = ['✨ Prefira PNG sem fundo. Se a logo vier com fundo branco ou de uma cor só, a plataforma tira o fundo sozinha e ela fica bonita na tela clara e na escura.', '✨ A PNG with no background works best. If the logo has a white or single-color background, the platform removes it automatically so it looks good on light and dark screens.', '✨ Prefiere PNG sin fondo. Si el logo tiene fondo blanco o de un solo color, la plataforma lo quita sola y queda bien en la pantalla clara y en la oscura.'][I]; }
+    inpLogo.addEventListener('change', async (ev) => {
+      const file = inpLogo.files[0]; if (!file) return;
+      ev.stopImmediatePropagation();
+      if (file.size > 8 * 1024 * 1024) { showToast('⚠️ ' + T('Imagem muito grande. Use um arquivo até ~500KB.')); inpLogo.value = ''; return; }
+      const bruto = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(file); });
+      const r = await limpaLogo(bruto);
+      PENDING_LOGO_DATA_URL = r.url;
+      if (typeof renderBrandLogoPreview === 'function') renderBrandLogoPreview(r.url);
+      showToast(r.removido ? ['✨ Fundo removido sozinho: a logo agora usa o fundo da plataforma.', '✨ Background removed automatically: the logo now uses the platform background.', '✨ Fondo quitado automáticamente: el logo ahora usa el fondo de la plataforma.'][I] : ['✅ Logo pronta. Toque em Salvar.', '✅ Logo ready. Tap Save.', '✅ Logo listo. Toca Guardar.'][I]);
+    }, true);
+  }
+  // na lateral: logos antigas com fundo também são limpas na hora (sem alterar o arquivo salvo)
+  const CACHE = new Map();
+  async function ajustaLogo(img) {
+    const src = img.getAttribute('src') || '';
+    if (!/^data:image\//.test(src) || img.dataset.proc === String(src.length)) return;
+    let r = CACHE.get(src);
+    if (!r) { r = await limpaLogo(src); CACHE.set(src, r); CACHE.set(r.url, r); }
+    img.dataset.proc = String(r.url.length);
+    if (r.url !== src) img.setAttribute('src', r.url);
+    const box = img.closest('.sb-brand-escola'); if (box) box.classList.toggle('logo-escura', !!r.escura);
+  }
+  document.querySelectorAll('.sb-escola-img').forEach((img) => { new MutationObserver(() => ajustaLogo(img)).observe(img, { attributes: true, attributeFilter: ['src'] }); ajustaLogo(img); });
 })();

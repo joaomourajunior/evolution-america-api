@@ -1475,3 +1475,6 @@ body.ea-resp #view-student-shell .sb-item[data-snav="dashboard"], body.ea-resp #
 .sb-3d .sb-item .ic.ic3d img{ max-width:44px; max-height:42px; }
 .sb-3d .sb-item .ic-emoji, #view-owner-shell .sb-item .ic-emoji{ font-size:28px; line-height:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,.3)); }
 .sb-3d .sb-item .label{ white-space:normal; line-height:1.2; overflow:visible; }
+/* logo escura da escola na tela escura: contorno claro suave para não sumir no fundo */
+html:not([data-tema="claro"]) .sb-brand-escola.logo-escura .sb-escola-img{ filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+.sb-brand .sb-escola-img{ max-height:96px; }
