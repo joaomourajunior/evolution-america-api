@@ -90,7 +90,7 @@ function reduzCapa(arquivo){
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(arquivo); const img = new Image();
     img.onload = () => {
-      const W = 600, H = 800, r = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const W = 800, H = 600, r = Math.max(W / img.naturalWidth, H / img.naturalHeight);
       const w = W / r, h = H / r, c = document.createElement('canvas'); c.width = W; c.height = H;
       c.getContext('2d').drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H);
       URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.86));
@@ -139,12 +139,27 @@ async function carregaCatalogo(){
   CATALOGO = d.courses || [];
   return CATALOGO;
 }
-// cartão em formato de cartaz (capa 3:4); sem capa, monta um cartaz com o ícone, nome e descrição
+// cartão em formato de cartaz (3:4), sempre no mesmo modelo: faixa com a logo, foto do curso e cartão branco com nome, público e descrição
+function fotoCurso(c){
+  const capa = urlCapa(c.cover) || '';
+  if (/\/api\/capas\//.test(capa)) return capa;                 // foto própria enviada pelo dono
+  if (c.builtin) return 'assets/capas/foto-' + c.id + '.webp?v=1'; // foto padrão do curso
+  return '';
+}
+// tira da descrição o que já aparece no selo de público (ex.: "Especialização: ...")
+function descSemRepetir(c){
+  let d = String(c.desc || '').trim(); const a = String(c.audience || '').trim();
+  if (a && d.toLowerCase().startsWith(a.toLowerCase())) { d = d.slice(a.length).replace(/^[\s:–—-]+/, ''); d = d.charAt(0).toUpperCase() + d.slice(1); }
+  return d;
+}
 function cartazCurso(c, rodape, selo, extraClasse){
-  const capa = urlCapa(c.cover);
+  const foto = fotoCurso(c), desc = descSemRepetir(c);
   return `<article class="ea-cartaz ${c.archived ? 'arquivado' : ''} ${extraClasse || ''}">
-    <div class="ea-cartaz-img" ${c.ready ? `role="button" tabindex="0" title="${esc(T('Ver conteúdo'))}" onclick="verConteudoCurso('${esc(c.id)}', ${esc(JSON.stringify(c.modules || []))})"` : ''}>${capa ? `<img src="${esc(capa)}" alt="${esc(c.name)}" loading="lazy" data-notr>` : `<div class="ea-cartaz-vazio"><span class="ic">${esc(c.icon)}</span><b data-notr>${esc(c.name)}</b><small data-notr>${esc(c.audience || '')}</small><p data-notr>${esc(c.desc || '')}</p></div>`}
-</div>
+    <div class="ea-cartaz-img ea-capa-modelo" ${c.ready ? `role="button" tabindex="0" title="${esc(T('Ver conteúdo'))}" onclick="verConteudoCurso('${esc(c.id)}', ${esc(JSON.stringify(c.modules || []))})"` : ''}>
+      <div class="cm-topo" data-notr><img src="assets/simbolo.webp?v=3" alt=""><span class="cm-marca"><b>EVOLUTION</b><i>AMERICA</i></span></div>
+      <div class="cm-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" data-notr>` : `<span class="cm-ic">${esc(c.icon || '📘')}</span>`}</div>
+      <div class="cm-cartao"><b data-notr>${esc(c.name)}</b>${c.audience ? `<span class="cm-idade" data-notr>${esc(c.audience)}</span>` : ''}${desc ? `<p data-notr>${esc(desc)}</p>` : ''}</div>
+    </div>
     <div class="ea-cartaz-rodape">${selo ? `<div class="ea-cartaz-selo">${selo}</div>` : ''}${rodape}</div>
   </article>`;
 }
@@ -173,7 +188,7 @@ async function goToOwnerCourses(){
   try {
     await carregaCatalogo();
     el.innerHTML = CATALOGO.map(c => cartazCurso(c, `
-          <span class="ea-cartaz-info">🏫 ${esc(c.schools === 1 ? T('1 escola contratou') : T('{n} escolas contrataram', { n: c.schools }))}</span>
+          <span class="ea-cartaz-info">🏫 ${esc(c.schools === 1 ? T('1 escola') : T('{n} escolas', { n: c.schools }))}</span>
           <span class="acoes">
             ${c.ready ? `<button class="btn-primary mini" onclick="verConteudoCurso('${esc(c.id)}')">👁 ${esc(T('Ver conteúdo'))}</button>` : ''}
             <button class="btn-ghost mini" onclick="ownerEditCourse('${esc(c.id)}')">✏️ ${esc(T('Editar'))}</button>
@@ -185,9 +200,9 @@ async function goToOwnerCourses(){
 function camposCurso(c){
   const n = (c && c.names) || {}, a = (c && c.audiences) || {}, d = (c && c.descs) || {};
   return [
-    { id: 'cpt', rotulo: T('Capa em português (cartaz 3:4)'), tipo: 'imagem', atual: c ? urlCapa(capaDe(c, 'pt-BR')) : null, personalizada: c && (c.customCovers || []).includes('pt-BR'), dica: T('Use uma imagem em pé (ex.: 1200 x 1600). Ela é ajustada sozinha.') },
-    { id: 'cen', rotulo: T('Capa em inglês (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('en') ? urlCapa(capaDe(c, 'en')) : null, personalizada: c && (c.customCovers || []).includes('en'), dica: T('Se ficar sem capa própria, usa a capa em português.') },
-    { id: 'ces', rotulo: T('Capa em espanhol (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('es') ? urlCapa(capaDe(c, 'es')) : null, personalizada: c && (c.customCovers || []).includes('es'), dica: T('Se ficar sem capa própria, usa a capa em português.') },
+    { id: 'cpt', rotulo: T('Foto da capa em português'), tipo: 'imagem', atual: c ? urlCapa(capaDe(c, 'pt-BR')) : null, personalizada: c && (c.customCovers || []).includes('pt-BR'), dica: T('Use uma foto deitada (ex.: 1600 x 1200). A logo, o nome, a idade e a descrição entram sozinhos no modelo da capa.') },
+    { id: 'cen', rotulo: T('Foto da capa em inglês (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('en') ? urlCapa(capaDe(c, 'en')) : null, personalizada: c && (c.customCovers || []).includes('en'), dica: T('Se ficar sem foto própria, usa a foto em português.') },
+    { id: 'ces', rotulo: T('Foto da capa em espanhol (opcional)'), tipo: 'imagem', atual: c && (c.customCovers || []).includes('es') ? urlCapa(capaDe(c, 'es')) : null, personalizada: c && (c.customCovers || []).includes('es'), dica: T('Se ficar sem foto própria, usa a foto em português.') },
     { id: 'icon', rotulo: T('Ícone (um emoji)'), valor: (c && c.icon) || '📘', max: 4 },
     { id: 'pt', rotulo: T('Nome em português'), valor: n['pt-BR'] || '', obrigatorio: true, max: 100 },
     { id: 'en', rotulo: T('Nome em inglês'), valor: n.en || '', placeholder: T('Se ficar vazio, usa o nome em português'), max: 100 },

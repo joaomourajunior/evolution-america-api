@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=16">
+<link rel="stylesheet" href="assets/estilo.css?v=17">
 </head>
 <body>
 
@@ -620,7 +620,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       <img src="assets/simbolo-icone.webp?v=3" alt="Evolution America">
       <div class="txt">
         <b class="gold-text">Evolution America</b>
-        <small>Painel Evolution</small>
+        <small>Gestão da plataforma</small>
       </div>
     </div>
 
@@ -877,11 +877,11 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=13"></script>
+<script src="assets/textos.js?v=14"></script>
 <script src="assets/i18n.js?v=5"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=8"></script>
-<script src="assets/gestao.js?v=8"></script>
+<script src="assets/gestao.js?v=9"></script>
 <script src="assets/voz.js?v=3"></script>
 <script src="assets/tlt.js?v=4"></script>
 <script src="assets/aprender.js?v=2"></script>
