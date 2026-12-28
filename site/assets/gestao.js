@@ -155,7 +155,7 @@ function descSemRepetir(c){
 function cartazCurso(c, rodape, selo, extraClasse){
   const foto = fotoCurso(c), desc = descSemRepetir(c);
   return `<article class="ea-cartaz ${c.archived ? 'arquivado' : ''} ${extraClasse || ''}">
-    <div class="ea-cartaz-img ea-capa-modelo" ${c.ready ? `role="button" tabindex="0" title="${esc(T('Ver conteúdo'))}" onclick="verConteudoCurso('${esc(c.id)}', ${esc(JSON.stringify(c.modules || []))})"` : ''}>
+    <div class="ea-cartaz-img ea-capa-modelo" ${c.ready ? `role="button" tabindex="0" title="${esc(T('Ver conteúdo'))}" onclick="verConteudoCurso('${esc(c.id)}', '${esc((c.modules || []).join(','))}')"` : ''}>
       <div class="cm-topo" data-notr><img src="assets/simbolo.webp?v=3" alt=""><span class="cm-marca"><b>EVOLUTION</b><i>AMERICA</i></span></div>
       <div class="cm-foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" data-notr>` : `<span class="cm-ic">${esc(c.icon || '📘')}</span>`}</div>
       <div class="cm-cartao"><b data-notr>${esc(c.name)}</b>${c.audience ? `<span class="cm-idade" data-notr>${esc(c.audience)}</span>` : ''}${desc ? `<p data-notr>${esc(desc)}</p>` : ''}</div>
@@ -479,7 +479,7 @@ async function loadSchoolCourses(){
   if (!d) { el.innerHTML = ''; return; }
   el.innerHTML = d.courses.map(c => cartazCurso(c,
       c.ready
-        ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>${c.enabled ? `<button class="btn-ghost mini" onclick="verConteudoCurso('${esc(c.id)}', ${JSON.stringify(c.modules || [])})">👁 ${esc(T('Ver conteúdo'))}</button>` : ''}`
+        ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>${c.enabled ? `<button class="btn-ghost mini" onclick="verConteudoCurso('${esc(c.id)}', '${esc((c.modules || []).join(','))}')">👁 ${esc(T('Ver conteúdo'))}</button>` : ''}`
         : `<span class="ea-dica" style="margin:0;">${esc(T('Contratado. O conteúdo chega em breve.'))}</span>`,
       c.ready ? (c.enabled ? `<span class="ea-badge verde">${esc(T('Ligado'))}</span>` : `<span class="ea-badge cinza">${esc(T('Desligado'))}</span>`) : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`,
       c.enabled && c.ready ? 'ligado' : 'apagado')).join('') || `<p class="ea-dica">${esc(T('Sua escola ainda não tem cursos contratados. Fale com a Evolution America.'))}</p>`;
@@ -714,6 +714,7 @@ document.querySelectorAll('.avatar-pill').forEach((p) => {
 let PREVIA_DONO = null;
 function verConteudoCurso(id, mods){
   const c = (CATALOGO || []).find(x => x.id === id);
+  if (typeof mods === 'string') mods = mods.split(',').filter(Boolean);
   const modulos = (c && c.modules) || mods || [];
   const idx = COURSE.modules.findIndex(m => m.id === modulos[0]);
   if (idx < 0) return showToast('🚧 ' + T('Contratado. O conteúdo chega em breve.'));
