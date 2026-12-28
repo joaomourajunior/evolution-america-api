@@ -131,6 +131,12 @@
     try { localStorage.setItem('ea-tema', novo); } catch (e) {}
     var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', novo === 'claro' ? '#f2f6f5' : '#12262d');
     document.querySelectorAll('.ea-tema-b').forEach(rotuloTema);
+    logoDoTema();
+  }
+  // logo da entrada: versão clara (fundo transparente) na tela clara
+  function logoDoTema() {
+    var claro = temaAtual() === 'claro';
+    document.querySelectorAll('.ea-logo-completo, .ea-logo-mobile').forEach(function (i) { i.src = claro ? 'assets/logo-completo-claro.webp?v=1' : 'assets/logo-completo.webp?v=2'; });
   }
   function botaoTema(el) {
     if (!el || !el.parentNode || (el.previousElementSibling && el.previousElementSibling.classList.contains('ea-tema-b'))) return;
@@ -148,6 +154,7 @@
     carregaDic();
     document.querySelectorAll('[data-ea-lang]').forEach(seletor);
     document.querySelectorAll('[data-ea-lang]').forEach(botaoTema);
+    logoDoTema();
     if (lang !== 'pt-BR') {
       traduzNo(document.body);
       document.title = traduz(document.title);

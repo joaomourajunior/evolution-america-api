@@ -787,8 +787,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- marca d'água: só o símbolo, nas páginas internas ---------- */
 #app-shell.active::after, #view-owner-shell.active::after, #view-student-shell.active::after{
   content:""; position:fixed; z-index:0; pointer-events:none;
-  right:-4vw; bottom:-6vh; width:min(520px, 62vw); aspect-ratio: 900/760;
-  background: url("simbolo.webp?v=2") center/contain no-repeat;
+  right:-4vw; bottom:-6vh; width:min(520px, 62vw); aspect-ratio: 900/691;
+  background: url("simbolo.webp?v=3") center/contain no-repeat;
   opacity:.06; mix-blend-mode: screen;
 }
 .main-col, .sidebar{ position:relative; z-index:1; }
@@ -871,7 +871,7 @@ html[data-tema="claro"] .sidebar{ background:#ffffff; border-right:1px solid #df
 html[data-tema="claro"] .topbar{ background: rgba(255,255,255,.92); border-bottom:1px solid #e1e9e7; }
 html[data-tema="claro"] .login-visual{ border-right-color:#e1e9e7; }
 html[data-tema="claro"] .login-card{ background:#ffffff; border-color:#e3d7b0; box-shadow: 0 24px 60px -34px rgba(16,38,44,.35); }
-html[data-tema="claro"] .ea-logo-completo, html[data-tema="claro"] .ea-logo-mobile{ border-radius:28px; box-shadow: 0 22px 50px -26px rgba(16,38,44,.55); }
+/* tela clara: logo própria, com fundo transparente (assets/logo-completo-claro.webp) */
 html[data-tema="claro"] .sb-item:hover{ background: rgba(16,38,44,.05); color: var(--ink-100); }
 html[data-tema="claro"] .sb-item .soon, html[data-tema="claro"] .lesson-status.soon{ background: rgba(16,38,44,.07); }
 html[data-tema="claro"] .sb-item.active{ background: linear-gradient(90deg, rgba(212,175,55,.20), rgba(212,175,55,.04)); }
