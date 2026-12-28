@@ -98,6 +98,17 @@ router.get('/:id/students/:studentId', async (req, res) => {
   });
 });
 
+// GET /api/classes/:id/students/:studentId/certificado/:m — a escola baixa o certificado do curso do estudante
+router.get('/:id/students/:studentId/certificado/:m', async (req, res) => {
+  const klass = req.school.classes.find((c) => c.id === Number(req.params.id));
+  const s = klass && klass.students.find((x) => x.id === Number(req.params.studentId));
+  if (!s) return res.status(404).json({ error: 'Estudante não encontrado' });
+  const r = require('./certificado').montar(req.db, req.school, klass, s, req.params.m, req.lang);
+  if (r.erro) return res.status(r.erro).json({ error: r.erro === 404 ? 'Curso não encontrado' : 'O certificado sai quando o curso é concluído com média de pelo menos 70%.' });
+  await req.db.write();
+  res.json({ certificado: r.dados });
+});
+
 // POST /api/classes/:id/students/:studentId/issue-certificate — só depois de passar em todas as avaliações
 router.post('/:id/students/:studentId/issue-certificate', async (req, res) => {
   const klass = req.school.classes.find((c) => c.id === Number(req.params.id));

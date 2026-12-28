@@ -23,7 +23,7 @@ async function requireStudentAuth(req, res, next) {
   if (resp && !(student.resp && student.resp.username)) return res.status(401).json({ error: 'Sessão inválida' });
   // responsável: só perfil, boletim, idioma, troca de senha e conversas (nunca faz aula nem prova pelo estudante)
   if (resp) {
-    const livre = /\/conversas$/.test(req.baseUrl) || (req.method === 'GET' && ['/me', '/boletim'].includes(req.path)) || (req.method === 'PUT' && ['/change-password', '/lang'].includes(req.path));
+    const livre = /\/conversas$/.test(req.baseUrl) || (req.method === 'GET' && (['/me', '/boletim'].includes(req.path) || /^\/certificado\/m\d$/.test(req.path))) || (req.method === 'PUT' && ['/change-password', '/lang'].includes(req.path));
     if (!livre) return res.status(403).json({ error: 'Área do responsável: aqui você acompanha o boletim e conversa com a escola.' });
   }
   // senha publicada: só deixa ver o perfil e trocar a senha

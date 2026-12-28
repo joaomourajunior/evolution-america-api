@@ -213,6 +213,7 @@ function camposCurso(c){
     { id: 'dpt', rotulo: T('Descrição (português)'), tipo: 'textarea', valor: d['pt-BR'] || '' },
     { id: 'den', rotulo: T('Descrição (inglês)'), tipo: 'textarea', valor: d.en || '' },
     { id: 'des', rotulo: T('Descrição (espanhol)'), tipo: 'textarea', valor: d.es || '' },
+    { id: 'ch', rotulo: T('Carga horária no certificado (horas)'), valor: c && c.cargaHoraria ? String(c.cargaHoraria) : '', placeholder: T('Vazio = a plataforma calcula pelo conteúdo das aulas'), max: 6 },
   ];
 }
 const capaDe = (c, l) => ((c.customCovers || []).includes(l) ? '/api/capas/' + encodeURIComponent(c.id) + '?lang=' + l + '&v=' + Date.now() : (l === 'pt-BR' ? c.cover : null));
@@ -222,6 +223,7 @@ const corpoCurso = (v) => ({
   names: { 'pt-BR': v.pt, en: v.en || v.pt, es: v.es || v.pt },
   audiences: { 'pt-BR': v.apt, en: v.aen || v.apt, es: v.aes || v.apt },
   descs: { 'pt-BR': v.dpt, en: v.den || v.dpt, es: v.des || v.dpt },
+  cargaHoraria: v.ch ? v.ch : null,
 });
 
 async function ownerNewCourse(){

@@ -53,7 +53,7 @@
     medalhas: { p: 'Medalhas', e: 'Badges', s: 'Medallas' },
     semMedalha: { p: 'Suas medalhas aparecem aqui conforme você avança.', e: 'Your badges show up here as you progress.', s: 'Tus medallas aparecen aquí a medida que avanzas.' },
     diploma: { p: 'Diploma', e: 'Diploma', s: 'Diploma' },
-    baixarDiploma: { p: '🎓 Baixar diploma (PDF)', e: '🎓 Download diploma (PDF)', s: '🎓 Descargar diploma (PDF)' },
+    baixarDiploma: { p: '🎓 Baixar certificado (PDF)', e: '🎓 Download certificate (PDF)', s: '🎓 Descargar certificado (PDF)' },
     codigo: { p: 'Código de verificação', e: 'Verification code', s: 'Código de verificación' },
     faltaDiploma: { p: 'Para liberar o diploma: aprove todas as provas de módulo e mantenha média de pelo menos {m}%.', e: 'To unlock the diploma: pass every module exam and keep an average of at least {m}%.', s: 'Para liberar el diploma: aprueba todos los exámenes de módulo y mantén un promedio de al menos {m}%.' },
     provaLiberada: { p: 'Prova liberada — 10 perguntas das 4 aulas', e: 'Exam unlocked — 10 questions from the 4 lessons', s: 'Examen habilitado: 10 preguntas de las 4 clases' },
@@ -279,7 +279,7 @@
         <div class="ap-modulo">
           <div class="ap-curso-cab"><h3>${ICONE_MOD[m.id] || ''} ${e(m.nome)} <small>· ${e(x(U.modulo1))}: ${e(moduloDoCurso(m.id))}</small></h3>
             <span class="ea-badge ${m.media == null ? 'cinza' : m.media >= b.minima ? 'verde' : 'ouro'}">${e(x(U.mediaCurso))}: ${m.media != null ? m.media + '% · ' + m.conceito : '—'}</span></div>
-          ${m.certificado ? `<div class="ap-diploma ok mini"><div class="ic">🎓</div><div class="tx"><b>${e(x(U.cursoConcl))}</b><small>${e(x(U.codigo))}: <code>${e(m.certificado.codigo)}</code></small></div><button class="btn-gold mini" onclick="APRENDER.diploma('${m.id}')">${e(x(U.baixarDiploma))}</button></div>` : `<p class="ap-dica">🔒 ${e(x(U.faltaCurso, { m: b.minima }))}</p>`}
+          ${m.certificado ? `<div class="ap-diploma ok mini"><div class="ic">🎓</div><div class="tx"><b>${e(x(U.cursoConcl))}</b><small>${e(x(U.codigo))}: <code>${e(m.certificado.codigo)}</code></small></div><button class="btn-gold mini" onclick="window.EA_CERT ? EA_CERT.aluno('${m.id}') : APRENDER.diploma('${m.id}')">${e(x(U.baixarDiploma))}</button></div>` : `<p class="ap-dica">🔒 ${e(x(U.faltaCurso, { m: b.minima }))}</p>`}
           <table class="ap-tab"><tbody>
             ${m.aulas.map((a, i) => `<tr><td>${e(x(U.aula))} ${i + 1} · ${e(titulo(a.aula))}</td><td>${a.melhor != null ? `<b class="${a.melhor >= b.minima ? 'ok' : 'baixo'}">${a.melhor}%</b>` : `<span class="cinza">${e(a.situacao === 'bloqueada' ? x(U.bloqueada) : x(U.pendente))}</span>`}</td><td class="cinza">${a.tentativas} ${e(x(U.tentativas))}${a.reforco ? ' · 🔁' : ''}</td></tr>`).join('')}
             <tr class="prova"><td>🏁 ${e(x(U.prova))}</td><td>${m.prova.melhor != null ? `<b class="${m.prova.aprovado ? 'ok' : 'baixo'}">${m.prova.melhor}%</b>` : `<span class="cinza">${e(m.prova.liberada ? x(U.pendente) : x(U.bloqueada))}</span>`}</td><td class="cinza">${m.prova.tentativas} ${e(x(U.tentativas))}</td></tr>
@@ -323,7 +323,7 @@
     const f = document.createElement('div');
     f.className = 'modal-overlay active ea-janela'; f.setAttribute('data-notr', '');
     f.innerHTML = `<div class="modal-card" style="text-align:center;"><div class="modal-icon">${r && r.valido ? '🎓' : '⚠️'}</div><h2>${e(x(U.verifTitulo))}</h2>
-      ${r && r.valido ? `<p class="lead"><b>✅ ${e(x(U.verifOk))}</b></p><p style="font-size:20px;font-weight:700;margin:8px 0;">${e(r.nome)}</p><p>${e(r.curso)}</p><p>${e(r.escola)} · ${e(new Date(r.emitido).toLocaleDateString((window.EA && EA.locale) || 'pt-BR'))}</p><p><b>${e(x(U.dipMedia, { m: r.media, c: r.conceito }))}</b></p><p class="ea-dica">${e(x(U.codigo))}: <code>${e(cod)}</code></p>` : `<p class="lead">${e(x(U.verifNao))}</p>`}
+      ${r && r.valido ? `<p class="lead"><b>✅ ${e(x(U.verifOk))}</b></p><p style="font-size:20px;font-weight:700;margin:8px 0;">${e(r.nome)}</p><p>${e(r.curso)}</p><p>${e(r.escola)} · ${e(new Date(r.emitido).toLocaleDateString((window.EA && EA.locale) || 'pt-BR'))}</p><p><b>${e(x(U.dipMedia, { m: r.media, c: r.conceito }))}</b></p><p class="ea-dica">${e(x(U.codigo))}: <code>${e(cod)}</code>${r.registro ? ` · ${e(x({ p: 'Registro', e: 'Record', s: 'Registro' }))} ${e(r.registro.numero)} · ${e(x({ p: 'Livro', e: 'Book', s: 'Libro' }))} ${e(r.registro.livro)} · ${e(x({ p: 'Folha', e: 'Page', s: 'Folio' }))} ${e(r.registro.folha)}` : ''}</p>` : `<p class="lead">${e(x(U.verifNao))}</p>`}
       <div class="ea-janela-bt" style="justify-content:center;"><button class="btn-primary" onclick="this.closest('.modal-overlay').remove()">${e(x(U.fechar))}</button></div></div>`;
     document.body.appendChild(f);
   }
@@ -381,7 +381,7 @@
       ${b.modulos.map((m) => `<table class="ap-tab"><caption>${e(m.nome)}</caption><tbody>
         ${m.aulas.map((a, i) => `<tr><td>${e(x(U.aula))} ${i + 1} · ${e(titulo(a.aula))} <span class="cinza">${a.canais.map((c) => CANAL[c] || '🎬').join(' ')}</span></td><td>${a.melhor != null ? `<b class="${a.melhor >= 70 ? 'ok' : 'baixo'}">${a.melhor}%</b>` : `<span class="cinza">${e(x(U.pend))}</span>`}</td><td class="cinza">${a.tentativas} ${e(x(U.tent))}${a.reforco ? ' · 🔁' : ''}</td></tr>`).join('')}
         <tr class="prova"><td>🏁 ${e(x(U.prova))}</td><td>${m.prova.melhor != null ? `<b class="${m.prova.aprovado ? 'ok' : 'baixo'}">${m.prova.melhor}%</b>` : `<span class="cinza">${e(x(U.pend))}</span>`}</td><td class="cinza">${m.prova.tentativas} ${e(x(U.tent))}</td></tr>
-      </tbody></table>`).join('')}`;
+      </tbody></table>${m.elegivel && window.EA_CERT && typeof CURRENT_CLASS !== 'undefined' && CURRENT_CLASS ? `<div class="ap-diploma ok mini" style="margin:-4px 0 14px;"><div class="ic">🎓</div><div class="tx"><b>${e(x(U.cursoConcl))}</b>${m.certificado ? `<small>${e(x(U.codigo))}: <code>${e(m.certificado.codigo)}</code></small>` : ''}</div><button class="btn-gold mini" onclick="EA_CERT.escola(${Number(CURRENT_CLASS.id)}, ${Number(s.id)}, '${m.id}')">${e(x(U.baixarDiploma))}</button></div>` : ''}`).join('')}`;
   };
   // relatórios: mapa de dúvidas
   const _rel = window.goToRelatorios;

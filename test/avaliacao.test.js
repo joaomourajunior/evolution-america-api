@@ -100,3 +100,20 @@ test('certificado por curso: IA Explorer concluído gera diploma próprio com c�
   const v = (await request(app).get('/api/certificados/' + m1.certificado.codigo)).body;
   assert.match(v.curso, /IA Explorer/);
 });
+
+test('certificado completo do curso: registro, período, destaques e verificação pública', async () => {
+  const r = await S(request(app).get('/api/students/certificado/m1'));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const c = r.body.certificado;
+  assert.match(c.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/); assert.match(c.registro.numero, /^\d{6}$/); assert.match(c.registro.livro, /^EA-\d{4}$/);
+  assert.equal(c.media, 93); assert.equal(c.conceito, 'A'); assert.equal(c.aulas.length, 4); assert.ok(c.prova.melhor >= 70);
+  assert.ok(c.aluno.matricula.startsWith('EA-')); assert.ok(c.inicio <= c.conclusao);
+  assert.equal(c.destaques.avaliacoes, 5); assert.ok(Array.isArray(c.destaques.canais));
+  // o número de registro não muda quando o certificado é aberto de novo
+  const c2 = (await S(request(app).get('/api/students/certificado/m1'))).body.certificado;
+  assert.deepEqual(c2.registro, c.registro);
+  const v = (await request(app).get('/api/certificados/' + c.codigo)).body;
+  assert.deepEqual(v.registro, c.registro);
+  // curso ainda não concluído não gera certificado
+  assert.equal((await S(request(app).get('/api/students/certificado/m2'))).status, 400);
+});
