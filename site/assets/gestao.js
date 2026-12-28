@@ -774,7 +774,7 @@ function sairPreviaDono(){
 /* ===================== VÍDEO DE CADA AULA ===================== */
 // Sugestões iniciais (português) encontradas no YouTube pelo tema de cada aula — o dono confere e troca quando quiser.
 const VIDEO_SUGESTAO = {
-  'm1-l1': 'R82J27tPxxA', 'm1-l2': 'xbez6jbJcC0', 'm1-l3': 'GSL03qvi1QE', 'm1-l4': 'DBd3bCZaRKE',
+  // IA Explorer (7 a 10 anos) fica sem sugestão automática: os vídeos encontrados eram de linguagem adulta; o dono escolhe vídeos infantis por nível
   'm2-l2': '1VDcke66TRE', 'm2-l3': 'oGIKFbjjvXE', 'm3-l1': 'BFsm1OKwkps', 'm3-l3': 'dwQqK2sqbDc',
   'm3-l4': 'E_RvDEfCiYc', 'm5-l1': 'PXChLtAsueU', 'm5-l4': 'DaZDKAax5_c', 'm6-l1': 'HnYiBomo4fA',
 };

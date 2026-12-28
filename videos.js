@@ -4,7 +4,7 @@ const express = require('express');
 const { getDb } = require('./db');
 const { requireOwner } = require('./owner');
 
-const AULA = /^m[1-6]-l[1-9]$/;
+const AULA = /^m[1-6]-l[1-9](@(facil|dificil))?$/; // @facil / @dificil = vídeo do nível (sem sufixo = intermediário)
 const LANGS = ['pt-BR', 'en', 'es'];
 // aceita os formatos comuns de link e guarda só o essencial
 function lerLink(url) {
