@@ -19,10 +19,8 @@ router.post('/login', async (req, res) => {
   const db = await getDb();
   const school = db.data.schools.find((s) => s.slug === schoolSlug);
   let found = null;
-  for (const c of (school ? school.classes : [])) {
-    const st = c.students.find((s) => s.username === String(username || '').trim());
-    if (st) { found = st; break; }
-  }
+  const nomeLogin = String(username || '').trim(), todos = school ? school.classes.flatMap((c) => c.students) : [];
+  found = todos.find((s) => s.username === nomeLogin) || (() => { const xs = todos.filter((s) => String(s.username).toLowerCase() === nomeLogin.toLowerCase()); return xs.length === 1 ? xs[0] : null; })();
   if (!S.confere(password, found && found.passwordHash)) {
     S.registraFalha(req, quem);
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });

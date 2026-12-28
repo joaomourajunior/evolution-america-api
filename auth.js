@@ -33,7 +33,9 @@ router.post('/login', async (req, res) => {
   if (S.bloqueado(req, schoolSlug + '/' + username)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   const db = await getDb();
   const school = findSchoolBySlug(db, schoolSlug);
-  const user = school && school.users.find((u) => u.username === String(username || '').trim());
+  // login sem diferença de maiúsculas/minúsculas (o celular costuma pôr a 1ª letra maiúscula)
+  const nomeLogin = String(username || '').trim();
+  const user = school && (school.users.find((u) => u.username === nomeLogin) || (() => { const xs = school.users.filter((u) => String(u.username).toLowerCase() === nomeLogin.toLowerCase()); return xs.length === 1 ? xs[0] : null; })());
   if (!S.confere(password, user && user.passwordHash)) {
     S.registraFalha(req, schoolSlug + '/' + username);
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });

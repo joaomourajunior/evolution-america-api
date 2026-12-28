@@ -44,7 +44,7 @@ router.post('/login', async (req, res) => {
   if (S.bloqueado(req, 'dono')) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
   const db = await getDb();
   const owner = db.data.owner;
-  const ok = owner && owner.username === String(username || '').trim();
+  const ok = owner && String(owner.username).toLowerCase() === String(username || '').trim().toLowerCase();
   if (!S.confere(password, ok ? owner.passwordHash : null)) {
     S.registraFalha(req, 'dono');
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });
