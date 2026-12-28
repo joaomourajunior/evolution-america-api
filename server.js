@@ -27,6 +27,7 @@ function createApp() {
   app.use(cors(origens.length ? { origin: origens } : {}));
   app.use(cabecalhos);
   app.use(middlewareIdioma); // mensagens em pt-BR, en ou es (cabeçalho X-Lang)
+  app.use('/api/owner/tlt-audio', require('./tlt-audio').dono); // antes do json geral: gravação pode passar de 2 MB
   app.use(express.json({ limit: '2mb' })); // limite maior por causa do upload de logo em base64
 
   app.get('/api/health', (req, res) => {
@@ -44,6 +45,7 @@ function createApp() {
     res.set('Cache-Control', 'public, max-age=604800, immutable');
     res.type(m[1]).send(Buffer.from(m[2], 'base64'));
   });
+  app.use('/api/tlt-audio', require('./tlt-audio').publico);
   app.use('/api/auth', authRoutes);
   app.use('/api/classes', classesRoutes);
   app.use('/api/schools', schoolsRoutes);

@@ -123,3 +123,17 @@ test('capa do curso: padrão, personalizada por idioma e volta ao padrão', asyn
   assert.equal(c.cover, 'assets/capas/ia-m1.webp?v=1');
   assert.equal((await D(request(app).put('/api/owner/catalog/ia-m1')).send({ covers: { es: 'data:text/html;base64,AAA=' } })).status, 400);
 });
+
+test('voz do dono no TLT: grava, lista, toca e apaga; só o dono grava', async () => {
+  const audio = 'data:audio/webm;codecs=opus;base64,' + Buffer.from('OggS-fake-audio').toString('base64');
+  assert.equal((await request(app).put('/api/owner/tlt-audio/equipe/boas-vindas/pt-BR').send({ audio })).status, 401);
+  const r = await D(request(app).put('/api/owner/tlt-audio/equipe/boas-vindas/pt-BR')).send({ audio });
+  assert.equal(r.status, 200);
+  assert.equal((await request(app).get('/api/tlt-audio')).body.audios['equipe/boas-vindas/pt-BR'], 1);
+  const play = await request(app).get('/api/tlt-audio/equipe/boas-vindas/pt-BR');
+  assert.equal(play.status, 200); assert.match(play.headers['content-type'], /audio\/webm/);
+  assert.equal((await D(request(app).put('/api/owner/tlt-audio/equipe/../pt-BR')).send({ audio })).status, 404);
+  assert.equal((await D(request(app).put('/api/owner/tlt-audio/equipe/x1/pt-BR')).send({ audio: 'data:text/html;base64,AAA=' })).status, 400);
+  await D(request(app).delete('/api/owner/tlt-audio/equipe/boas-vindas/pt-BR'));
+  assert.equal((await request(app).get('/api/tlt-audio/equipe/boas-vindas/pt-BR')).status, 404);
+});

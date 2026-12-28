@@ -41,6 +41,23 @@
     imprimir: { p: '🖨️ Imprimir / salvar PDF', e: '🖨️ Print / save PDF', s: '🖨️ Imprimir / guardar PDF' },
     previa: { p: 'Prévia: o tour ao vivo acontece dentro do ambiente da escola, quando o master ou a equipe abrem esta trilha.', e: 'Preview: the live tour runs inside the school workspace, when the master or the team open this track.', s: 'Vista previa: el tour en vivo ocurre dentro del entorno de la escuela, cuando el máster o el equipo abren esta ruta.' },
     semTela: { p: 'Esta parte não está liberada para o seu acesso, então pulei.', e: 'This part is not enabled for your access, so I skipped it.', s: 'Esta parte no está habilitada para tu acceso, así que la salté.' },
+    gravar: { p: '🎙️ Gravar minha voz', e: '🎙️ Record my voice', s: '🎙️ Grabar mi voz' },
+    regravar: { p: '🎙️ Regravar', e: '🎙️ Re-record', s: '🎙️ Volver a grabar' },
+    apagarVoz: { p: '🗑 Usar voz automática', e: '🗑 Use automatic voice', s: '🗑 Usar voz automática' },
+    comVoz: { p: '🎙️ Com a sua voz', e: '🎙️ In your voice', s: '🎙️ Con tu voz' },
+    vozTitulo: { p: 'Gravar a sua voz', e: 'Record your voice', s: 'Grabar tu voz' },
+    vozDica: { p: 'Leia o texto abaixo com calma. Até 3 minutos. Todos que abrirem esta estação neste idioma vão ouvir a sua voz.', e: 'Read the text below calmly. Up to 3 minutes. Everyone who opens this stop in this language will hear your voice.', s: 'Lee el texto de abajo con calma. Hasta 3 minutos. Todos los que abran esta estación en este idioma escucharán tu voz.' },
+    comecarGrav: { p: '⏺ Começar a gravar', e: '⏺ Start recording', s: '⏺ Empezar a grabar' },
+    pararGrav: { p: '⏹ Parar', e: '⏹ Stop', s: '⏹ Detener' },
+    salvarGrav: { p: '✅ Salvar gravação', e: '✅ Save recording', s: '✅ Guardar grabación' },
+    cancelar: { p: 'Cancelar', e: 'Cancel', s: 'Cancelar' },
+    semMic: { p: 'Não consegui usar o microfone. Libere o microfone para este site no navegador e tente de novo.', e: 'I couldn’t use the microphone. Allow the microphone for this site in the browser and try again.', s: 'No pude usar el micrófono. Permite el micrófono para este sitio en el navegador e inténtalo de nuevo.' },
+    salva: { p: 'Gravação salva! Agora o “Ouvir” usa a sua voz.', e: 'Recording saved! “Listen” now uses your voice.', s: '¡Grabación guardada! Ahora “Escuchar” usa tu voz.' },
+    removida: { p: 'Gravação removida. Voltou a voz automática.', e: 'Recording removed. Back to the automatic voice.', s: 'Grabación eliminada. Volvió la voz automática.' },
+    vozCard: { p: '🔊 Voz da narração', e: '🔊 Narration voice', s: '🔊 Voz de la narración' },
+    vozCardTx: { p: 'Escolha uma voz natural (masculina ou feminina) para o “Ouvir”.', e: 'Pick a natural voice (male or female) for “Listen”.', s: 'Elige una voz natural (masculina o femenina) para “Escuchar”.' },
+    vozCardDono: { p: 'Você também pode gravar a sua própria voz em cada estação (botão 🎙️). Estações gravadas neste idioma: {n} de {t}.', e: 'You can also record your own voice on each stop (🎙️ button). Stops recorded in this language: {n} of {t}.', s: 'También puedes grabar tu propia voz en cada estación (botón 🎙️). Estaciones grabadas en este idioma: {n} de {t}.' },
+    escolherVoz: { p: 'Escolher voz', e: 'Choose voice', s: 'Elegir voz' },
     nivel: { p: 'Nível', e: 'Level', s: 'Nivel' },
     niveis: [{ p: 'Aprendiz', e: 'Apprentice', s: 'Aprendiz' }, { p: 'Explorador', e: 'Explorer', s: 'Explorador' }, { p: 'Especialista', e: 'Specialist', s: 'Especialista' }, { p: 'Mestre da plataforma', e: 'Platform master', s: 'Maestro de la plataforma' }],
     enviar: { p: '📨 Enviar o TLT', e: '📨 Send the TLT', s: '📨 Enviar el TLT' },
@@ -240,7 +257,8 @@
 
   /* ---------------- estado ---------------- */
   const VISITOU = new Set();
-  let PROG = {};         // { dono:{done:[], score, certAt}, master:{...}, equipe:{...} }
+  let PROG = {};
+  let AUDIOS = {};      // { 'trilha/estacao/idioma': versão } — gravações com a voz do dono         // { dono:{done:[], score, certAt}, master:{...}, equipe:{...} }
   let ATUAL = null;      // trilha aberta
   const ctxAtual = () => (IS_OWNER ? 'owner' : 'school');
   const ehMaster = () => !IS_OWNER && CURRENT_USER && CURRENT_USER.role === 'admin';
@@ -252,6 +270,7 @@
   const pct = (k) => { const T0 = TRILHAS[k]; const r = reg(k); const tot = T0.est.length + 1; return Math.round(((T0.est.filter(s => r.done.includes(s.id)).length + (r.certAt ? 1 : 0)) / tot) * 100); };
 
   async function carrega() {
+    try { AUDIOS = (await apiFetch('/tlt-audio')).audios || {}; } catch (_) { AUDIOS = {}; }
     try { PROG = (await apiFetch(IS_OWNER ? '/owner/tlt' : '/auth/tlt')).tlt || {}; }
     catch (_) { try { PROG = JSON.parse(localStorage.getItem('ea-tlt') || '{}'); } catch (__) { PROG = {}; } }
   }
@@ -287,6 +306,7 @@
       </div>
       <h3 class="tlt-h3">${e(x(U.trilhas))}</h3>
       <div class="tlt-trilhas">${lista.map(cartaoTrilha).join('')}</div>
+      ${cartaoVoz()}
       ${(IS_OWNER || ehMaster()) ? painelEnviar() : ''}
       <div id="tlt-equipe-box"></div>`;
     if (ehMaster()) equipeNoTlt();
@@ -303,6 +323,12 @@
       </div>
       <span class="go">${e(p ? (p === 100 ? x(U.rever) : x(U.continuar)) : x(U.comecar))} →</span>
     </button>`;
+  }
+  function cartaoVoz() {
+    const tot = Object.values(TRILHAS).reduce((a, t) => a + t.est.length, 0);
+    const n = Object.keys(AUDIOS).filter((k) => k.endsWith('/' + L)).length;
+    return `<div class="tlt-enviar tlt-voz"><div><b>${e(x(U.vozCard))}</b><p>${e(x(U.vozCardTx))}${IS_OWNER ? ' ' + e(x(U.vozCardDono).replace('{n}', n).replace('{t}', tot)) : ''}</p></div>
+      <div class="bts"><button class="btn-ghost" onclick="EA_VOZ.abrir()">🔊 ${e(x(U.escolherVoz))}</button></div></div>`;
   }
   function painelEnviar() {
     const alvo = IS_OWNER ? 'master' : 'equipe';
@@ -369,6 +395,9 @@
           <div class="bts">
             ${s.tour && !previa ? `<button class="btn-gold" onclick="TLT.tour('${k}', ${i})">${e(x(U.mostrar))}</button>` : ''}
             <button class="btn-ghost tlt-ouvir" onclick="TLT.ouvir(this, '${k}', ${i})">${e(x(U.ouvir))}</button>
+            ${IS_OWNER ? `<button class="btn-ghost" onclick="TLT.gravar('${k}', ${i})">${e(AUDIOS[k + '/' + s.id + '/' + L] ? x(U.regravar) : x(U.gravar))}</button>` : ''}
+            ${IS_OWNER && AUDIOS[k + '/' + s.id + '/' + L] ? `<button class="btn-ghost" onclick="TLT.apagarVoz('${k}', ${i})">${e(x(U.apagarVoz))}</button>` : ''}
+            ${AUDIOS[k + '/' + s.id + '/' + L] ? `<span class="ea-badge verde">${e(x(U.comVoz))}</span>` : ''}
           </div>
           ${s.missao ? `<div class="tlt-missao ${mFeita ? 'ok' : ''}"><div><span class="ic">${mFeita ? '✅' : '🎯'}</span><b>${e(x(U.missao))}:</b> ${e(x(s.missao.t))}</div>
             ${previa ? '' : `<div class="bts">${mFeita ? '' : `<button class="btn-ghost mini" onclick="TLT.fazer('${k}', ${i})">${e(x(U.fazer))}</button><button class="btn-primary mini" onclick="TLT.verifica('${k}', ${i}, this)">${e(x(U.verificar))}</button>`}</div>`}</div>` : ''}
@@ -531,19 +560,101 @@
 
   /* ---------------- voz ---------------- */
   let VOZ_BTN = null;
-  function pararVoz() { try { speechSynthesis.cancel(); } catch (_) {} if (VOZ_BTN) { VOZ_BTN.textContent = x(U.ouvir); VOZ_BTN = null; } }
+  function pararVoz() { try { speechSynthesis.cancel(); } catch (_) {} if (AUDIO_TOCANDO) { try { AUDIO_TOCANDO.pause(); } catch (_) {} AUDIO_TOCANDO = null; } if (VOZ_BTN) { VOZ_BTN.textContent = x(U.ouvir); VOZ_BTN = null; } }
+  let AUDIO_TOCANDO = null;
   function ouvir(btn, k, i) {
-    if (!('speechSynthesis' in window)) { showToast('🔇'); return; }
     if (VOZ_BTN === btn) { pararVoz(); return; }
     pararVoz();
     const s = TRILHAS[k].est[i];
+    const ver = AUDIOS[k + '/' + s.id + '/' + L];
+    if (ver) {
+      const a = new Audio(API_BASE_URL + '/tlt-audio/' + k + '/' + s.id + '/' + L + '?v=' + ver);
+      AUDIO_TOCANDO = a; VOZ_BTN = btn; btn.textContent = x(U.parar);
+      a.onended = () => { if (VOZ_BTN === btn) { btn.textContent = x(U.ouvir); VOZ_BTN = null; } AUDIO_TOCANDO = null; };
+      a.play().catch(() => { showToast('🔇'); pararVoz(); });
+      return;
+    }
+    if (!('speechSynthesis' in window)) { showToast('🔇'); return; }
     const u = new SpeechSynthesisUtterance(x(s.t) + '. ' + x(s.h) + (s.missao ? ' ' + x(U.missao) + ': ' + x(s.missao.t) : ''));
-    u.lang = (window.EA && EA.voz) || 'pt-BR'; u.rate = 1;
-    const v = speechSynthesis.getVoices().find(vv => vv.lang && vv.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
-    if (v) u.voice = v;
+    u.lang = (window.EA && EA.voz) || 'pt-BR';
+    u.rate = window.EA_VOZ ? EA_VOZ.velocidade() : 1;
+    const v = window.EA_VOZ ? EA_VOZ.escolhida() : null;
+    if (v) { try { u.voice = v; } catch (_) {} }
     u.onend = () => { if (VOZ_BTN === btn) { btn.textContent = x(U.ouvir); VOZ_BTN = null; } };
     VOZ_BTN = btn; btn.textContent = x(U.parar);
     speechSynthesis.speak(u);
+  }
+
+  /* ---------------- gravar a voz do dono ---------------- */
+  function tipoGravacao() {
+    const ops = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    return (window.MediaRecorder && ops.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t))) || '';
+  }
+  function gravar(k, i) {
+    pararVoz();
+    const s = TRILHAS[k].est[i];
+    const texto = x(s.t) + '. ' + x(s.h) + (s.missao ? ' ' + x(U.missao) + ': ' + x(s.missao.t) : '');
+    gravador({ t: k, e: s.id, texto, max: 180000, ok: (v) => { AUDIOS[k + '/' + s.id + '/' + L] = v; abreTrilha(k, i); } });
+  }
+  // gravador genérico (TLT e aulas): mostra o texto para ler, grava, deixa ouvir e salva
+  function gravador({ t, e: est, texto, max, ok, dica }) {
+    const s = { id: est };
+    const k = t;
+    const MAX = max || 180000, MAXTXT = fmtMax(MAX);
+    const fundo = document.createElement('div');
+    fundo.className = 'modal-overlay active ea-janela'; fundo.setAttribute('data-notr', '');
+    fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
+      <div class="modal-icon">🎙️</div><h2 style="margin-bottom:6px;">${e(x(U.vozTitulo))}</h2>
+      <p class="lead">${e(dica || x(U.vozDica))}</p>
+      <div class="tlt-ponto">${e(texto)}</div>
+      <div class="tlt-grav"><span class="bola"></span><span class="tempo">0:00 / ${MAXTXT}</span></div>
+      <audio controls class="tlt-prev" hidden></audio>
+      <div class="ea-janela-bt">
+        <button type="button" class="btn-ghost" data-a="x">${e(x(U.cancelar))}</button>
+        <button type="button" class="btn-primary" data-a="rec">${e(x(U.comecarGrav))}</button>
+        <button type="button" class="btn-primary" data-a="salvar" hidden>${e(x(U.salvarGrav))}</button>
+      </div></div>`;
+    document.body.appendChild(fundo);
+    let rec = null, partes = [], stream = null, inicio = 0, relogio = null, blob = null;
+    const bRec = fundo.querySelector('[data-a="rec"]'), bSalvar = fundo.querySelector('[data-a="salvar"]'), prev = fundo.querySelector('.tlt-prev'), tempo = fundo.querySelector('.tempo'), caixa = fundo.querySelector('.tlt-grav');
+    const fmt = (ms) => { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const soltar = () => { if (relogio) clearInterval(relogio); if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; };
+    const fechar = () => { try { if (rec && rec.state === 'recording') rec.stop(); } catch (_) {} soltar(); fundo.remove(); };
+    fundo.querySelector('[data-a="x"]').onclick = fechar;
+    bRec.onclick = async () => {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (_) { showToast('🎙️ ' + x(U.semMic)); return; }
+      const tipo = tipoGravacao();
+      try { rec = tipo ? new MediaRecorder(stream, { mimeType: tipo, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream); }
+      catch (_) { rec = new MediaRecorder(stream); }
+      partes = []; blob = null; prev.hidden = true; bSalvar.hidden = true;
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) partes.push(ev.data); };
+      rec.onstop = () => {
+        soltar(); caixa.classList.remove('on');
+        blob = new Blob(partes, { type: (rec.mimeType || tipo || 'audio/webm').split(';')[0] });
+        prev.src = URL.createObjectURL(blob); prev.hidden = false; bSalvar.hidden = false;
+        bRec.textContent = x(U.regravar); bRec.className = 'btn-ghost';
+      };
+      rec.start(1000); inicio = Date.now(); caixa.classList.add('on'); bRec.textContent = x(U.pararGrav); bRec.className = 'btn-primary';
+      relogio = setInterval(() => { const d = Date.now() - inicio; tempo.textContent = fmt(d) + ' / ' + MAXTXT; if (d >= MAX && rec.state === 'recording') rec.stop(); }, 250);
+    };
+    bSalvar.onclick = async () => {
+      if (!blob) return;
+      bSalvar.disabled = true;
+      try {
+        const dataUrl = await new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(blob); });
+        const d = await apiFetch('/owner/tlt-audio/' + k + '/' + s.id + '/' + L, { method: 'PUT', body: JSON.stringify({ audio: dataUrl }) });
+        AUDIOS[k + '/' + s.id + '/' + L] = d.v;
+        fechar(); showToast('✅ ' + x(U.salva)); if (ok) ok(d.v);
+      } catch (err) { bSalvar.disabled = false; showToast('⚠️ ' + (err.message || '')); }
+    };
+  }
+  function fmtMax(ms) { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  async function apagarVoz(k, i) {
+    const s = TRILHAS[k].est[i];
+    try { await apiFetch('/owner/tlt-audio/' + k + '/' + s.id + '/' + L, { method: 'DELETE' }); delete AUDIOS[k + '/' + s.id + '/' + L]; showToast('🗑 ' + x(U.removida)); abreTrilha(k, i); }
+    catch (err) { showToast('⚠️ ' + (err.message || '')); }
   }
 
   /* ---------------- quiz e certificado ---------------- */
@@ -647,7 +758,7 @@
 
   window.goToTlt = goToTlt;
   window.TLT = {
-    abre: (k) => goToTlt(k), inicio: () => goToTlt(), foco: (k, i) => abreTrilha(k, i), tour, concluir, verifica, fazer, ouvir, quiz, corrige, cert, guia, copiaConvite,
+    abre: (k) => goToTlt(k), inicio: () => goToTlt(), foco: (k, i) => abreTrilha(k, i), tour, concluir, verifica, fazer, ouvir, gravar, gravador, apagarVoz, quiz, corrige, cert, guia, copiaConvite,
     _trilhas: TRILHAS,
   };
 })();

@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=10">
+<link rel="stylesheet" href="assets/estilo.css?v=13">
 </head>
 <body>
 
@@ -879,8 +879,9 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <script src="assets/i18n.js?v=5"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=7"></script>
-<script src="assets/gestao.js?v=5"></script>
-<script src="assets/tlt.js?v=1"></script>
+<script src="assets/gestao.js?v=6"></script>
+<script src="assets/voz.js?v=3"></script>
+<script src="assets/tlt.js?v=4"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
 </body>
 </html>

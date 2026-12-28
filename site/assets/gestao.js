@@ -601,8 +601,15 @@ renderCurrentModuleBox = function(modules){
 
 /* ===================== FOTO DO PERFIL (dono, escola e estudante) ===================== */
 function fotoEndpoint(){ return IS_OWNER ? '/owner/avatar' : (IS_STUDENT ? '/students/avatar' : '/auth/avatar'); }
+function fotoNaLateral(shell, url){
+  const dot = document.querySelector(shell + ' .sb-school .dot'); if (!dot) return;
+  if (url) { dot.classList.add('ea-dot-foto'); dot.style.backgroundImage = `url("${url}")`; }
+  else { dot.classList.remove('ea-dot-foto'); dot.style.backgroundImage = ''; }
+}
 function mostraFoto(url){
-  const sel = IS_OWNER ? '#view-owner-shell .avatar-pill .av' : (IS_STUDENT ? '#view-student-shell .avatar-pill .av' : '#app-shell .avatar-pill .av');
+  const shell = IS_OWNER ? '#view-owner-shell' : (IS_STUDENT ? '#view-student-shell' : '#app-shell');
+  fotoNaLateral(shell, url);
+  const sel = shell + ' .avatar-pill .av';
   const av = document.querySelector(sel); if (!av) return;
   if (url) { av.style.backgroundImage = `url("${url}")`; av.classList.add('foto'); }
   else { av.style.backgroundImage = ''; av.classList.remove('foto'); }
@@ -672,7 +679,7 @@ document.querySelectorAll('.avatar-pill').forEach((p) => {
   const _lp = loadStudentProfile;
   loadStudentProfile = async function(){ const r = await _lp.apply(this, arguments); FOTO_ATUAL = (CURRENT_STUDENT && CURRENT_STUDENT.avatar) || null; mostraFoto(FOTO_ATUAL); return r; };
   const _out = doLogout;
-  doLogout = function(){ FOTO_ATUAL = null; goToOwnerSchools._foto = false; ['#app-shell', '#view-owner-shell', '#view-student-shell'].forEach(s => { const av = document.querySelector(s + ' .avatar-pill .av'); if (av) { av.style.backgroundImage = ''; av.classList.remove('foto'); } }); return _out.apply(this, arguments); };
+  doLogout = function(){ FOTO_ATUAL = null; goToOwnerSchools._foto = false; ['#app-shell', '#view-owner-shell', '#view-student-shell'].forEach(s => { const av = document.querySelector(s + ' .avatar-pill .av'); if (av) { av.style.backgroundImage = ''; av.classList.remove('foto'); } fotoNaLateral(s, null); }); return _out.apply(this, arguments); };
 })();
 
 
@@ -693,6 +700,8 @@ function verConteudoCurso(id, mods){
   const tu = document.getElementById('topbar-user'), av = document.querySelector('#app-shell .avatar-pill .av');
   PREVIA_DONO.topo = [tu.textContent, av.textContent, av.style.backgroundImage];
   tu.textContent = 'owner.master'; av.textContent = '👑'; av.style.backgroundImage = '';
+  if (FOTO_ATUAL) { av.style.backgroundImage = `url("${FOTO_ATUAL}")`; av.classList.add('foto'); }
+  fotoNaLateral('#app-shell', FOTO_ATUAL);
   document.querySelectorAll('#app-shell .sb-item').forEach(b => { if (b.dataset.nav !== 'hub') { b.dataset.antes = b.style.display; b.style.display = 'none'; } });
   document.getElementById('view-owner-shell').classList.remove('active');
   document.getElementById('app-shell').classList.add('active');
@@ -711,6 +720,7 @@ function sairPreviaDono(){
   document.querySelectorAll('#app-shell .sb-item').forEach(b => { if (b.dataset.nav !== 'hub') b.style.display = b.dataset.antes || ''; });
   const tu = document.getElementById('topbar-user'), av = document.querySelector('#app-shell .avatar-pill .av');
   [tu.textContent, av.textContent, av.style.backgroundImage] = PREVIA_DONO.topo || ['', '', ''];
+  av.classList.toggle('foto', !!av.style.backgroundImage); fotoNaLateral('#app-shell', null);
   CURRENT_USER = PREVIA_DONO.user; CURRENT_SCHOOL = PREVIA_DONO.school; PREVIA_DONO = null;
   pararLeitura();
   document.getElementById('app-shell').classList.remove('active');
