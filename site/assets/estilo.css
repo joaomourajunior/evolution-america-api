@@ -1282,3 +1282,9 @@ html[data-tema="claro"] .ap-tab .ok{ color:#1f7a52; }
   .ea-cartaz-rodape .acoes .btn-primary.mini, .ea-cartaz-rodape .acoes .btn-ghost.mini{ font-size:12.5px; padding:9px 6px; white-space:normal; line-height:1.2; }
   .ea-cartaz-rodape .ea-switch{ font-size:12px; }
 }
+/* cartão do texto translúcido: mostra a cena e as pessoas sem perder a leitura */
+.ea-capa-modelo .cm-cartao{ background:linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,.62)); -webkit-backdrop-filter:blur(2.5px) saturate(1.15); backdrop-filter:blur(2.5px) saturate(1.15); border:1px solid rgba(255,255,255,.55); border-bottom:3px solid #d4af37; box-shadow:0 8px 22px -10px rgba(0,0,0,.45); bottom:4%; }
+.ea-capa-modelo .cm-cartao b{ color:#0d2228; text-shadow:0 0 6px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,1); }
+.ea-capa-modelo .cm-cartao p{ color:#10272d; font-weight:600; text-shadow:0 0 5px rgba(255,255,255,1), 0 0 2px rgba(255,255,255,1); }
+.ea-capa-modelo .cm-idade{ box-shadow:0 2px 6px rgba(0,0,0,.25); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .ea-capa-modelo .cm-cartao{ background:rgba(255,255,255,.78); } }
