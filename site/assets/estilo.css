@@ -1480,3 +1480,5 @@ html:not([data-tema="claro"]) .sb-brand-escola.logo-escura .sb-escola-img{ filte
 .sb-brand .sb-escola-img{ max-height:96px; }
 .es-guia summary{ cursor:pointer; font-weight:800; font-size:15px; } .es-guia ol{ margin:10px 0 0; padding-left:22px; line-height:1.6; font-size:14px; } .es-guia li{ margin-bottom:4px; }
 .sb-ambiente{ display:block; font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold-2,#b8901f); margin-top:-2px; }
+.ea-vozes{ max-height:46vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px; }
+.ea-voz-breve{ font-size:11.5px; font-weight:700; color:var(--ink-400,#8a9); padding:0 6px; white-space:nowrap; }

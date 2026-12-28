@@ -5,13 +5,16 @@
 'use strict';
 (function () {
   const L = (window.EA && EA.lang) || 'pt-BR';
-  const VER = '2';
+  const VER = '3';
   const U = {
     titulo: { 'pt-BR': 'Voz da narração', en: 'Narration voice', es: 'Voz de la narración' },
-    texto: { 'pt-BR': 'Vozes naturais, com som humano, em todas as aulas e no TLT Fácil. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: 'Natural, human-sounding voices in every lesson and in TLT Easy. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: 'Voces naturales, con sonido humano, en todas las clases y en el TLT Fácil. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
+    texto: { 'pt-BR': '6 vozes femininas e 6 masculinas, naturais, com som humano. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: '6 female and 6 male natural, human-sounding voices. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: '6 voces femeninas y 6 masculinas, naturales, con sonido humano. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
     feminina: { 'pt-BR': 'Voz feminina', en: 'Female voice', es: 'Voz femenina' },
     masculina: { 'pt-BR': 'Voz masculina', en: 'Male voice', es: 'Voz masculina' },
     natural: { 'pt-BR': 'Natural · som humano', en: 'Natural · human sound', es: 'Natural · sonido humano' },
+    todas: { 'pt-BR': '✓ Natural · já narra todas as aulas', en: '✓ Natural · narrates every lesson', es: '✓ Natural · ya narra todas las clases' },
+    soAmostra: { 'pt-BR': 'Natural · ouça a amostra', en: 'Natural · listen to the sample', es: 'Natural · escucha la muestra' },
+    breve: { 'pt-BR': 'em breve', en: 'soon', es: 'pronto' },
     usar: { 'pt-BR': 'Usar', en: 'Use', es: 'Usar' },
     usando: { 'pt-BR': '✓ Em uso', en: '✓ In use', es: '✓ En uso' },
     vel: { 'pt-BR': 'Velocidade', en: 'Speed', es: 'Velocidad' },
@@ -20,13 +23,18 @@
   };
   const x = (o) => o[L] || o['pt-BR'];
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GENEROS = ['feminina', 'masculina'];
-  function genero() { let g = null; try { g = localStorage.getItem('ea-voz-genero'); } catch (_) {} return GENEROS.includes(g) ? g : 'feminina'; }
+  // 6 vozes femininas e 6 masculinas por idioma; a pasta "feminina"/"masculina" é a voz 1 de cada
+  const VOZES = ['feminina', 'f2', 'f3', 'f4', 'f5', 'f6', 'masculina', 'm2', 'm3', 'm4', 'm5', 'm6'];
+  const ehF = (v) => v === 'feminina' || /^f/.test(v);
+  const curta = (v) => (v === 'feminina' ? 'f' : v === 'masculina' ? 'm' : v);
+  const nomeVoz = (v) => { const n = v === 'feminina' || v === 'masculina' ? 1 : +v.slice(1); return (ehF(v) ? x(U.feminina) : x(U.masculina)) + ' ' + n; };
+  function genero() { let g = null; try { g = localStorage.getItem('ea-voz-genero'); } catch (_) {} return VOZES.includes(g) ? g : 'feminina'; }
+  const temAulas = (v) => !!(LISTA && [...LISTA].some((c) => c.startsWith(L + '/' + v + '/') && !c.endsWith('amostra.mp3')));
   function velocidade() { let r = 1; try { r = parseFloat(localStorage.getItem('ea-voz-vel')) || 1; } catch (_) {} return Math.min(1.2, Math.max(0.8, r)); }
   const base = (g) => 'audio/neural/' + L + '/' + (g || genero()) + '/';
   const url = {
     aula: (key, g) => base(g) + key + '.mp3?v=' + VER,
-    amostra: (g) => base(g) + 'amostra.mp3?v=' + VER,
+    amostra: (g) => 'audio/neural/amostras/' + L + '-' + curta(g) + '.mp3?v=' + VER,
     tlt: (k, id, g) => 'audio/neural/tlt/' + L + '/' + (g || genero()) + '/' + k + '__' + id + '.mp3?v=' + VER,
   };
   // lista do que já está gravado (audio/neural/lista.json): se a voz escolhida ainda não tiver
@@ -37,8 +45,8 @@
     return fetch('audio/neural/lista.json?v=' + Date.now().toString().slice(0, -5), { cache: 'no-store' }).then((r) => r.json()).then((j) => (LISTA = new Set(j.arquivos || []))).catch(() => (LISTA = null, new Set()));
   }
   function escolheJa(l, caminho) { // caminho sem o gênero: ex. 'pt-BR/{g}/m1-l1.mp3'
-    const pref = genero(), outra = pref === 'feminina' ? 'masculina' : 'feminina';
-    for (const g of [pref, outra]) { const c = caminho.replace('{g}', g); if (l.has(c)) return 'audio/neural/' + c + '?v=' + VER; }
+    const pref = genero(), mesma = ehF(pref) ? 'feminina' : 'masculina', outra = ehF(pref) ? 'masculina' : 'feminina';
+    for (const g of [pref, mesma, outra]) { const c = caminho.replace('{g}', g); if (l.has(c)) return 'audio/neural/' + c + '?v=' + VER; }
     return null;
   }
   const cAula = (key) => L + '/{g}/' + key + '.mp3', cTlt = (k, id) => 'tlt/' + L + '/{g}/' + k + '__' + id + '.mp3';
@@ -62,10 +70,10 @@
       fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
         <div class="modal-icon">🔊</div><h2 style="margin-bottom:8px;">${e(x(U.titulo))}</h2>
         <p class="lead">${e(x(U.texto))}</p>
-        <div class="ea-vozes">${GENEROS.map((g) => `<div class="ea-voz ${atual === g ? 'on' : ''}">
+        <div class="ea-vozes">${VOZES.map((g) => { const ok = temAulas(g); return `<div class="ea-voz ${atual === g ? 'on' : ''}">
             <button type="button" class="btn-ghost mini" data-t="${g}" aria-label="▶">▶</button>
-            <div class="tx"><b>${g === 'feminina' ? '👩 ' : '👨 '}${e(x(U[g]))}</b><small>${e(x(U.natural))} ✨</small></div>
-            <button type="button" class="${atual === g ? 'btn-ghost' : 'btn-primary'} mini" data-u="${g}">${e(atual === g ? x(U.usando) : x(U.usar))}</button></div>`).join('')}</div>
+            <div class="tx"><b>${ehF(g) ? '👩 ' : '👨 '}${e(nomeVoz(g))}</b><small>${e(ok ? x(U.todas) : x(U.soAmostra))}</small></div>
+            ${ok ? `<button type="button" class="${atual === g ? 'btn-ghost' : 'btn-primary'} mini" data-u="${g}">${e(atual === g ? x(U.usando) : x(U.usar))}</button>` : `<span class="ea-voz-breve">${e(x(U.breve))}</span>`}</div>`; }).join('')}</div>
         <div class="field" style="margin-top:14px;"><label>${e(x(U.vel))}: <span class="ea-vel-n">${velocidade().toFixed(2)}×</span></label><input type="range" min="0.8" max="1.2" step="0.05" value="${velocidade()}" class="ea-vel"></div>
         <div class="ea-janela-bt"><button type="button" class="btn-primary" data-a="ok">${e(x(U.fechar))}</button></div></div>`;
       fundo.querySelector('[data-a="ok"]').onclick = fecha;
@@ -83,6 +91,7 @@
     fundo.addEventListener('click', (ev) => { if (ev.target === fundo) fecha(); });
     document.body.appendChild(fundo);
     montar();
+    carregaLista().then(() => { if (document.body.contains(fundo)) montar(); });
   }
 
   // nenhuma voz do aparelho (robótica) é usada em lugar nenhum
