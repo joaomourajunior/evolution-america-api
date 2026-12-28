@@ -48,6 +48,16 @@ function createApp() {
   app.use('/api/tlt-audio', require('./tlt-audio').publico);
   app.use('/api/videos', require('./videos').publico);
   app.use('/api/owner/videos', require('./videos').dono);
+  // conferência pública de certificado: /api/certificados/CODIGO
+  app.get('/api/certificados/:codigo', async (req, res) => {
+    const cod = String(req.params.codigo || '').toUpperCase().trim();
+    if (!/^[0-9A-F]{5}-[0-9A-F]{5}$/.test(cod)) return res.status(404).json({ error: 'Certificado não encontrado' });
+    const db = await require('./db').getDb();
+    for (const sc of db.data.schools) for (const c of sc.classes) for (const st of c.students) {
+      if (st.cert && st.cert.codigo === cod) return res.json({ valido: true, nome: st.name, escola: sc.name, media: st.cert.media, conceito: st.cert.conceito, emitido: st.cert.em, curso: 'Evolution America — Inteligência Artificial' });
+    }
+    res.status(404).json({ error: 'Certificado não encontrado' });
+  });
   app.use('/api/auth', authRoutes);
   app.use('/api/classes', classesRoutes);
   app.use('/api/schools', schoolsRoutes);

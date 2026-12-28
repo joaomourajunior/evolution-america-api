@@ -5,6 +5,7 @@ const { requireSchoolAuth, requirePermission } = require('./auth-middleware');
 const { txt, ehSenhaPublica } = require('./seguranca');
 const { MODULES, rotuloNivel } = require('./course-catalog');
 const CAT = require('./catalogo');
+const AV = require('./avaliacao');
 const moduloOk = (m) => MODULES.some((x) => x.id === m);
 const TOTAL_AULAS = MODULES.reduce((a, m) => a + m.lessonCount, 0);
 const PAGAMENTO = ['em_dia', 'atrasado', 'isento'];
@@ -23,6 +24,7 @@ function resumo(s, lang, disp) {
     completedLessons: feitas, totalLessons: total,
     paymentStatus: PAGAMENTO.includes(s.paymentStatus) ? s.paymentStatus : 'em_dia',
     certificateEligible: elegivel, certificateIssuedAt: s.certificateIssuedAt || null,
+    media: AV.boletim(s, disp && disp.length ? disp : MODULES.map((m) => m.id), lang).media, reforco: Object.values(s.cp || {}).some((r) => r.reforco), certCodigo: (s.cert || {}).codigo || null,
   };
 }
 
@@ -76,6 +78,7 @@ router.get('/:id/students/:studentId', async (req, res) => {
     className: klass.name,
     student: {
       ...resumo(s, req.lang, CAT.modulosDaEscola(req.db, req.school)),
+      boletim: AV.boletim(s, CAT.modulosDaEscola(req.db, req.school), req.lang),
       assessments: MODULES.map((m, i) => {
         const a = (s.assessments || {})[m.id];
         return { moduleId: m.id, levelLabel: rotuloNivel(m, req.lang), done: !!a, passed: !!(a && a.passed), score: a ? a.score : null, current: i === atual };

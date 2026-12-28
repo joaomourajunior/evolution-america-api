@@ -7,6 +7,7 @@ const S = require('./seguranca');
 const { MODULES, moduleIndex, lessonKeys, nextModuleId, rotuloNivel, faixaEtaria } = require('./course-catalog');
 const { quizPara } = require('./quiz-data');
 const CAT = require('./catalogo');
+const AV = require('./avaliacao');
 
 const router = express.Router();
 
@@ -201,6 +202,86 @@ router.put('/lang', requireStudentAuth, async (req, res) => {
   if (!['pt-BR', 'en', 'es'].includes(lang)) return res.status(400).json({ error: 'Dados inválidos' });
   req.student.lang = lang; await req.db.write();
   res.json({ ok: true });
+});
+
+// ===================== CHECKPOINTS, PROVAS E BOLETIM =====================
+const AULA_OK = /^m[1-6]-l[1-9]$/;
+const disp = (req) => CAT.modulosDaEscola(req.db, req.school);
+
+// POST /api/students/aula/:aula/canal { canal } — registra o canal usado; depois de um reforço, libera novas tentativas
+router.post('/aula/:aula/canal', requireStudentAuth, async (req, res) => {
+  const { aula } = req.params, canal = (req.body || {}).canal;
+  if (!AULA_OK.test(aula) || !['visual', 'audio', 'kin', 'video'].includes(canal)) return res.status(400).json({ error: 'Dados inválidos' });
+  const st = req.student;
+  st.canais = st.canais || {};
+  const lista = st.canais[aula] = st.canais[aula] || [];
+  if (!lista.includes(canal)) lista.push(canal);
+  AV.marcaDia(st);
+  const liberou = AV.revisou(st, aula) | AV.revisou(st, AV.chaveProva(aula.split('-')[0]));
+  await req.db.write();
+  res.json({ ok: true, novasTentativas: !!liberou });
+});
+
+function iniciar(req, res, chave, liberado) {
+  if (!liberado) return res.status(403).json({ error: 'Termine a etapa anterior para liberar esta avaliação.' });
+  const pode = AV.podeTentar(req.student, chave);
+  if (!pode.ok) return res.status(403).json({ error: pode.motivo === 'reforco' ? 'Reveja a aula em qualquer canal para liberar 3 novas tentativas.' : 'Você já usou as 3 tentativas deste ciclo.', code: pode.motivo === 'reforco' ? 'reforco' : 'limite' });
+  const t = AV.novaTentativa(req.student, chave, req.lang);
+  if (!t) return res.status(404).json({ error: 'Avaliação não encontrada' });
+  return t;
+}
+// GET /api/students/aula/:aula/checkpoint — perguntas (sem a resposta certa)
+router.get('/aula/:aula/checkpoint', requireStudentAuth, async (req, res) => {
+  const { aula } = req.params;
+  if (!AULA_OK.test(aula)) return res.status(404).json({ error: 'Aula não encontrada' });
+  const sit = AV.situacaoAula(req.student, aula, disp(req));
+  const t = iniciar(req, res, aula, sit === 'liberada' || sit === 'concluida'); if (!t || !t.chave) return;
+  await req.db.write(); res.json(t);
+});
+// POST /api/students/aula/:aula/checkpoint { respostas: [idx...] }
+router.post('/aula/:aula/checkpoint', requireStudentAuth, async (req, res) => {
+  const { aula } = req.params;
+  if (!AULA_OK.test(aula)) return res.status(404).json({ error: 'Aula não encontrada' });
+  const r = AV.corrigir(req.student, aula, (req.body || {}).respostas, req.lang, req.school);
+  if (r.erro) return res.status(400).json({ error: 'Respostas inválidas' });
+  if (r.aprovado) req.student.progress = { ...(req.student.progress || {}), [aula]: true };
+  await req.db.write();
+  res.json({ ...r, boletim: AV.boletim(req.student, disp(req), req.lang), modules: computeModuleStatus(req.student, req.lang, disp(req)) });
+});
+// GET /api/students/prova/:m — prova do módulo (10 perguntas das 4 aulas)
+router.get('/prova/:m', requireStudentAuth, async (req, res) => {
+  const { m } = req.params;
+  if (!MODULES.some((x) => x.id === m)) return res.status(404).json({ error: 'Avaliação não encontrada' });
+  const t = iniciar(req, res, AV.chaveProva(m), AV.provaLiberada(req.student, m, disp(req)) || !!(((req.student.cp || {})[AV.chaveProva(m)] || {}).aprovado)); if (!t || !t.chave) return;
+  await req.db.write(); res.json(t);
+});
+// POST /api/students/prova/:m { respostas }
+router.post('/prova/:m', requireStudentAuth, async (req, res) => {
+  const { m } = req.params;
+  if (!MODULES.some((x) => x.id === m)) return res.status(404).json({ error: 'Avaliação não encontrada' });
+  const st = req.student;
+  const r = AV.corrigir(st, AV.chaveProva(m), (req.body || {}).respostas, req.lang, req.school);
+  if (r.erro) return res.status(400).json({ error: 'Respostas inválidas' });
+  let avancou = null;
+  if (r.aprovado) {
+    st.assessments = st.assessments || {};
+    st.assessments[m] = { passed: true, score: r.melhor, attemptedAt: new Date().toISOString() };
+    if ((st.enrolledModule || 'm1') === m) {
+      const d = disp(req);
+      const prox = MODULES.slice(moduleIndex(m) + 1).map((x) => x.id).find((id) => d.includes(id));
+      if (prox) { st.enrolledModule = prox; avancou = prox; }
+    }
+  }
+  const b = AV.boletim(st, disp(req), req.lang);
+  const cert = AV.emitirCertificado(st, req.school, b);
+  await req.db.write();
+  res.json({ ...r, avancou, boletim: { ...b, certificado: cert || b.certificado }, modules: computeModuleStatus(st, req.lang, disp(req)) });
+});
+// GET /api/students/boletim — notas, média, conceito, medalhas, sequência e certificado
+router.get('/boletim', requireStudentAuth, async (req, res) => {
+  const b = AV.boletim(req.student, disp(req), req.lang);
+  if (b.elegivel && !req.student.cert) { AV.emitirCertificado(req.student, req.school, b); await req.db.write(); b.certificado = req.student.cert; }
+  res.json({ boletim: b, aluno: { nome: req.student.name }, escola: { nome: req.school.name } });
 });
 
 module.exports = router;

@@ -69,4 +69,22 @@ router.get('/search', async (req, res) => {
   res.json({ results });
 });
 
+// GET /api/reports/duvidas — mapa de dúvidas da escola: o que a turma mais erra e quem está em reforço
+router.get('/duvidas', async (req, res) => {
+  const AV = require('./avaliacao');
+  const lang = req.lang;
+  const turmaId = Number(req.query.turma) || null;
+  const erros = {}, porAula = {}; const reforco = [];
+  req.school.classes.filter((c) => !turmaId || c.id === turmaId).forEach((c) => c.students.forEach((st) => {
+    Object.entries(st.cp || {}).forEach(([chave, r]) => {
+      r.tentativas.forEach((t) => (t.erradas || []).forEach((q) => { erros[q] = (erros[q] || 0) + 1; const a = (AV.BANCO[q] || {}).aula; if (a) porAula[a] = (porAula[a] || 0) + 1; }));
+      if (r.reforco) reforco.push({ estudante: st.name, turma: c.name, chave });
+    });
+  }));
+  const LI = { 'pt-BR': 0, en: 1, es: 2 }[lang] || 0;
+  const perguntas = Object.entries(erros).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([q, n]) => { const b = AV.BANCO[q]; return b ? { aula: b.aula, canal: b.canal, pergunta: b.q[LI] || b.q[0], erros: n } : null; }).filter(Boolean);
+  const aulas = Object.entries(porAula).sort((a, b) => b[1] - a[1]).map(([aula, n]) => ({ aula, erros: n }));
+  res.json({ perguntas, aulas, reforco });
+});
+
 module.exports = router;

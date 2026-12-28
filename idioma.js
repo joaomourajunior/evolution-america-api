@@ -8,6 +8,10 @@ const LANGS = ['pt-BR', 'en', 'es'];
 
 // texto em português → [código, inglês, espanhol]
 const MSG = {
+  'Termine a etapa anterior para liberar esta avaliação.': ['locked', 'Finish the previous step to unlock this assessment.', 'Termina la etapa anterior para habilitar esta evaluación.'],
+  'Reveja a aula em qualquer canal para liberar 3 novas tentativas.': ['review_needed', 'Review the lesson in any channel to unlock 3 new attempts.', 'Repasa la clase en cualquier canal para habilitar 3 nuevos intentos.'],
+  'Você já usou as 3 tentativas deste ciclo.': ['attempts_used', 'You have used the 3 attempts for this round.', 'Ya usaste los 3 intentos de este ciclo.'],
+  'Certificado não encontrado': ['cert_not_found', 'Certificate not found', 'Certificado no encontrado'],
   'Link de vídeo inválido. Use um link do YouTube ou do Vimeo.': ['video_invalid', 'Invalid video link. Use a YouTube or Vimeo link.', 'Enlace de video no válido. Usa un enlace de YouTube o Vimeo.'],
   'Gravação muito longa. Grave até 10 minutos.': ['audio_too_long', 'Recording too long. Record up to 10 minutes.', 'Grabación demasiado larga. Graba hasta 10 minutos.'],
   'Gravação muito longa. Grave até 3 minutos.': ['audio_too_long', 'Recording too long. Record up to 3 minutes.', 'Grabación demasiado larga. Graba hasta 3 minutos.'],
