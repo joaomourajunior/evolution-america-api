@@ -48,7 +48,7 @@ router.post('/login', async (req, res) => {
   res.json({
     token: t,
     mustChangePassword: !!user.mustChangePassword,
-    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
+    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null, avatar: user.avatar || null },
     school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null, modules: CAT.modulosDaEscola(db, school) },
   });
 });
@@ -69,7 +69,7 @@ router.get('/me', async (req, res) => {
   if (user.active === false) return res.status(403).json({ error: 'Seu acesso foi pausado pela escola. Fale com a direção.' });
   res.json({
     mustChangePassword: !!user.mustChangePassword,
-    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null },
+    user: { id: user.id, username: user.username, name: user.name, role: user.role, permissions: effectivePermissions(user), lang: user.lang || null, avatar: user.avatar || null },
     school: { id: school.id, slug: school.slug, name: school.name, logoDataUrl: school.logoDataUrl || null, modules: CAT.modulosDaEscola(db, school) },
   });
 });
@@ -122,6 +122,21 @@ router.put('/change-password', async (req, res) => {
   user.mustChangePassword = false;
   await db.write();
   res.json({ ok: true });
+});
+
+// PUT /api/auth/avatar { avatar } — foto do perfil de quem está logado na escola
+router.put('/avatar', async (req, res) => {
+  const auth = req.header('authorization') || '';
+  const payload = token.verify(auth.startsWith('Bearer ') ? auth.slice(7) : null);
+  if (!payload) return res.status(401).json({ error: 'Não autenticado' });
+  const db = await getDb();
+  const school = db.data.schools.find((s) => s.id === payload.schoolId);
+  const user = school && school.users.find((u) => u.id === payload.userId);
+  if (!user) return res.status(401).json({ error: 'Sessão inválida' });
+  const v = (req.body || {}).avatar;
+  if (!S.fotoOk(v)) return res.status(400).json({ error: 'Imagem muito grande. Use um arquivo menor (até ~500KB).' });
+  user.avatar = v || null; await db.write();
+  res.json({ avatar: user.avatar });
 });
 
 // GET/PUT /api/auth/tlt — progresso do TLT Fácil de quem está logado (master ou funcionário)

@@ -562,3 +562,79 @@ renderCurrentModuleBox = function(modules){
   }
   _renderBoxOrig(modules);
 };
+
+/* ===================== FOTO DO PERFIL (dono, escola e estudante) ===================== */
+function fotoEndpoint(){ return IS_OWNER ? '/owner/avatar' : (IS_STUDENT ? '/students/avatar' : '/auth/avatar'); }
+function mostraFoto(url){
+  const sel = IS_OWNER ? '#view-owner-shell .avatar-pill .av' : (IS_STUDENT ? '#view-student-shell .avatar-pill .av' : '#app-shell .avatar-pill .av');
+  const av = document.querySelector(sel); if (!av) return;
+  if (url) { av.style.backgroundImage = `url("${url}")`; av.classList.add('foto'); }
+  else { av.style.backgroundImage = ''; av.classList.remove('foto'); }
+}
+// reduz no próprio aparelho: recorte quadrado no centro, 256 px, JPEG (fica leve e rápido)
+function reduzFoto(arquivo){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(arquivo); const img = new Image();
+    img.onload = () => {
+      const lado = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 256;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(T('Não consegui abrir esta imagem. Tente outra foto.'))); };
+    img.src = url;
+  });
+}
+let FOTO_ATUAL = null;
+function abrirFotoPerfil(){
+  const fundo = document.createElement('div');
+  fundo.className = 'modal-overlay active ea-janela';
+  fundo.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" style="text-align:center;">
+    <h2 style="margin-bottom:6px;">${esc(T('Foto do perfil'))}</h2>
+    <p class="lead">${esc(T('Escolha uma foto do celular ou do computador. Ela aparece no topo da tela.'))}</p>
+    <div class="ea-foto-prev" style="${FOTO_ATUAL ? `background-image:url('${FOTO_ATUAL}')` : ''}">${FOTO_ATUAL ? '' : '👤'}</div>
+    <input type="file" accept="image/*" hidden>
+    <div class="ea-janela-bt" style="justify-content:center;">
+      ${FOTO_ATUAL ? `<button type="button" class="btn-ghost" data-a="tirar">🗑 ${esc(T('Remover foto'))}</button>` : ''}
+      <button type="button" class="btn-ghost" data-a="fechar">${esc(T('Fechar'))}</button>
+      <button type="button" class="btn-primary" data-a="escolher">📷 ${esc(T('Escolher foto'))}</button>
+    </div></div>`;
+  const fim = () => fundo.remove();
+  fundo.addEventListener('click', (e) => { if (e.target === fundo) fim(); });
+  fundo.querySelector('[data-a="fechar"]').onclick = fim;
+  const inp = fundo.querySelector('input[type=file]');
+  fundo.querySelector('[data-a="escolher"]').onclick = () => inp.click();
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      const dataUrl = await reduzFoto(f);
+      await apiFetch(fotoEndpoint(), { method: 'PUT', body: JSON.stringify({ avatar: dataUrl }) });
+      FOTO_ATUAL = dataUrl; mostraFoto(dataUrl); fim(); showToast('✅ ' + T('Foto do perfil atualizada!'));
+    } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+  };
+  const tirar = fundo.querySelector('[data-a="tirar"]');
+  if (tirar) tirar.onclick = async () => {
+    try { await apiFetch(fotoEndpoint(), { method: 'PUT', body: JSON.stringify({ avatar: null }) }); FOTO_ATUAL = null; mostraFoto(null); fim(); showToast('🗑 ' + T('Foto removida.')); }
+    catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+  };
+  document.body.appendChild(fundo);
+}
+document.querySelectorAll('.avatar-pill').forEach((p) => {
+  p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.setAttribute('title', T('Foto do perfil'));
+  p.addEventListener('click', () => { if (AUTH_TOKEN && API_AVAILABLE) abrirFotoPerfil(); });
+  p.addEventListener('keydown', (e) => { if (e.key === 'Enter') p.click(); });
+});
+// carrega a foto de quem entrou
+(function(){
+  const _ap = applyUserPermissionsToUI;
+  applyUserPermissionsToUI = function(user){ _ap(user); FOTO_ATUAL = (user && user.avatar) || null; mostraFoto(FOTO_ATUAL); };
+  const _gs = goToOwnerSchools;
+  goToOwnerSchools = async function(){
+    const r = await _gs.apply(this, arguments);
+    if (!goToOwnerSchools._foto) { goToOwnerSchools._foto = true; try { FOTO_ATUAL = (await apiFetch('/owner/me')).user.avatar || null; mostraFoto(FOTO_ATUAL); } catch (_) {} }
+    return r;
+  };
+  const _lp = loadStudentProfile;
+  loadStudentProfile = async function(){ const r = await _lp.apply(this, arguments); FOTO_ATUAL = (CURRENT_STUDENT && CURRENT_STUDENT.avatar) || null; mostraFoto(FOTO_ATUAL); return r; };
+  const _out = doLogout;
+  doLogout = function(){ FOTO_ATUAL = null; goToOwnerSchools._foto = false; ['#app-shell', '#view-owner-shell', '#view-student-shell'].forEach(s => { const av = document.querySelector(s + ' .avatar-pill .av'); if (av) { av.style.backgroundImage = ''; av.classList.remove('foto'); } }); return _out.apply(this, arguments); };
+})();

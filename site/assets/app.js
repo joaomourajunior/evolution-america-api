@@ -172,7 +172,7 @@ function applyUserPermissionsToUI(user){
 
 function applySchoolLogo(logoDataUrl){
   const el = document.getElementById('sb-brand-logo');
-  if(el) el.src = logoDataUrl || 'assets/simbolo-icone.webp';
+  if(el) el.src = logoDataUrl || 'assets/simbolo-icone.webp?v=2';
 }
 
 function doLogout(){
@@ -768,7 +768,7 @@ function renderHub(){
       <div class="course-cover" style="${COURSE.coverColor ? `background:linear-gradient(135deg, ${COURSE.coverColor}33, rgba(6,49,61,.95));` : ''}">
         <span class="cover-tag" style="${COURSE.coverColor ? `background:${COURSE.coverColor};` : ''}">${COURSE.coverTag || 'Tecnologia'}</span>
         <button class="edit-cover" onclick="openCourseCoverEditor(event)">✏️ Editar capa</button>
-        <img class="cover-icon" src="${COURSE.coverImage || 'assets/simbolo-icone.webp'}" alt="">
+        <img class="cover-icon" src="${COURSE.coverImage || 'assets/simbolo-icone.webp?v=2'}" alt="">
       </div>
       <div class="course-body">
         <h3 id="hub-course-title">${COURSE.title}</h3>
@@ -876,7 +876,7 @@ function applyCourseCover(cover){
   });
   // se tiver imagem customizada, ela substitui o ícone padrão (é uma tag <img>, troca o src)
   document.querySelectorAll('.cover-icon').forEach(el => {
-    el.src = COURSE.coverImage || 'assets/simbolo-icone.webp';
+    el.src = COURSE.coverImage || 'assets/simbolo-icone.webp?v=2';
   });
 }
 
@@ -2119,7 +2119,7 @@ async function goToStudentDashboard(){
   document.getElementById('student-sb-school').textContent = CURRENT_SCHOOL.name;
   document.getElementById('student-topbar-name').textContent = CURRENT_STUDENT.name;
   const logo = document.getElementById('student-sb-logo');
-  if(logo) logo.src = (CURRENT_SCHOOL && CURRENT_SCHOOL.logoDataUrl) || 'assets/simbolo-icone.webp';
+  if(logo) logo.src = (CURRENT_SCHOOL && CURRENT_SCHOOL.logoDataUrl) || 'assets/simbolo-icone.webp?v=2';
   studentSetActiveNav('dashboard');
   studentShowView('student-view-dashboard');
   await loadStudentProfile();

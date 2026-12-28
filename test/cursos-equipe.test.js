@@ -93,3 +93,16 @@ test('estudante: nível não liberado aparece como não liberado', async () => {
   const st = Object.fromEntries(me.modules.map((m) => [m.id, m.status]));
   assert.equal(st.m1, 'nao_liberado'); assert.equal(st.m2, 'atual'); assert.equal(st.m3, 'nao_liberado');
 });
+
+test('foto do perfil: dono, escola e estudante; bloqueia arquivo que não é imagem', async () => {
+  const foto = 'data:image/jpeg;base64,' + Buffer.from('teste').toString('base64');
+  assert.equal((await D(request(app).put('/api/owner/avatar')).send({ avatar: foto })).status, 200);
+  assert.equal((await D(request(app).get('/api/owner/me'))).body.user.avatar, foto);
+  assert.equal((await D(request(app).put('/api/owner/avatar')).send({ avatar: 'data:text/html;base64,PHNjcmlwdD4=' })).status, 400);
+  const m = (await request(app).post('/api/auth/login').send({ schoolSlug: 'sunrise-academy', username: 'maria.dona', password: 'MariaNova2027' })).body;
+  assert.equal((await request(app).put('/api/auth/avatar').set('Authorization', 'Bearer ' + m.token).send({ avatar: foto })).status, 200);
+  const m2 = (await request(app).post('/api/auth/login').send({ schoolSlug: 'sunrise-academy', username: 'maria.dona', password: 'MariaNova2027' })).body;
+  assert.equal(m2.user.avatar, foto);
+  const st = (await request(app).post('/api/students/login').send({ schoolSlug: 'sunrise-academy', username: 'leo', password: 'leo12345' })).body;
+  assert.equal((await request(app).put('/api/students/avatar').set('Authorization', 'Bearer ' + st.token).send({ avatar: null })).status, 200);
+});

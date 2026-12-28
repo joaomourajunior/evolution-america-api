@@ -71,7 +71,7 @@ router.get('/me', requireStudentAuth, async (req, res) => {
     mustChangePassword: !!req.student.mustChangePassword,
     student: {
       id: req.student.id, name: req.student.name, username: req.student.username,
-      enrolledModule: req.student.enrolledModule, lang: req.student.lang || null,
+      enrolledModule: req.student.enrolledModule, lang: req.student.lang || null, avatar: req.student.avatar || null,
       overallPercent: totalLessons ? Math.round((totalDone / totalLessons) * 100) : 0,
     },
     school: { id: req.school.id, name: req.school.name, logoDataUrl: req.school.logoDataUrl || null, phone: req.school.phone || '' },
@@ -170,6 +170,14 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
     advanced, nextModule: advanced ? req.student.enrolledModule : null,
     modules: computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school)),
   });
+});
+
+// PUT /api/students/avatar { avatar } — foto do perfil do estudante
+router.put('/avatar', requireStudentAuth, async (req, res) => {
+  const v = (req.body || {}).avatar;
+  if (!S.fotoOk(v)) return res.status(400).json({ error: 'Imagem muito grande. Use um arquivo menor (até ~500KB).' });
+  req.student.avatar = v || null; await req.db.write();
+  res.json({ avatar: req.student.avatar });
 });
 
 // PUT /api/students/change-password { currentPassword, newPassword } — o estudante troca a própria senha

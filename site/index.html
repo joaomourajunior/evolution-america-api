@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=6">
+<link rel="stylesheet" href="assets/estilo.css?v=7">
 </head>
 <body>
 
@@ -313,7 +313,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <div id="app-shell" class="view">
   <aside class="sidebar">
     <div class="sb-brand">
-      <img id="sb-brand-logo" src="assets/simbolo-icone.webp" alt="Evolution America">
+      <img id="sb-brand-logo" src="assets/simbolo-icone.webp?v=2" alt="Evolution America">
       <div class="txt">
         <b class="gold-text">Evolution America</b>
         <small>Painel da Escola</small>
@@ -375,7 +375,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       <!-- ========== VIEW: CURSO ========== -->
       <section id="view-course" class="subview" style="display:none;">
         <div class="course-hero">
-          <div class="cover-lg"><img src="assets/simbolo.webp" alt=""></div>
+          <div class="cover-lg"><img src="assets/simbolo.webp?v=2" alt=""></div>
           <div class="info">
             <div class="tag" id="course-tag">Trilha completa · IA</div>
             <h1 id="course-title">Trilha Evolution America de Inteligência Artificial</h1>
@@ -617,7 +617,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <div id="view-owner-shell" class="view">
   <aside class="sidebar">
     <div class="sb-brand">
-      <img src="assets/simbolo-icone.webp" alt="Evolution America">
+      <img src="assets/simbolo-icone.webp?v=2" alt="Evolution America">
       <div class="txt">
         <b class="gold-text">Evolution America</b>
         <small>Painel Evolution</small>
@@ -769,7 +769,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <div id="view-student-shell" class="view">
   <aside class="sidebar">
     <div class="sb-brand">
-      <img id="student-sb-logo" src="assets/simbolo-icone.webp" alt="Evolution America">
+      <img id="student-sb-logo" src="assets/simbolo-icone.webp?v=2" alt="Evolution America">
       <div class="txt">
         <b class="gold-text">Evolution America</b>
         <small>Área do Estudante</small>
@@ -875,11 +875,11 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=6"></script>
+<script src="assets/textos.js?v=7"></script>
 <script src="assets/i18n.js?v=4"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=7"></script>
-<script src="assets/gestao.js?v=2"></script>
+<script src="assets/gestao.js?v=3"></script>
 <script src="assets/tlt.js?v=1"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
 </body>

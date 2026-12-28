@@ -787,8 +787,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- marca d'água: só o símbolo, nas páginas internas ---------- */
 #app-shell.active::after, #view-owner-shell.active::after, #view-student-shell.active::after{
   content:""; position:fixed; z-index:0; pointer-events:none;
-  right:-4vw; bottom:-6vh; width:min(520px, 62vw); aspect-ratio: 900/709;
-  background: url("simbolo.webp") center/contain no-repeat;
+  right:-4vw; bottom:-6vh; width:min(520px, 62vw); aspect-ratio: 900/760;
+  background: url("simbolo.webp?v=2") center/contain no-repeat;
   opacity:.06; mix-blend-mode: screen;
 }
 .main-col, .sidebar{ position:relative; z-index:1; }
@@ -1088,3 +1088,15 @@ html[data-tema="claro"] .tlt-spot{ box-shadow: 0 0 0 9999px rgba(16,38,44,.45), 
 html[data-tema="claro"] .toast{ background:#12262d; color:#fff; border-color: rgba(212,175,55,.35); }
 .lesson-row .meta{ flex-wrap:wrap; row-gap:6px; }
 .lesson-row .lesson-info{ min-width:0; }
+
+/* logo da barra lateral maior (símbolo recortado, sem fundo) */
+.sb-brand img{ width:64px !important; height:auto; }
+.sb-brand{ gap:12px; }
+html[data-tema="claro"] .sb-brand img{ filter: drop-shadow(0 6px 12px rgba(16,38,44,.25)); }
+
+/* foto do perfil (toque no círculo do topo) */
+.avatar-pill{ cursor:pointer; }
+.avatar-pill .av{ position:relative; overflow:hidden; background-size:cover; background-position:center; }
+.avatar-pill .av.foto{ color:transparent; font-size:0; }
+.avatar-pill:hover .av::after{ content:"📷"; position:absolute; inset:0; display:grid; place-items:center; font-size:13px; background:rgba(0,0,0,.45); color:#fff; }
+.ea-foto-prev{ width:120px; height:120px; border-radius:50%; margin:6px auto 14px; background:var(--petrol-900) center/cover no-repeat; border:2px solid var(--gold-2); display:grid; place-items:center; font-size:40px; }

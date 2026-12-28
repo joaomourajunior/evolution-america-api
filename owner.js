@@ -52,7 +52,7 @@ router.post('/login', async (req, res) => {
   S.limpaFalhas(req, 'dono');
   const t = tokenLib.sign({ owner: true, username: owner.username }, 1000 * 60 * 60 * 12); // sessão do dono: 12 h
   await logVisit(db, { acao: 'login', detalhe: 'Login do dono na plataforma' });
-  res.json({ token: t, mustChangePassword: !!owner.mustChangePassword, user: { username: owner.username, role: 'owner' } });
+  res.json({ token: t, mustChangePassword: !!owner.mustChangePassword, user: { username: owner.username, role: 'owner', avatar: owner.avatar || null } });
 });
 
 // GET /api/owner/schools — lista todas as escolas (a escola nunca é notificada)
@@ -385,6 +385,15 @@ router.put('/schools/:id/users/:userId/role', requireOwner, async (req, res) => 
   await db.write();
   await logVisit(db, { acao: 'nivel_de_acesso', escolaId: school.id, escolaNome: school.name, detalhe: 'Nível de "' + user.username + '" agora é ' + role });
   res.json({ user: { id: user.id, username: user.username, role: user.role } });
+});
+
+// ===================== FOTO DO PERFIL DO DONO =====================
+router.get('/me', requireOwner, async (req, res) => res.json({ user: { username: req.db.data.owner.username, role: 'owner', avatar: req.db.data.owner.avatar || null } }));
+router.put('/avatar', requireOwner, async (req, res) => {
+  const v = (req.body || {}).avatar;
+  if (!S.fotoOk(v)) return res.status(400).json({ error: 'Imagem muito grande. Use um arquivo menor (até ~500KB).' });
+  req.db.data.owner.avatar = v || null; await req.db.write();
+  res.json({ avatar: req.db.data.owner.avatar });
 });
 
 // ===================== TLT FÁCIL DO DONO =====================

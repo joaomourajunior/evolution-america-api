@@ -44,4 +44,7 @@ function cabecalhos(req, res, next) {
   next();
 }
 
-module.exports = { PRODUCAO, SENHAS_PUBLICAS, ehSenhaPublica, hashEhPublico, senhaForte, txt, bloqueado, registraFalha, limpaFalhas, confere, cabecalhos };
+// foto de perfil: imagem pequena (o site já reduz para 256 px antes de enviar)
+function fotoOk(v) { return v === null || v === '' || (typeof v === 'string' && v.length <= 200000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)); }
+
+module.exports = { fotoOk, PRODUCAO, SENHAS_PUBLICAS, ehSenhaPublica, hashEhPublico, senhaForte, txt, bloqueado, registraFalha, limpaFalhas, confere, cabecalhos };
