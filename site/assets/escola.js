@@ -582,7 +582,7 @@
       <img src="assets/logo-menu.webp?v=2" alt="Evolution America" class="es-dir-logo">
       <h2>© ${e(dt('tit'))}</h2><p class="es-dir-sub">${e(dt('sub'))}</p>
       <p>${e(dt('pertence'))} <small class="es-dono">João S. de Moura Júnior</small>.</p>
-      <p>${e(dt('inicio'))} ${e(dt('mantida'))}</p>
+      <p>${e(dt('inicio'))}</p>
       <p class="es-dir-mini">${e(dt('reservados'))}</p>
       <p class="es-dir-mini">${e(dt('dados'))}</p>
       <p class="es-dir-mini">© 2022–${ano} Evolution America.</p>
