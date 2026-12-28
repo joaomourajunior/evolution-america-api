@@ -49,7 +49,7 @@ test('escola: turma, estudante, aula em ordem, avaliação e avanço de módulo'
   assert.equal((await S(request(app).post('/api/students/lessons/m1-l2/complete'))).status, 403); // não pula aula
   for (const k of ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4']) assert.equal((await S(request(app).post(`/api/students/lessons/${k}/complete`))).status, 200);
   const q = (await S(request(app).get('/api/students/assessment/m1')).set('X-Lang', 'en')).body;
-  assert.equal(q.questions.length, 4);
+  assert.equal(q.questions.length, 4); assert.equal(q.title, 'Assessment — AI Explorer'); assert.ok(!('correct' in q.questions[0]));
   const { QUIZZES } = require('../quiz-data');
   const r = (await S(request(app).post('/api/students/assessment/m1/submit')).send({ answers: QUIZZES.m1.questions.map((x) => x.correct) })).body;
   assert.equal(r.passed, true); assert.equal(r.nextModule, 'm2');
