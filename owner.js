@@ -202,7 +202,7 @@ router.post('/schools', requireOwner, async (req, res) => {
   const licenses = Array.isArray(b.licenses) ? [...new Set(b.licenses.filter((id) => validos.includes(id)))] : CAT.IDS_BASE.slice();
   const school = {
     id: (db.data.schools.reduce((max, s) => Math.max(max, s.id), 0) || 0) + 1,
-    slug, name: schoolName, city: city || '', state: state || '',
+    slug, name: schoolName, city: city || '', state: state || '', createdAt: new Date().toISOString(),
     active: true, logoDataUrl: null, email: '', phone: '', cpfCnpj: '', taxId: '', zip: S.txt(b.zip, 10),
     lang: ['pt-BR', 'en', 'es'].includes(b.lang) ? b.lang : 'en',
     users: [{
@@ -320,6 +320,8 @@ router.put('/catalog/:id', requireOwner, async (req, res) => {
   if (b.audiences) c.audience = { ...(c.audience || {}), ...textos3(b.audiences, 60) };
   if (typeof b.icon === 'string' && b.icon.trim()) c.icon = S.txt(b.icon, 4);
   if (typeof b.archived === 'boolean') c.archived = b.archived;
+  // carga horária oficial do curso (horas) que sai no certificado; vazio = a plataforma calcula pelo conteúdo
+  if (b.cargaHoraria !== undefined) { const h = Number(String(b.cargaHoraria).replace(',', '.')); c.cargaHoraria = b.cargaHoraria === null || b.cargaHoraria === '' ? null : (h > 0 && h <= 2000 ? Math.round(h * 10) / 10 : c.cargaHoraria || null); }
   // capas por idioma: { 'pt-BR': dataUrl | null, en: ..., es: ... } (null = volta para a capa padrão)
   if (b.covers && typeof b.covers === 'object') {
     c.covers = c.covers || {};

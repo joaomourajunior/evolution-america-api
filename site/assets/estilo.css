@@ -1468,3 +1468,10 @@ body.ea-resp #view-student-shell .sb-item[data-snav="dashboard"], body.ea-resp #
 .field label.ea-check{ text-transform:none; letter-spacing:normal; font-size:14.5px; font-weight:600; color:inherit; margin:0; }
 .field .ea-check input[type="checkbox"]{ -webkit-appearance:checkbox; appearance:auto; padding:0; margin:0; min-height:0; background:none; border:0; box-shadow:none; width:20px !important; height:20px; flex:0 0 20px; }
 .cv-nova{ width:calc(100% - 24px); }
+/* menus da escola e do estudante com ícones 3D, no mesmo padrão do Painel */
+.sb-3d .sb-nav{ gap:6px; }
+.sb-3d .sb-item{ font-size:16px; padding:8px 12px; }
+.sb-3d .sb-item .ic.ic3d{ width:44px; height:44px; }
+.sb-3d .sb-item .ic.ic3d img{ max-width:44px; max-height:42px; }
+.sb-3d .sb-item .ic-emoji, #view-owner-shell .sb-item .ic-emoji{ font-size:28px; line-height:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,.3)); }
+.sb-3d .sb-item .label{ white-space:normal; line-height:1.2; overflow:visible; }

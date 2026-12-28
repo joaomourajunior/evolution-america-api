@@ -58,7 +58,7 @@ function publico(c, lang) {
     cover: capaUrl(c, lang), customCovers: Object.keys(c.covers || {}),
     id: c.id, icon: c.icon || '📘', builtin: !!c.builtin, ready: !!c.ready, archived: !!c.archived,
     modules: c.modules || [], name: nome(c, lang), audience: campo(c, 'audience', lang), desc: campo(c, 'desc', lang),
-    names: c.name || {}, descs: c.desc || {}, audiences: c.audience || {},
+    names: c.name || {}, descs: c.desc || {}, audiences: c.audience || {}, cargaHoraria: c.cargaHoraria || null,
   };
 }
 
