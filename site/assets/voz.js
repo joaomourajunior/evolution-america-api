@@ -1,94 +1,98 @@
 /* Evolution America — voz da narração.
-   Só mostra vozes que soam humanas (vozes "Natural/Neural/Online", "Premium/Enhanced" e as do Google),
-   masculinas e femininas, no idioma escolhido. A escolha fica salva no aparelho.
-   Vale para o "Ouvir" do TLT Fácil e para a leitura das aulas em inglês e espanhol. */
+   Todas as narrações (aulas de todos os cursos e módulos, e o TLT Fácil) usam vozes neurais
+   gravadas em arquivo, com som humano: uma feminina e uma masculina em cada idioma.
+   Nenhuma voz robótica do aparelho é usada. A escolha e a velocidade ficam salvas no aparelho. */
 'use strict';
 (function () {
   const L = (window.EA && EA.lang) || 'pt-BR';
-  const BASE = (window.EA && EA.voz ? EA.voz : 'pt-BR').slice(0, 2).toLowerCase();
+  const VER = '1';
   const U = {
     titulo: { 'pt-BR': 'Voz da narração', en: 'Narration voice', es: 'Voz de la narración' },
-    texto: { 'pt-BR': 'Só aparecem vozes que soam humanas. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: 'Only human-sounding voices are listed. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: 'Solo aparecen voces que suenan humanas. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
-    homem: { 'pt-BR': 'Masculina', en: 'Male', es: 'Masculina' },
-    mulher: { 'pt-BR': 'Feminina', en: 'Female', es: 'Femenina' },
-    voz: { 'pt-BR': 'Voz', en: 'Voice', es: 'Voz' },
+    texto: { 'pt-BR': 'Vozes naturais, com som humano, em todas as aulas e no TLT Fácil. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: 'Natural, human-sounding voices in every lesson and in TLT Easy. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: 'Voces naturales, con sonido humano, en todas las clases y en el TLT Fácil. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
+    feminina: { 'pt-BR': 'Voz feminina', en: 'Female voice', es: 'Voz femenina' },
+    masculina: { 'pt-BR': 'Voz masculina', en: 'Male voice', es: 'Voz masculina' },
+    natural: { 'pt-BR': 'Natural · som humano', en: 'Natural · human sound', es: 'Natural · sonido humano' },
     usar: { 'pt-BR': 'Usar', en: 'Use', es: 'Usar' },
     usando: { 'pt-BR': '✓ Em uso', en: '✓ In use', es: '✓ En uso' },
     vel: { 'pt-BR': 'Velocidade', en: 'Speed', es: 'Velocidad' },
     fechar: { 'pt-BR': 'Pronto', en: 'Done', es: 'Listo' },
-    nenhuma: { 'pt-BR': 'Este aparelho não tem vozes naturais neste idioma. No computador, abra a plataforma no Microsoft Edge (gratuito): ele traz vozes naturais masculinas e femininas. No celular, instale as vozes "aprimoradas" em Ajustes → Acessibilidade → Conteúdo falado (iPhone) ou Configurações → Texto para fala (Android).', en: 'This device has no natural voices in this language. On a computer, open the platform in Microsoft Edge (free): it includes natural male and female voices. On a phone, install the "enhanced" voices in Settings → Accessibility → Spoken Content (iPhone) or Settings → Text-to-speech (Android).', es: 'Este dispositivo no tiene voces naturales en este idioma. En la computadora, abre la plataforma en Microsoft Edge (gratis): trae voces naturales masculinas y femeninas. En el celular, instala las voces "mejoradas" en Ajustes → Accesibilidad → Contenido leído (iPhone) o Configuración → Texto a voz (Android).' },
-    teste: { 'pt-BR': 'Olá! Esta é a voz que vai narrar a plataforma Evolution America.', en: 'Hi! This is the voice that will narrate the Evolution America platform.', es: '¡Hola! Esta es la voz que narrará la plataforma Evolution America.' },
+    falha: { 'pt-BR': 'Não foi possível tocar o áudio agora. Tente de novo.', en: 'Could not play the audio right now. Try again.', es: 'No se pudo reproducir el audio ahora. Inténtalo de nuevo.' },
   };
   const x = (o) => o[L] || o['pt-BR'];
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  // vozes de brincadeira / robóticas que nunca entram
-  const FORA = /espeak|desktop|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|rocko|sandy|shelley|eddy|flo\b|reed|robot/i;
-  const NATURAL = /natural|neural|online|premium|enhanced|aprimorad|melhorad|mejorad|siri/i;
-  const MULHER = /francisca|thalita|brenda|elza|giovanna|leila|let[ií]cia|manuela|yara|maria|luciana|fernanda|camila|vit[oó]ria|joana|catarina|raquel|\bana\b|aria|jenny|michelle|emma|\bava\b|sonia|elvira|paloma|dalia|samantha|allison|susan|zira|m[oó]nica|paulina|helena|laura|sabina|lupe|penelope|isabel|clara|libby|joanna|nancy|jane|sara|ximena|marisol|salome|lorena|beatriz|female|mulher|feminin/i;
-  const HOMEM = /antonio|ant[oô]nio|donato|f[aá]bio|humberto|j[uú]lio|nicolau|val[eé]rio|daniel|felipe|duarte|ricardo|\bguy\b|davis|andrew|brian|christopher|eric|roger|steffan|tony|jorge|[aá]lvaro|gerardo|tom[aá]s|thomas|arthur|david|mark|alex\b|aaron|jason|ryan|liam|diego|pablo|carlos|enrique|male|homem|masculin/i;
-
-  function genero(v) { const n = v.name; return MULHER.test(n) ? 'f' : HOMEM.test(n) ? 'm' : ''; }
-  function nota(v) { if (FORA.test(v.name)) return 0; if (NATURAL.test(v.name)) return 3; if (/^google/i.test(v.name)) return 2; return 0; }
-  function lista() {
-    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    return vs.filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(BASE) && nota(v) > 0)
-      .map((v) => ({ v, nome: v.name.replace(/^Microsoft\s+/i, '').replace(/\s*Online\s*\(Natural\)\s*-?.*$/i, '').replace(/\s*\(Natural\).*$/i, '').replace(/\s+-\s+.*$/, ''), g: genero(v), n: nota(v) }))
-      .sort((a, b) => b.n - a.n || (a.g === 'm' ? -1 : 1) - (b.g === 'm' ? -1 : 1) || a.nome.localeCompare(b.nome));
-  }
-  const chave = 'ea-voz-' + BASE;
-  function escolhida() {
-    const l = lista(); let nome = null;
-    try { nome = localStorage.getItem(chave); } catch (_) {}
-    return (l.find((i) => i.v.name === nome) || l[0] || {}).v || null;
-  }
+  const GENEROS = ['feminina', 'masculina'];
+  function genero() { let g = null; try { g = localStorage.getItem('ea-voz-genero'); } catch (_) {} return GENEROS.includes(g) ? g : 'feminina'; }
   function velocidade() { let r = 1; try { r = parseFloat(localStorage.getItem('ea-voz-vel')) || 1; } catch (_) {} return Math.min(1.2, Math.max(0.8, r)); }
-  function falar(texto, fim) {
-    if (!('speechSynthesis' in window)) return null;
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = (window.EA && EA.voz) || 'pt-BR'; const v = escolhida(); if (v) { try { u.voice = v; } catch (_) {} } u.rate = velocidade();
-    if (fim) u.onend = fim;
-    speechSynthesis.speak(u); return u;
+  const base = (g) => 'audio/neural/' + L + '/' + (g || genero()) + '/';
+  const url = {
+    aula: (key, g) => base(g) + key + '.mp3?v=' + VER,
+    amostra: (g) => base(g) + 'amostra.mp3?v=' + VER,
+    tlt: (k, id, g) => 'audio/neural/tlt/' + L + '/' + (g || genero()) + '/' + k + '__' + id + '.mp3?v=' + VER,
+  };
+  // lista do que já está gravado (audio/neural/lista.json): se a voz escolhida ainda não tiver
+  // uma aula, usa a outra voz natural; nunca cai numa voz robótica
+  let LISTA = null;
+  function carregaLista() {
+    if (LISTA) return Promise.resolve(LISTA);
+    return fetch('audio/neural/lista.json?v=' + Date.now().toString().slice(0, -5), { cache: 'no-store' }).then((r) => r.json()).then((j) => (LISTA = new Set(j.arquivos || []))).catch(() => (LISTA = null, new Set()));
   }
+  function escolheJa(l, caminho) { // caminho sem o gênero: ex. 'pt-BR/{g}/m1-l1.mp3'
+    const pref = genero(), outra = pref === 'feminina' ? 'masculina' : 'feminina';
+    for (const g of [pref, outra]) { const c = caminho.replace('{g}', g); if (l.has(c)) return 'audio/neural/' + c + '?v=' + VER; }
+    return null;
+  }
+  const cAula = (key) => L + '/{g}/' + key + '.mp3', cTlt = (k, id) => 'tlt/' + L + '/{g}/' + k + '__' + id + '.mp3';
+  // versão imediata (sem esperar a rede): o iPhone só deixa tocar som dentro do próprio toque
+  const ja = { pronto: () => !!LISTA, aula: (key) => LISTA ? escolheJa(LISTA, cAula(key)) : null, tlt: (k, id) => LISTA ? escolheJa(LISTA, cTlt(k, id)) : null };
+  const achar = {
+    aula: (key) => carregaLista().then((l) => escolheJa(l, cAula(key))),
+    tlt: (k, id) => carregaLista().then((l) => escolheJa(l, cTlt(k, id))),
+  };
+  carregaLista();
+  let AMOSTRA = null;
+  function pararAmostra() { if (AMOSTRA) { try { AMOSTRA.pause(); } catch (_) {} AMOSTRA = null; } }
+  function tocar(a) { a.playbackRate = velocidade(); try { a.preservesPitch = true; } catch (_) {} return a.play(); }
 
   function abrir() {
     const fundo = document.createElement('div');
     fundo.className = 'modal-overlay active ea-janela'; fundo.setAttribute('data-notr', '');
+    const fecha = () => { pararAmostra(); fundo.remove(); };
     const montar = () => {
-      const l = lista(), atual = escolhida();
+      const atual = genero();
       fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
         <div class="modal-icon">🔊</div><h2 style="margin-bottom:8px;">${e(x(U.titulo))}</h2>
         <p class="lead">${e(x(U.texto))}</p>
-        <div class="ea-vozes">${l.length ? l.map((i, n) => `<div class="ea-voz ${atual && atual.name === i.v.name ? 'on' : ''}">
-            <button type="button" class="btn-ghost mini" data-t="${n}" aria-label="▶">▶</button>
-            <div class="tx"><b>${e(i.nome)}</b><small>${e(i.g === 'm' ? x(U.homem) : i.g === 'f' ? x(U.mulher) : x(U.voz))} · ${e(i.v.lang)}${i.n === 3 ? ' · ✨' : ''}</small></div>
-            <button type="button" class="${atual && atual.name === i.v.name ? 'btn-ghost' : 'btn-primary'} mini" data-u="${n}">${e(atual && atual.name === i.v.name ? x(U.usando) : x(U.usar))}</button></div>`).join('')
-          : `<p class="ea-alerta" style="margin:0;">${e(x(U.nenhuma))}</p>`}</div>
+        <div class="ea-vozes">${GENEROS.map((g) => `<div class="ea-voz ${atual === g ? 'on' : ''}">
+            <button type="button" class="btn-ghost mini" data-t="${g}" aria-label="▶">▶</button>
+            <div class="tx"><b>${g === 'feminina' ? '👩 ' : '👨 '}${e(x(U[g]))}</b><small>${e(x(U.natural))} ✨</small></div>
+            <button type="button" class="${atual === g ? 'btn-ghost' : 'btn-primary'} mini" data-u="${g}">${e(atual === g ? x(U.usando) : x(U.usar))}</button></div>`).join('')}</div>
         <div class="field" style="margin-top:14px;"><label>${e(x(U.vel))}: <span class="ea-vel-n">${velocidade().toFixed(2)}×</span></label><input type="range" min="0.8" max="1.2" step="0.05" value="${velocidade()}" class="ea-vel"></div>
         <div class="ea-janela-bt"><button type="button" class="btn-primary" data-a="ok">${e(x(U.fechar))}</button></div></div>`;
-      fundo.querySelector('[data-a="ok"]').onclick = () => { try { speechSynthesis.cancel(); } catch (_) {} fundo.remove(); };
-      fundo.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { try { speechSynthesis.cancel(); } catch (_) {} const i = l[+b.dataset.t]; const u = new SpeechSynthesisUtterance(x(U.teste)); try { u.voice = i.v; } catch (_) {} u.lang = i.v.lang; u.rate = velocidade(); speechSynthesis.speak(u); }; });
-      fundo.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { try { localStorage.setItem(chave, l[+b.dataset.u].v.name); } catch (_) {} montar(); }; });
+      fundo.querySelector('[data-a="ok"]').onclick = fecha;
+      fundo.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => {
+        const tocando = AMOSTRA && AMOSTRA._g === b.dataset.t; pararAmostra(); fundo.querySelectorAll('[data-t]').forEach((o) => { o.textContent = '▶'; });
+        if (tocando) return;
+        const a = new Audio(url.amostra(b.dataset.t)); a._g = b.dataset.t; AMOSTRA = a; b.textContent = '❚❚';
+        a.onended = () => { b.textContent = '▶'; AMOSTRA = null; };
+        tocar(a).catch(() => { b.textContent = '▶'; showToast('⚠️ ' + x(U.falha)); });
+      }; });
+      fundo.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('ea-voz-genero', b.dataset.u); } catch (_) {} pararAmostra(); montar(); document.dispatchEvent(new CustomEvent('ea-voz-trocou')); }; });
       const r = fundo.querySelector('.ea-vel');
-      r.oninput = () => { try { localStorage.setItem('ea-voz-vel', r.value); } catch (_) {} fundo.querySelector('.ea-vel-n').textContent = (+r.value).toFixed(2) + '×'; };
+      r.oninput = () => { try { localStorage.setItem('ea-voz-vel', r.value); } catch (_) {} fundo.querySelector('.ea-vel-n').textContent = (+r.value).toFixed(2) + '×'; if (AMOSTRA) AMOSTRA.playbackRate = +r.value; document.dispatchEvent(new CustomEvent('ea-voz-vel')); };
     };
-    fundo.addEventListener('click', (ev) => { if (ev.target === fundo) { try { speechSynthesis.cancel(); } catch (_) {} fundo.remove(); } });
+    fundo.addEventListener('click', (ev) => { if (ev.target === fundo) fecha(); });
     document.body.appendChild(fundo);
     montar();
-    // algumas vozes chegam depois (Chrome/Edge): atualiza a lista quando chegarem
-    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (document.body.contains(fundo)) montar(); };
   }
 
-  if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (_) {} }
-  // as aulas passam a usar a voz escolhida (só entrega voz de verdade do aparelho)
-  window.vozDoIdioma = function () { const v = escolhida(); return (typeof SpeechSynthesisVoice === 'undefined' || v instanceof SpeechSynthesisVoice) ? v : null; };
-  window.EA_VOZ = { lista, escolhida, velocidade, falar, abrir };
+  // nenhuma voz do aparelho (robótica) é usada em lugar nenhum
+  window.vozDoIdioma = function () { return null; };
+  window.EA_VOZ = { genero, velocidade, url, achar, ja, tocar, abrir, lista: () => [], escolhida: () => null, falar: () => null };
 })();
 
 /* ===== Aulas: narração natural =====
    1º a gravação com a voz do dono (se existir para a aula e o idioma);
-   2º uma voz natural do aparelho, lendo a transcrição;
-   3º só se o aparelho não tiver voz natural, o áudio antigo da aula. */
+   2º a voz neural escolhida (feminina ou masculina), gravada em arquivo para cada aula e idioma. */
 (function () {
   const L = (window.EA && EA.lang) || 'pt-BR';
   let AUD = null;
@@ -97,31 +101,42 @@
     try { const r = await fetch(API_BASE_URL + '/tlt-audio', { cache: 'no-store' }); AUD = (await r.json()).audios || {}; } catch (_) { AUD = AUD || {}; }
     return AUD;
   }
-  const temNatural = () => window.EA_VOZ && EA_VOZ.lista().some((i) => i.n === 3);
-  function tocaGravacao(btn, player, key, url) {
-    pararLeitura();
-    Object.entries(AUDIO_ELEMENTS).forEach(([k, a]) => { if (k !== 'rec:' + key && !a.paused) a.pause(); });
-    let a = AUDIO_ELEMENTS['rec:' + key];
-    if (!a || a.dataset.src !== url) {
-      a = new Audio(url); a.dataset.src = url; AUDIO_ELEMENTS['rec:' + key] = a;
+  function tocaArquivo(btn, player, key, src, tag) {
+    if (typeof pararLeitura === 'function') pararLeitura();
+    const id = tag + ':' + key;
+    Object.entries(AUDIO_ELEMENTS).forEach(([k, a]) => { if (k !== id && a && !a.paused) a.pause(); });
+    let a = AUDIO_ELEMENTS[id];
+    if (!a || a.dataset.src !== src) {
+      if (a) a.pause();
+      a = new Audio(src); a.preload = 'auto'; a.dataset.src = src; AUDIO_ELEMENTS[id] = a;
       const s1 = player.querySelector('.audio-scrub span:first-child'), s2 = player.querySelector('.audio-scrub span:last-child'), wf = player.querySelector('.waveform');
       a.addEventListener('timeupdate', () => { if (s1) s1.textContent = fmtTime(a.currentTime); if (wf && a.duration && isFinite(a.duration)) wf.style.background = `linear-gradient(90deg, var(--gold-2) ${a.currentTime / a.duration * 100}%, rgba(255,255,255,.08) 0%)`; });
       a.addEventListener('loadedmetadata', () => { if (s2 && isFinite(a.duration)) s2.textContent = fmtTime(a.duration); });
       a.addEventListener('ended', () => { btn.textContent = '▶'; });
+      a.addEventListener('pause', () => { btn.textContent = '▶'; });
+      a.addEventListener('play', () => { btn.textContent = '❚❚'; });
+      // tocar em qualquer ponto da onda pula para aquele trecho
+      if (wf && !wf._pula) { wf._pula = true; wf.style.cursor = 'pointer'; wf.addEventListener('click', (ev) => { const at = AUDIO_ELEMENTS[wf._id]; if (!at || !at.duration || !isFinite(at.duration)) return; const r = wf.getBoundingClientRect(); at.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * at.duration; }); }
+      if (wf) wf._id = id;
     }
-    if (a.paused) { a.play().catch(() => showToast('⚠️ ' + T('Não foi possível tocar o áudio agora. Tente de novo.'))); btn.textContent = '❚❚'; }
-    else { a.pause(); btn.textContent = '▶'; }
+    if (a.paused) { EA_VOZ.tocar(a).catch(() => { btn.textContent = '▶'; showToast('⚠️ ' + T('Não foi possível tocar o áudio agora. Tente de novo.')); }); }
+    else a.pause();
   }
   const _toggle = window.toggleAudio;
+  gravacoes();
   window.toggleAudio = async function (btn) {
     const player = btn.closest('.audio-player'), key = player && player.dataset.audioKey;
     if (!key) return _toggle(btn);
-    const v = (await gravacoes())['aula/' + key + '/' + L];
-    if (v) return tocaGravacao(btn, player, key, API_BASE_URL + '/tlt-audio/aula/' + key + '/' + L + '?v=' + v);
-    const rec = AUDIO_ELEMENTS['rec:' + key]; if (rec && !rec.paused) rec.pause();
-    if (L === 'pt-BR' && temNatural()) { const mp3 = AUDIO_ELEMENTS[key]; if (mp3 && !mp3.paused) mp3.pause(); return lerEmVozAlta(btn, player, key); }
-    return _toggle(btn);
+    const v = (AUD || await gravacoes())['aula/' + key + '/' + L];
+    if (v) return tocaArquivo(btn, player, key, API_BASE_URL + '/tlt-audio/aula/' + key + '/' + L + '?v=' + v, 'rec');
+    const src = EA_VOZ.ja.pronto() ? EA_VOZ.ja.aula(key) : await EA_VOZ.achar.aula(key);
+    if (!src) return showToast('🎧 ' + T('A narração com voz natural desta aula chega em breve. Enquanto isso, use a transcrição abaixo.'));
+    return tocaArquivo(btn, player, key, src, 'voz-' + src.split('/')[3]);
   };
+  // trocou a velocidade: vale na hora para o áudio que está tocando
+  document.addEventListener('ea-voz-vel', () => { Object.values(AUDIO_ELEMENTS).forEach((a) => { if (a && typeof a.playbackRate === 'number') a.playbackRate = EA_VOZ.velocidade(); }); });
+  // trocou a voz: para o áudio da voz anterior
+  document.addEventListener('ea-voz-trocou', () => { Object.entries(AUDIO_ELEMENTS).forEach(([k, a]) => { if (/^voz-/.test(k) && a && !a.paused) a.pause(); }); });
 
   // Dono, na prévia do conteúdo: grava a própria voz em cada aula
   const TX = {

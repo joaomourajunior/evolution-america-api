@@ -560,7 +560,7 @@
 
   /* ---------------- voz ---------------- */
   let VOZ_BTN = null;
-  function pararVoz() { try { speechSynthesis.cancel(); } catch (_) {} if (AUDIO_TOCANDO) { try { AUDIO_TOCANDO.pause(); } catch (_) {} AUDIO_TOCANDO = null; } if (VOZ_BTN) { VOZ_BTN.textContent = x(U.ouvir); VOZ_BTN = null; } }
+  function pararVoz() { if (AUDIO_TOCANDO) { try { AUDIO_TOCANDO.pause(); } catch (_) {} AUDIO_TOCANDO = null; } if (VOZ_BTN) { VOZ_BTN.textContent = x(U.ouvir); VOZ_BTN = null; } }
   let AUDIO_TOCANDO = null;
   function ouvir(btn, k, i) {
     if (VOZ_BTN === btn) { pararVoz(); return; }
@@ -574,15 +574,17 @@
       a.play().catch(() => { showToast('🔇'); pararVoz(); });
       return;
     }
-    if (!('speechSynthesis' in window)) { showToast('🔇'); return; }
-    const u = new SpeechSynthesisUtterance(x(s.t) + '. ' + x(s.h) + (s.missao ? ' ' + x(U.missao) + ': ' + x(s.missao.t) : ''));
-    u.lang = (window.EA && EA.voz) || 'pt-BR';
-    u.rate = window.EA_VOZ ? EA_VOZ.velocidade() : 1;
-    const v = window.EA_VOZ ? EA_VOZ.escolhida() : null;
-    if (v) { try { u.voice = v; } catch (_) {} }
-    u.onend = () => { if (VOZ_BTN === btn) { btn.textContent = x(U.ouvir); VOZ_BTN = null; } };
+    // voz neural (som humano) gravada para cada estação, no idioma e na voz escolhidos
     VOZ_BTN = btn; btn.textContent = x(U.parar);
-    speechSynthesis.speak(u);
+    const segue = (src) => {
+    if (VOZ_BTN !== btn) return;
+    if (!src) { showToast('🎧 ' + T('A narração com voz natural desta estação chega em breve.')); pararVoz(); return; }
+    const a = new Audio(src);
+    AUDIO_TOCANDO = a;
+    a.onended = () => { if (VOZ_BTN === btn) { btn.textContent = x(U.ouvir); VOZ_BTN = null; } AUDIO_TOCANDO = null; };
+    EA_VOZ.tocar(a).catch(() => { showToast('🔇'); pararVoz(); });
+    };
+    if (EA_VOZ.ja.pronto()) segue(EA_VOZ.ja.tlt(k, s.id)); else EA_VOZ.achar.tlt(k, s.id).then(segue);
   }
 
   /* ---------------- gravar a voz do dono ---------------- */
