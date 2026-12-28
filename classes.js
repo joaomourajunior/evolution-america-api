@@ -5,6 +5,22 @@ const { requireSchoolAuth, requirePermission } = require('./auth-middleware');
 const { txt, ehSenhaPublica } = require('./seguranca');
 const { MODULES } = require('./course-catalog');
 const moduloOk = (m) => MODULES.some((x) => x.id === m);
+const TOTAL_AULAS = MODULES.reduce((a, m) => a + m.lessonCount, 0);
+const PAGAMENTO = ['em_dia', 'atrasado', 'isento'];
+const rotulo = (id) => (MODULES.find((m) => m.id === id) || {}).levelLabel || id;
+// resumo do estudante para a escola: progresso, pagamento e certificado
+function resumo(s) {
+  const feitas = Object.values(s.progress || {}).filter(Boolean).length;
+  const elegivel = MODULES.every((m) => s.assessments && s.assessments[m.id] && s.assessments[m.id].passed);
+  return {
+    id: s.id, name: s.name, username: s.username, enrolledModule: s.enrolledModule || 'm1',
+    enrolledModuleLabel: rotulo(s.enrolledModule || 'm1'),
+    overallPercent: TOTAL_AULAS ? Math.round((feitas / TOTAL_AULAS) * 100) : 0,
+    completedLessons: feitas, totalLessons: TOTAL_AULAS,
+    paymentStatus: PAGAMENTO.includes(s.paymentStatus) ? s.paymentStatus : 'em_dia',
+    certificateEligible: elegivel, certificateIssuedAt: s.certificateIssuedAt || null,
+  };
+}
 
 const router = express.Router();
 router.use(requireSchoolAuth);
@@ -42,11 +58,37 @@ router.get('/:id/students', async (req, res) => {
   const id = Number(req.params.id);
   const klass = req.school.classes.find((c) => c.id === id);
   if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
+  res.json({ students: klass.students.map(resumo) });
+});
+
+// GET /api/classes/:id/students/:studentId — perfil completo (avaliações, pagamento, certificado)
+router.get('/:id/students/:studentId', async (req, res) => {
+  const klass = req.school.classes.find((c) => c.id === Number(req.params.id));
+  if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
+  const s = klass.students.find((x) => x.id === Number(req.params.studentId));
+  if (!s) return res.status(404).json({ error: 'Estudante não encontrado' });
+  const atual = MODULES.findIndex((m) => m.id === (s.enrolledModule || 'm1'));
   res.json({
-    students: klass.students.map((s) => ({
-      id: s.id, name: s.name, username: s.username, enrolledModule: s.enrolledModule || 'm1',
-    })),
+    className: klass.name,
+    student: {
+      ...resumo(s),
+      assessments: MODULES.map((m, i) => {
+        const a = (s.assessments || {})[m.id];
+        return { moduleId: m.id, levelLabel: m.levelLabel, done: !!a, passed: !!(a && a.passed), score: a ? a.score : null, current: i === atual };
+      }),
+    },
   });
+});
+
+// POST /api/classes/:id/students/:studentId/issue-certificate — só depois de passar em todas as avaliações
+router.post('/:id/students/:studentId/issue-certificate', async (req, res) => {
+  const klass = req.school.classes.find((c) => c.id === Number(req.params.id));
+  if (!klass) return res.status(404).json({ error: 'Turma não encontrada' });
+  const s = klass.students.find((x) => x.id === Number(req.params.studentId));
+  if (!s) return res.status(404).json({ error: 'Estudante não encontrado' });
+  if (!resumo(s).certificateEligible) return res.status(400).json({ error: 'O estudante ainda não concluiu todas as avaliações' });
+  if (!s.certificateIssuedAt) { s.certificateIssuedAt = new Date().toISOString(); await req.db.write(); }
+  res.json({ student: { ...resumo(s), assessments: MODULES.map((m) => { const a = (s.assessments || {})[m.id]; return { moduleId: m.id, levelLabel: m.levelLabel, done: !!a, passed: !!(a && a.passed), score: a ? a.score : null }; }) } });
 });
 
 // POST /api/classes/:id/students { name, username, password, enrolledModule }
@@ -110,9 +152,13 @@ router.put('/:id/students/:studentId', async (req, res) => {
     student.mustChangePassword = false;
   }
   if (enrolledModule && moduloOk(enrolledModule)) student.enrolledModule = enrolledModule;
+  if ((req.body || {}).paymentStatus !== undefined) {
+    if (!PAGAMENTO.includes(req.body.paymentStatus)) return res.status(400).json({ error: 'Dados inválidos' });
+    student.paymentStatus = req.body.paymentStatus;
+  }
 
   await db.write();
-  res.json({ student: { id: student.id, name: student.name, username: student.username, enrolledModule: student.enrolledModule } });
+  res.json({ student: resumo(student) });
 });
 
 // DELETE /api/classes/:id/students/:studentId

@@ -15,8 +15,25 @@ router.get('/me', async (req, res) => {
       logoDataUrl: s.logoDataUrl || null,
       email: s.email || '', phone: s.phone || '', cpfCnpj: s.cpfCnpj || '',
       taxId: s.taxId || s.cpfCnpj || '', zip: s.zip || '', lang: s.lang || 'en',
+      courseCover: s.courseCover || null,
     },
   });
+});
+
+// PUT /api/schools/course-cover { title, desc, tag, color, imageDataUrl } — capa da trilha desta escola (direção)
+router.put('/course-cover', requireSchoolAdmin, async (req, res) => {
+  const b = req.body || {};
+  const title = txt(b.title, 140);
+  if (!title) return res.status(400).json({ error: 'Dados inválidos' });
+  const cover = { title, desc: txt(b.desc, 600), tag: txt(b.tag, 60), color: /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : null, imageDataUrl: (req.school.courseCover || {}).imageDataUrl || null };
+  if (typeof b.imageDataUrl === 'string') {
+    if (b.imageDataUrl && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(b.imageDataUrl)) return res.status(400).json({ error: 'Dados inválidos' });
+    if (b.imageDataUrl.length > 900000) return res.status(413).json({ error: 'Imagem muito grande. Use um arquivo menor (até ~500KB).' });
+    cover.imageDataUrl = b.imageDataUrl || null;
+  }
+  req.school.courseCover = cover;
+  await req.db.write();
+  res.json({ courseCover: cover });
 });
 
 // PUT /api/schools/branding { logoDataUrl, email, phone, cpfCnpj, name, city, state }

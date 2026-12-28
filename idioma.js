@@ -56,6 +56,7 @@ const MSG = {
   'Algo deu errado. Tente de novo.': ['server_error', 'Something went wrong. Try again.', 'Algo salió mal. Inténtalo de nuevo.'],
   'Endereço não encontrado': ['route_not_found', 'Address not found', 'Dirección no encontrada'],
   'Dados inválidos': ['invalid_input', 'Invalid data', 'Datos no válidos'],
+  'O estudante ainda não concluiu todas as avaliações': ['not_eligible', 'The student has not passed all assessments yet', 'El estudiante aún no aprobó todas las evaluaciones'],
 };
 
 function langDe(req) {

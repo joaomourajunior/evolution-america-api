@@ -108,3 +108,26 @@ test('token adulterado não passa', async () => {
   assert.equal((await request(app).get('/api/classes').set('Authorization', 'Bearer ' + falso)).status, 401);
   assert.ok(p);
 });
+
+test('perfil do estudante, pagamento, certificado e capa da trilha', async () => {
+  const { token } = await loginEscola();
+  const A = (r) => r.set('Authorization', 'Bearer ' + token);
+  const turma = (await A(request(app).post('/api/classes')).send({ name: 'Turma C' })).body.class;
+  const s = (await A(request(app).post(`/api/classes/${turma.id}/students`)).send({ name: 'Caio', username: 'caio', password: 'abc123', enrolledModule: 'm6' })).body.student;
+  const p = (await A(request(app).get(`/api/classes/${turma.id}/students/${s.id}`))).body;
+  assert.equal(p.student.assessments.length, 6); assert.equal(p.student.certificateEligible, false); assert.equal(p.className, 'Turma C');
+  assert.equal((await A(request(app).put(`/api/classes/${turma.id}/students/${s.id}`)).send({ paymentStatus: 'atrasado' })).body.student.paymentStatus, 'atrasado');
+  assert.equal((await A(request(app).put(`/api/classes/${turma.id}/students/${s.id}`)).send({ paymentStatus: 'xx' })).status, 400);
+  assert.equal((await A(request(app).post(`/api/classes/${turma.id}/students/${s.id}/issue-certificate`))).body.code, 'not_eligible');
+  // simula todas as avaliações aprovadas
+  const { getDb } = require('../db'); const db = await getDb();
+  const st = db.data.schools[0].classes.find((c) => c.id === turma.id).students[0];
+  st.assessments = Object.fromEntries(['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map((m) => [m, { passed: true, score: 100 }]));
+  const c = (await A(request(app).post(`/api/classes/${turma.id}/students/${s.id}/issue-certificate`))).body;
+  assert.ok(c.student.certificateIssuedAt);
+  const lista = (await A(request(app).get(`/api/classes/${turma.id}/students`))).body.students;
+  assert.ok(lista[0].certificateIssuedAt); assert.equal(lista[0].paymentStatus, 'atrasado');
+  const cv = await A(request(app).put('/api/schools/course-cover')).send({ title: 'Trilha de IA', desc: 'x', tag: 'IA', color: '#0f8a8c' });
+  assert.equal(cv.body.courseCover.title, 'Trilha de IA');
+  assert.equal((await A(request(app).get('/api/schools/me'))).body.school.courseCover.color, '#0f8a8c');
+});
