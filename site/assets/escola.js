@@ -360,6 +360,8 @@
     else if (window.innerWidth > 820) { const f = filtrada()[0]; if (f) abreConversa(api(modo).chave(f)); }
     CHAT.timer = setInterval(() => { if (!document.body.contains(el) || !el.offsetParent) return pararChat(); tick(); }, 6000);
   }
+  const AVISOS = { 'pt-BR': ['Avisos da turma · ', 'Avisos · '], en: ['Class notices · ', 'Notices · '], es: ['Avisos del grupo · ', 'Avisos · '] }[(window.EA && EA.lang) || 'pt-BR'] || ['Avisos da turma · ', 'Avisos · '];
+  const trTit = (s) => String(s || '').replace(/^Avisos da turma · /, AVISOS[0]).replace(/^Avisos · /, AVISOS[1]);
   function filtrada() {
     const A = CHAT.aba, q = CHAT.busca;
     return CHAT.lista.filter((c) => {
@@ -390,7 +392,7 @@
     const box = CHAT.el.querySelector('.cv-itens'), A = api(CHAT.modo), itens = filtrada();
     box.innerHTML = itens.map((c) => {
       const k = A.chave(c), tipo = CHAT.modo === 'painel' ? 'evolution' : c.tipo;
-      const tit = CHAT.modo === 'painel' ? c.escola : (c.chave === 'equipe' ? t('equipe') : c.chave === 'evolution' ? t('evolution') : c.titulo);
+      const tit = CHAT.modo === 'painel' ? c.escola : (c.chave === 'equipe' ? t('equipe') : c.chave === 'evolution' ? t('evolution') : trTit(c.titulo));
       const sub = CHAT.modo === 'painel' ? c.cidade : (c.sub || '');
       const selo = c.status === 'pendente' ? `<span class="cv-st pend">⏳ ${e((c.pend && c.pend.motivo) || '')}</span>` : c.semResposta ? `<span class="cv-st alerta">${e(cv('semResp', { m: tempo(c.esperaMin) }))}</span>` : c.status === 'resolvida' ? `<span class="cv-st ok">✓</span>` : '';
       return `<button type="button" class="cv-item ${String(CHAT.atual) === String(k) ? 'on' : ''}" data-k="${e(k)}"><span class="cv-ic">${ICONE[tipo] || '💬'}</span>
@@ -424,7 +426,7 @@
     });
   }
   function cabecalho(r) {
-    const tit = r.chave === 'equipe' ? t('equipe') : r.chave === 'evolution' ? t('evolution') : r.titulo;
+    const tit = r.chave === 'equipe' ? t('equipe') : r.chave === 'evolution' ? t('evolution') : trTit(r.titulo);
     const at = CHAT.modo !== 'aluno' && (r.atendimento || (CHAT.modo === 'escola' && r.chave === 'evolution' && false));
     let linha = '';
     if (r.status === 'pendente' && r.pend) linha = `<div class="cv-sit pend">${e(cv('pendPor', { motivo: r.pend.motivo, por: r.pend.por, quando: quando(r.pend.em) }))}</div>`;

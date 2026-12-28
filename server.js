@@ -73,11 +73,13 @@ function createApp() {
   app.use('/api/owner/conversas', CONVERSAS.painel(requireOwner));
   app.use('/api/owner', ownerRoutes);
   app.use('/api/conversas', CONVERSAS.equipe);
+  app.use('/api/reconhecimento', require('./reconhecimento').escola);
   app.use('/api/secretaria', SECRETARIA.router);
   app.use('/api/inscricao', SECRETARIA.publico);
   app.use('/api/suggestions', suggestionsRoutes);
   app.use('/api/students/tickets', studentTicketsRoutes);
   app.use('/api/students/conversas', CONVERSAS.aluno);
+  app.use('/api/students/reconhecimento', require('./reconhecimento').aluno);
   app.use('/api/students', studentsRoutes);
   app.use('/api/tickets', ticketsRoutes);
 

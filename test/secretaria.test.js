@@ -178,3 +178,19 @@ test('conversas no padrão do EVO CRM: pendência, resolver, reabrir sozinha, ci
   await B(request(app).post('/api/conversas/evolution'), dir).send({ texto: 'Mais uma dúvida' });
   assert.equal((await B(request(app).get('/api/owner/conversas/' + lumen.schoolId), dono)).body.status, 'aberta');
 });
+
+test('reconhecimento: professor elogia com emoji, pontos, selo, ranking da turma e Estrela da Semana', async () => {
+  const a = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).body.token;
+  assert.equal((await B(request(app).post('/api/reconhecimento/aluno/' + aluno.id), prof).send({ emoji: '🙂' })).status, 400);
+  const r = await B(request(app).post('/api/reconhecimento/aluno/' + aluno.id), prof).send({ emoji: '🌟', texto: 'Mandou muito bem no checkpoint!' });
+  assert.equal(r.status, 201); assert.ok(r.body.pontos.elogios >= 15);
+  await B(request(app).post('/api/reconhecimento/aluno/' + aluno.id), prof).send({ emoji: '❤️', texto: 'Que dedicação!' });
+  const me = (await B(request(app).get('/api/students/reconhecimento'), a)).body;
+  assert.equal(me.elogios.length, 2); assert.equal(me.novos, 2); assert.equal(me.posicao, 1); assert.equal(me.estrela.eu, true);
+  assert.ok(me.ranking[0].nome.endsWith('.')); // só primeiro nome + inicial
+  assert.equal((await B(request(app).get('/api/students/reconhecimento'), a)).body.novos, 0);
+  assert.equal((await B(request(app).post('/api/students/reconhecimento/' + me.elogios[0].id + '/agradecer'), a)).status, 200);
+  const tu = (await B(request(app).get('/api/reconhecimento/turma/' + turmaA.id), prof)).body;
+  assert.equal(tu.ranking[0].id, aluno.id);
+  assert.equal((await B(request(app).post('/api/reconhecimento/aluno/' + aluno.id), outra).send({ emoji: '🌟' })).status, 404);
+});

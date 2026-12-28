@@ -1547,3 +1547,45 @@ html[data-tema="claro"] .cv-resp{ background:#fff; }
 .ea-nivel-box.dificil{ background:rgba(192,57,43,.08); border-color:rgba(192,57,43,.4); }
 details.ea-nivel-completa{ border:1px dashed rgba(212,175,55,.4); border-radius:14px; padding:10px 14px; }
 details.ea-nivel-completa > summary{ cursor:pointer; font-weight:800; color:var(--gold-2); }
+/* Ambiente Virtual do Estudante: cursos em medalhões com cadeado (modelo oficial) */
+.game-path.rc-cursos{ display:block; padding:6px 0 4px; overflow-x:auto; scrollbar-width:none; } .game-path.rc-cursos::-webkit-scrollbar{ display:none; }
+.rc-trilho{ display:flex; align-items:flex-start; justify-content:space-between; min-width:max-content; gap:0; padding:8px 4px; }
+.rc-liga{ flex:1 1 30px; min-width:22px; height:5px; margin-top:68px; background:rgba(201,169,97,.45); border-radius:3px; }
+.rc-liga.on{ background:#c9a961; }
+.rc-no{ flex:0 0 auto; width:140px; display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:0; padding:0; cursor:pointer; color:inherit; font:inherit; }
+.rc-circ{ position:relative; width:136px; height:136px; border-radius:50%; background:#1b3036; border:3px dashed rgba(201,169,97,.6); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow:hidden; box-sizing:border-box; transition:transform .2s; }
+.rc-circ img{ width:80px; height:80px; margin-top:12px; object-fit:contain; flex:0 0 auto; }
+.rc-circ b{ font-family:var(--font-body); font-weight:800; font-size:10.5px; letter-spacing:0; text-transform:uppercase; color:#b9b39f; text-align:center; line-height:1.08; padding:0 8px; max-width:124px; margin-top:2px; }
+.rc-no.atual .rc-circ{ border:3px solid #e2bf62; background:radial-gradient(circle at 50% 40%, #3c3d2a, #1d2d2a 70%); box-shadow:0 0 0 4px rgba(226,191,98,.16), 0 0 26px 4px rgba(226,191,98,.45); animation:rcPulso 2.6s ease-in-out infinite; }
+.rc-no.atual .rc-circ b{ color:#f6ecc9; }
+.rc-no.ok .rc-circ{ border:3px solid #c9a961; } .rc-no.ok .rc-circ b{ color:#efe3bd; }
+.rc-ok{ position:absolute; top:10px; right:14px; width:24px; height:24px; border-radius:50%; background:#3fae7a; color:#fff; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.rc-no.bloq .rc-circ, .rc-no.pausa .rc-circ{ opacity:.92; }
+.rc-no small{ font-size:11.5px; font-weight:700; color:var(--ink-300); text-align:center; line-height:1.25; max-width:140px; }
+.rc-no.atual small{ color:#e2bf62; } .rc-no.ok small{ color:#3fae7a; }
+.rc-no:hover .rc-circ{ transform:translateY(-3px); }
+@keyframes rcPulso{ 0%,100%{ box-shadow:0 0 0 4px rgba(226,191,98,.16), 0 0 20px 2px rgba(226,191,98,.35); } 50%{ box-shadow:0 0 0 6px rgba(226,191,98,.22), 0 0 34px 8px rgba(226,191,98,.55); } }
+@media (max-width:900px){ .rc-no{ width:112px; } .rc-circ{ width:108px; height:108px; } .rc-circ img{ width:60px; height:60px; margin-top:9px; } .rc-circ b{ font-size:8.3px; padding:0 5px; max-width:98px; } .rc-liga{ margin-top:54px; min-width:16px; } .rc-no small{ font-size:10.5px; max-width:112px; } .rc-trilho{ justify-content:flex-start; } }
+@media (prefers-reduced-motion:reduce){ .rc-no.atual .rc-circ{ animation:none; } }
+/* reconhecimento */
+.rc-painel{ margin-top:30px; position:relative; } .rc-painel h2{ font-family:var(--font-display); font-size:22px; margin:0 0 12px; }
+.rc-estrela{ background:linear-gradient(90deg, rgba(212,175,55,.25), rgba(212,175,55,.06)); border:1px solid rgba(212,175,55,.5); border-radius:14px; padding:10px 14px; font-weight:800; margin-bottom:12px; }
+.rc-estrela.eu{ animation:rcBrilho 2.4s ease-in-out infinite; }
+@keyframes rcBrilho{ 0%,100%{ box-shadow:0 0 0 0 rgba(212,175,55,.0); } 50%{ box-shadow:0 0 22px 2px rgba(212,175,55,.55); } }
+.rc-grade{ display:grid; grid-template-columns:1.2fr 1fr; gap:12px; margin-bottom:12px; } @media (max-width:760px){ .rc-grade{ grid-template-columns:1fr; } }
+.rc-card{ background:var(--petrol-850,#10262c); border:1px solid rgba(212,175,55,.25); border-radius:16px; padding:16px; }
+html[data-tema="claro"] .rc-card{ background:#fff; box-shadow:0 10px 26px -20px rgba(16,38,44,.45); }
+.rc-num{ font-family:var(--font-display); font-size:40px; font-weight:800; color:var(--gold-2,#d4af37); line-height:1; } .rc-num small{ font-family:var(--font-body); font-size:13px; color:var(--ink-300); margin-left:6px; }
+.rc-selo{ font-weight:800; font-size:16px; margin:6px 0 10px; }
+.rc-prog{ height:10px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:6px; } .rc-prog span{ display:block; height:100%; background:linear-gradient(90deg,#d4af37,#f6e3a1); }
+.rc-selos{ display:flex; gap:10px; margin-top:10px; font-size:26px; } .rc-selos span{ filter:grayscale(1) opacity(.35); } .rc-selos span.on{ filter:none; }
+.rc-rank ol, .rc-rank-lista{ margin:8px 0; padding-left:0; list-style:none; } .rc-rank li, .rc-rank-lista li{ display:flex; justify-content:space-between; padding:6px 10px; border-radius:10px; } .rc-rank li.eu{ background:rgba(212,175,55,.18); font-weight:800; } .rc-rank li em, .rc-rank-lista li em{ font-style:normal; font-weight:800; color:var(--gold-2); }
+.rc-elogios > b{ display:block; margin-bottom:8px; font-size:16px; }
+.rc-el{ display:flex; gap:12px; align-items:flex-start; padding:10px; border-radius:12px; margin-bottom:6px; } .rc-el.novo{ background:rgba(212,175,55,.12); }
+.rc-emo{ font-size:30px; line-height:1; } .rc-el-tx{ flex:1; } .rc-el-tx p{ margin:0 0 2px; font-size:15px; } .rc-el-tx small{ color:var(--ink-300); }
+.rc-confete{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; } .rc-confete i{ position:absolute; top:-30px; font-style:normal; font-size:22px; animation:rcCai 2.2s ease-in forwards; }
+@keyframes rcCai{ to{ transform:translateY(520px) rotate(320deg); opacity:0; } }
+.rc-escola{ position:relative; } .rc-esc-top{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+.rc-emos{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; } .rc-emos button{ font-size:24px; width:48px; height:48px; border-radius:14px; border:1px solid rgba(212,175,55,.3); background:transparent; cursor:pointer; } .rc-emos button.on{ background:rgba(212,175,55,.25); border-color:#d4af37; transform:scale(1.08); }
+.rc-linha{ display:flex; gap:8px; } .rc-linha input{ flex:1; padding:10px 12px; border-radius:10px; }
+.rc-hist{ margin-top:10px; }

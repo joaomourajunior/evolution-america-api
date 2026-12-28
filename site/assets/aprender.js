@@ -342,6 +342,8 @@
   const U = {
     media: { p: 'Média', e: 'Average', s: 'Promedio' }, reforco: { p: '🔁 Em reforço', e: '🔁 In review', s: '🔁 En refuerzo' },
     boletim: { p: '📒 Boletim', e: '📒 Report card', s: '📒 Boletín' },
+    cursoConcl: { p: 'Curso concluído', e: 'Course completed', s: 'Curso completado' },
+    baixarDiploma: { p: '🎓 Baixar certificado (PDF)', e: '🎓 Download certificate (PDF)', s: '🎓 Descargar certificado (PDF)' },
     aula: { p: 'Aula', e: 'Lesson', s: 'Clase' }, prova: { p: 'Prova do módulo', e: 'Module exam', s: 'Examen del módulo' },
     tent: { p: 'tentativas', e: 'attempts', s: 'intentos' }, pend: { p: 'pendente', e: 'pending', s: 'pendiente' },
     conceito: { p: 'Conceito', e: 'Grade', s: 'Concepto' }, seq: { p: 'dias seguidos', e: 'days in a row', s: 'días seguidos' },
