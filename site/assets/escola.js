@@ -696,4 +696,21 @@
     const box = img.closest('.sb-brand-escola'); if (box) box.classList.toggle('logo-escura', !!r.escura);
   }
   document.querySelectorAll('.sb-escola-img').forEach((img) => { new MutationObserver(() => ajustaLogo(img)).observe(img, { attributes: true, attributeFilter: ['src'] }); ajustaLogo(img); });
+
+  /* capa da trilha (HUB): imagem grande, ajustada sozinha para 16:9 sem limite de tamanho de arquivo */
+  const inpCapa = document.getElementById('cover-image-input');
+  if (inpCapa) inpCapa.addEventListener('change', async (ev) => {
+    const file = inpCapa.files[0]; if (!file) return;
+    ev.stopImmediatePropagation();
+    if (file.size > 15 * 1024 * 1024) { showToast('⚠️ ' + T('Imagem muito grande. Use um arquivo até ~600KB.')); inpCapa.value = ''; return; }
+    const url = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(file); });
+    const pronto = await new Promise((ok) => { const im = new Image(); im.onload = () => {
+      const W = 1100, H = 1100, r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / r, h = H / r, c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) / 2, w, h, 0, 0, W, H);
+      let q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > 0.5) { q -= 0.08; d = c.toDataURL('image/jpeg', q); } ok(d);
+    }; im.onerror = () => ok(null); im.src = url; });
+    if (!pronto) return showToast('⚠️ ' + T('Não consegui abrir esta imagem. Tente outra foto.'));
+    PENDING_COVER_IMAGE = pronto;
+    if (typeof renderCoverImagePreview === 'function') renderCoverImagePreview(pronto);
+  }, true);
 })();
