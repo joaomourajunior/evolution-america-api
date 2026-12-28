@@ -5,7 +5,7 @@
 'use strict';
 (function () {
   const L = (window.EA && EA.lang) || 'pt-BR';
-  const VER = '1';
+  const VER = '2';
   const U = {
     titulo: { 'pt-BR': 'Voz da narração', en: 'Narration voice', es: 'Voz de la narración' },
     texto: { 'pt-BR': 'Vozes naturais, com som humano, em todas as aulas e no TLT Fácil. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: 'Natural, human-sounding voices in every lesson and in TLT Easy. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: 'Voces naturales, con sonido humano, en todas las clases y en el TLT Fácil. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
@@ -74,7 +74,7 @@
         if (tocando) return;
         const a = new Audio(url.amostra(b.dataset.t)); a._g = b.dataset.t; AMOSTRA = a; b.textContent = '❚❚';
         a.onended = () => { b.textContent = '▶'; AMOSTRA = null; };
-        tocar(a).catch(() => { b.textContent = '▶'; showToast('⚠️ ' + x(U.falha)); });
+        tocar(a).catch(() => { const a2 = new Audio(url.aula('m1-l1', b.dataset.t)); a2._g = b.dataset.t; AMOSTRA = a2; a2.onended = a.onended; tocar(a2).catch(() => { b.textContent = '▶'; showToast('⚠️ ' + x(U.falha)); }); });
       }; });
       fundo.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('ea-voz-genero', b.dataset.u); } catch (_) {} pararAmostra(); montar(); document.dispatchEvent(new CustomEvent('ea-voz-trocou')); }; });
       const r = fundo.querySelector('.ea-vel');
