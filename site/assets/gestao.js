@@ -728,3 +728,51 @@ function sairPreviaDono(){
   goToOwnerCourses();
 }
 (function(){ const _o = doLogout; doLogout = function(){ if (PREVIA_DONO) { document.getElementById('ea-faixa-previa')?.remove(); document.body.classList.remove('ea-previa'); PREVIA_DONO = null; } return _o.apply(this, arguments); }; })();
+
+/* ===================== VÍDEO DE CADA AULA ===================== */
+// Sugestões iniciais (português) encontradas no YouTube pelo tema de cada aula — o dono confere e troca quando quiser.
+const VIDEO_SUGESTAO = {
+  'm1-l1': 'R82J27tPxxA', 'm1-l2': 'xbez6jbJcC0', 'm1-l3': 'GSL03qvi1QE', 'm1-l4': 'DBd3bCZaRKE',
+  'm2-l2': '1VDcke66TRE', 'm2-l3': 'oGIKFbjjvXE', 'm3-l1': 'BFsm1OKwkps', 'm3-l3': 'dwQqK2sqbDc',
+  'm3-l4': 'E_RvDEfCiYc', 'm5-l1': 'PXChLtAsueU', 'm5-l4': 'DaZDKAax5_c', 'm6-l1': 'HnYiBomo4fA',
+};
+let VIDEOS = null;
+async function carregaVideos(){ try { VIDEOS = (await (await fetch(API_BASE_URL + '/videos', { cache: 'no-store' })).json()).videos || {}; } catch (_) { VIDEOS = VIDEOS || {}; } return VIDEOS; }
+function videoDaAula(key){
+  const reg = (VIDEOS || {})[key] || {};
+  const v = reg[EA.lang] || reg['pt-BR'];
+  if (v) return v.tipo === 'nenhum' ? null : { ...v, sugestao: false };
+  return VIDEO_SUGESTAO[key] ? { tipo: 'youtube', id: VIDEO_SUGESTAO[key], inicio: 0, sugestao: true } : null;
+}
+function tituloAula(key){
+  const [m, l] = key.split('-l'); const mod = COURSE.modules.find(x => x.id === m);
+  return (mod && mod.lessons[+l - 1] && mod.lessons[+l - 1].title) || key;
+}
+renderVideoPanel = function(key){
+  if (!VIDEOS) { carregaVideos().then(() => document.querySelectorAll('.ea-video[data-k="' + key + '"]').forEach(el => { el.outerHTML = renderVideoPanel(key); })); return `<div class="ea-video" data-k="${key}"><div class="tlt-carregando">⏳</div></div>`; }
+  const v = videoDaAula(key);
+  const src = !v ? '' : v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}`;
+  const dono = IS_OWNER && !IS_STUDENT;
+  const acoes = dono ? `<div class="ea-aula-voz" data-notr>
+      <button type="button" class="btn-primary mini" onclick="escolherVideoAula('${key}')">🎬 ${esc(v ? T('Trocar vídeo') : T('Colocar vídeo'))}</button>
+      <a class="btn-ghost mini ea-bt-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(tituloAula(key) + (EA.lang === 'en' ? ' AI explained' : EA.lang === 'es' ? ' IA explicado' : ' IA explicado'))}">🔎 ${esc(T('Buscar no YouTube'))}</a>
+      ${v ? `<button type="button" class="btn-ghost mini" onclick="salvarVideoAula('${key}', 'nenhum')">🚫 ${esc(T('Sem vídeo nesta aula'))}</button>` : ''}
+      ${v && v.sugestao ? `<span class="ea-badge ouro">${esc(T('Sugestão automática — confira o vídeo'))}</span>` : ''}
+    </div>` : '';
+  if (!v) return `<div class="ea-video" data-k="${key}"><div class="soon-box"><div class="ic">🎬</div><p>${esc(T('O vídeo desta aula ainda não foi publicado.'))}</p></div>${acoes}</div>`;
+  return `<div class="ea-video" data-k="${key}">${acoes}<div class="ea-video-moldura"><iframe src="${src}" title="${esc(tituloAula(key))}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
+};
+async function salvarVideoAula(key, url){
+  try {
+    await apiFetch('/owner/videos/' + key, { method: 'PUT', body: JSON.stringify({ lang: EA.lang, url }) });
+    await carregaVideos();
+    document.querySelectorAll('.ea-video[data-k="' + key + '"]').forEach(el => { el.outerHTML = renderVideoPanel(key); });
+    showToast('✅ ' + T('Vídeo da aula salvo!'));
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+async function escolherVideoAula(key){
+  const v = await eaForm({ titulo: T('Vídeo da aula'), icone: '🎬', texto: T('Cole o link do vídeo do YouTube ou do Vimeo. Ele vale para esta aula no idioma em que você está agora.'), ok: T('Salvar'), campos: [
+    { id: 'url', rotulo: T('Link do vídeo'), obrigatorio: true, placeholder: 'https://www.youtube.com/watch?v=...', max: 300, login: false },
+  ] });
+  if (v) salvarVideoAula(key, v.url);
+}

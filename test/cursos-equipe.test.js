@@ -137,3 +137,13 @@ test('voz do dono no TLT: grava, lista, toca e apaga; só o dono grava', async (
   await D(request(app).delete('/api/owner/tlt-audio/equipe/boas-vindas/pt-BR'));
   assert.equal((await request(app).get('/api/tlt-audio/equipe/boas-vindas/pt-BR')).status, 404);
 });
+
+test('vídeo da aula: link do YouTube por idioma, link inválido barrado', async () => {
+  const r = await D(request(app).put('/api/owner/videos/m1-l1')).send({ lang: 'pt-BR', url: 'https://youtu.be/dQw4w9WgXcQ?t=30' });
+  assert.equal(r.status, 200); assert.equal(r.body.video['pt-BR'].id, 'dQw4w9WgXcQ'); assert.equal(r.body.video['pt-BR'].inicio, 30);
+  assert.equal((await request(app).get('/api/videos')).body.videos['m1-l1']['pt-BR'].tipo, 'youtube');
+  assert.equal((await D(request(app).put('/api/owner/videos/m1-l1')).send({ lang: 'en', url: 'https://evil.com/x' })).status, 400);
+  assert.equal((await request(app).put('/api/owner/videos/m1-l1').send({ lang: 'en', url: 'https://youtu.be/dQw4w9WgXcQ' })).status, 401);
+  await D(request(app).put('/api/owner/videos/m1-l1')).send({ lang: 'pt-BR', url: '' });
+  assert.equal((await request(app).get('/api/videos')).body.videos['m1-l1'], undefined);
+});

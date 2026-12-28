@@ -46,6 +46,8 @@ function createApp() {
     res.type(m[1]).send(Buffer.from(m[2], 'base64'));
   });
   app.use('/api/tlt-audio', require('./tlt-audio').publico);
+  app.use('/api/videos', require('./videos').publico);
+  app.use('/api/owner/videos', require('./videos').dono);
   app.use('/api/auth', authRoutes);
   app.use('/api/classes', classesRoutes);
   app.use('/api/schools', schoolsRoutes);

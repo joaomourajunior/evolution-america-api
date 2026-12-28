@@ -8,6 +8,7 @@ const LANGS = ['pt-BR', 'en', 'es'];
 
 // texto em português → [código, inglês, espanhol]
 const MSG = {
+  'Link de vídeo inválido. Use um link do YouTube ou do Vimeo.': ['video_invalid', 'Invalid video link. Use a YouTube or Vimeo link.', 'Enlace de video no válido. Usa un enlace de YouTube o Vimeo.'],
   'Gravação muito longa. Grave até 10 minutos.': ['audio_too_long', 'Recording too long. Record up to 10 minutes.', 'Grabación demasiado larga. Graba hasta 10 minutos.'],
   'Gravação muito longa. Grave até 3 minutos.': ['audio_too_long', 'Recording too long. Record up to 3 minutes.', 'Grabación demasiado larga. Graba hasta 3 minutos.'],
   'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)': ['username_invalid', 'The username must have 3 to 40 characters: letters, numbers, dot, hyphen or underscore (no spaces)', 'El usuario debe tener de 3 a 40 caracteres: letras, números, punto, guion o guion bajo (sin espacios)'],
