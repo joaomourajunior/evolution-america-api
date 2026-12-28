@@ -8,12 +8,16 @@
   const L = (window.EA && EA.lang) || 'pt-BR';
   const D = {
     secretaria: ['Secretaria', 'Front office', 'Secretaría'],
+    editar: ['✏️ Editar', '✏️ Edit', '✏️ Editar'], editarDica: ['Corrija o nome e, se precisar, o login. A senha continua a mesma.', 'Fix the name and, if needed, the login. The password stays the same.', 'Corrige el nombre y, si hace falta, el usuario. La contraseña sigue igual.'], loginEst: ['Login (usuário)', 'Login (username)', 'Usuario'],
+    cancelarMat: ['🗑 Cancelar matrícula', '🗑 Cancel enrollment', '🗑 Cancelar matrícula'], cancelarQ: ['Cancelar a matrícula de {n}? O acesso dele e do responsável deixa de funcionar e as notas e conversas dele são apagadas. Isso não pode ser desfeito.', 'Cancel {n}’s enrollment? Their access and the guardian’s stop working and their grades and messages are deleted. This cannot be undone.', '¿Cancelar la matrícula de {n}? El acceso del estudiante y del responsable deja de funcionar y sus notas y conversaciones se borran. No se puede deshacer.'],
+    renomear: ['✏️ Renomear', '✏️ Rename', '✏️ Renombrar'], excluirTurma: ['🗑 Excluir turma', '🗑 Delete class', '🗑 Eliminar grupo'], excluirTurmaQ: ['Excluir a turma {n}? Ela está vazia.', 'Delete the class {n}? It is empty.', '¿Eliminar el grupo {n}? Está vacío.'],
     comoMat: ['Como matricular e dar o acesso (passo a passo)', 'How to enroll and give access (step by step)', 'Cómo matricular y dar el acceso (paso a paso)'],
-    g1: ['Crie a turma (uma vez só). Ex.: "5º ano A · Manhã".', 'Create the class (only once). E.g. "Grade 5 A · Morning".', 'Crea el grupo (una sola vez). Ej.: "5º A · Mañana".'],
+    g1: ['Crie a turma (uma vez só). Ex.: 5º ano A · Manhã.', 'Create the class (only once). E.g. "Grade 5 A · Morning".', 'Crea el grupo (una sola vez). Ej.: "5º A · Mañana".'],
     g2: ['Em ➕ Matricular, preencha o nome do estudante, a turma e, se quiser, o responsável com o WhatsApp.', 'In ➕ Enroll, fill in the student name, the class and, if you want, the guardian with WhatsApp.', 'En ➕ Matricular, completa el nombre del estudiante, el grupo y, si quieres, el responsable con WhatsApp.'],
     g3: ['Toque em "Matricular e gerar acesso": a plataforma cria o login e uma senha provisória e monta a mensagem pronta.', 'Tap “Enroll and create access”: the platform creates the login and a temporary password and writes the message.', 'Toca “Matricular y generar acceso”: la plataforma crea el usuario y una contraseña provisional y arma el mensaje.'],
     g4: ['Envie pelo 💬 WhatsApp (ou copie). O estudante entra no Ambiente Virtual do Estudante e, no 1º acesso, cria a própria senha.', 'Send it via 💬 WhatsApp (or copy). The student enters the Student Virtual Environment and creates their own password on first sign-in.', 'Envíalo por 💬 WhatsApp (o cópialo). El estudiante entra al Entorno Virtual del Estudiante y, en el 1er acceso, crea su contraseña.'],
     g5: ['Esqueceu a senha? Em 👥 Estudantes, toque em 🔑 Nova senha: a escola gera outra provisória e envia de novo.', 'Forgot the password? In 👥 Students, tap 🔑 New password: the school creates another temporary one and sends it again.', '¿Olvidó la contraseña? En 👥 Estudiantes, toca 🔑 Nueva contraseña: la escuela genera otra provisional y la envía de nuevo.'],
+    g6: ['Precisa corrigir? Em 👥 Estudantes use ✏️ Editar (nome e login), 🔁 Turma ou 📚 Cursos. Em 🏫 Turmas e cursos use ✏️ Renomear.', 'Need to fix something? In 👥 Students use ✏️ Edit (name and login), 🔁 Class or 📚 Courses. In 🏫 Classes and courses use ✏️ Rename.', '¿Hay que corregir? En 👥 Estudiantes usa ✏️ Editar (nombre y usuario), 🔁 Grupo o 📚 Cursos. En 🏫 Grupos y cursos usa ✏️ Renombrar.'],
     passo1: ['Primeiro passo: criar a turma', 'First step: create the class', 'Primer paso: crear el grupo'], turmaPadrao1: ['Turma 1', 'Class 1', 'Grupo 1'], criarSeguir: ['Criar turma e seguir', 'Create class and continue', 'Crear grupo y seguir'],
     conversas: ['Conversas', 'Messages', 'Conversaciones'],
     secLead: ['Matrículas, responsáveis, cursos de cada turma e de cada estudante, e o link de inscrição da escola.', 'Enrollments, guardians, courses per class and per student, and the school sign-up link.', 'Matrículas, responsables, cursos de cada grupo y de cada estudiante, y el enlace de inscripción de la escuela.'],
@@ -131,7 +135,7 @@
   // passo a passo curto, sempre à vista na hora de matricular
   function guia() {
     return `<details class="es-card es-guia" ${SEC.estudantes.length ? '' : 'open'}><summary>📘 ${e(t('comoMat'))}</summary><ol>
-      <li>${e(t('g1'))}</li><li>${e(t('g2'))}</li><li>${e(t('g3'))}</li><li>${e(t('g4'))}</li><li>${e(t('g5'))}</li></ol></details>`;
+      <li>${e(t('g1'))}</li><li>${e(t('g2'))}</li><li>${e(t('g3'))}</li><li>${e(t('g4'))}</li><li>${e(t('g5'))}</li><li>${e(t('g6'))}</li></ol></details>`;
   }
   function abaMat() {
     const c = document.getElementById('es-corpo');
@@ -179,18 +183,31 @@
         <div class="es-est-tx"><b>${e(x.nome)}</b><small>👤 ${e(x.usuario)} · 🏫 ${e(x.turma)}${x.precisaTrocarSenha ? ` · <span class="es-pend">${e(t('trocaPend'))}</span>` : ''}</small>
           <div class="es-chips">${x.cursos.map((m) => `<span class="${x.individual[m] === true ? 'ind' : ''}">${e(nomeC(m))}</span>`).join('') || '—'}</div>
           <small>👪 ${x.resp ? e(x.resp.nome) + (x.resp.telefone ? ' · ' + e(x.resp.telefone) : '') + (x.resp.usuario ? ' · 🔐 ' + e(x.resp.usuario) : '') : e(t('semResp'))}</small></div>
-        <div class="es-est-bt"><button type="button" class="btn-ghost mini" data-a="senha">${e(t('novaSenha'))}</button><button type="button" class="btn-ghost mini" data-a="cursos">${e(t('cursosBt'))}</button><button type="button" class="btn-ghost mini" data-a="turma">${e(t('trocarTurma'))}</button><button type="button" class="btn-ghost mini" data-a="resp">${e(t('respBt'))}</button><button type="button" class="btn-primary mini" data-a="conv">${e(t('conversar'))}</button></div>
+        <div class="es-est-bt"><button type="button" class="btn-ghost mini" data-a="editar">${e(t('editar'))}</button><button type="button" class="btn-ghost mini" data-a="senha">${e(t('novaSenha'))}</button><button type="button" class="btn-ghost mini" data-a="cursos">${e(t('cursosBt'))}</button><button type="button" class="btn-ghost mini" data-a="turma">${e(t('trocarTurma'))}</button><button type="button" class="btn-ghost mini" data-a="resp">${e(t('respBt'))}</button><button type="button" class="btn-primary mini" data-a="conv">${e(t('conversar'))}</button><button type="button" class="btn-ghost mini es-perigo" data-a="del">${e(t('cancelarMat'))}</button></div>
       </div>`).join('') || `<p class="ea-dica">${e(t('nenhumEst'))}</p>`}</div>`;
     const inp = c.querySelector('input[type="search"]');
     inp.oninput = () => { BUSCA = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { abaEst(); const n = document.querySelector('#es-corpo input[type="search"]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
     c.querySelectorAll('.es-est').forEach((row) => {
       const x = SEC.estudantes.find((y) => y.id === +row.dataset.id);
+      row.querySelector('[data-a="editar"]').onclick = () => editarAluno(x);
+      row.querySelector('[data-a="del"]').onclick = () => cancelarAluno(x);
       row.querySelector('[data-a="senha"]').onclick = () => novaSenha(x);
       row.querySelector('[data-a="cursos"]').onclick = () => cursosAluno(x);
       row.querySelector('[data-a="turma"]').onclick = () => turmaAluno(x);
       row.querySelector('[data-a="resp"]').onclick = () => respAluno(x);
       row.querySelector('[data-a="conv"]').onclick = () => window.goToConversas('aluno:' + x.id);
     });
+  }
+  async function editarAluno(x) {
+    const r = await eaForm({ titulo: t('editar').replace('✏️ ', ''), icone: '✏️', texto: t('editarDica'), campos: [
+      { id: 'nome', rotulo: t('nomeEst'), obrigatorio: true, valor: x.nome, max: 120 },
+      { id: 'usuario', rotulo: t('loginEst'), obrigatorio: true, valor: x.usuario, login: true, max: 40 }], ok: t('salvar') });
+    if (!r) return;
+    try { await apiFetch('/secretaria/estudantes/' + x.id, { method: 'PUT', body: JSON.stringify({ nome: r.nome, usuario: r.usuario }) }); showToast('✅ ' + t('salvo')); await carregaSec(); desenhaSec(); } catch (err) { erro(err); }
+  }
+  async function cancelarAluno(x) {
+    if (!(await eaConfirma(t('cancelarQ', { n: x.nome }), t('cancelarMat'), true))) return;
+    try { await apiFetch('/secretaria/estudantes/' + x.id, { method: 'DELETE' }); showToast('🗑 ' + x.nome); await carregaSec(); desenhaSec(); } catch (err) { erro(err); }
   }
   async function novaSenha(x) {
     const campos = x.resp ? [{ id: 'quem', rotulo: t('quem'), tipo: 'select', valor: 'aluno', opcoes: [{ v: 'aluno', t: t('doAluno') + ' · ' + x.nome }, { v: 'resp', t: t('doResp') + ' · ' + x.resp.nome }] }] : [];
@@ -278,10 +295,18 @@
       <div class="es-turmas">${SEC.turmas.map((k) => `<div class="es-card es-turma" data-id="${k.id}"><h3>🏫 ${e(k.nome)} <small>· ${k.alunos} ${e(t('alunos'))}</small></h3>
         <div class="field"><label>${e(t('cursosTurma'))}</label>${checksCursos(k.cursos, 'c' + k.id)}</div>
         <div class="field"><label>${e(t('profs'))}</label>${SEC.professores.length ? `<div class="ea-checks">${SEC.professores.map((p) => `<label class="ea-check"><input type="checkbox" name="p${k.id}" value="${p.id}" ${k.professores.includes(p.id) ? 'checked' : ''}> <span>${e(p.nome)}</span></label>`).join('')}</div>` : `<div class="ea-dica">${e(t('semProf'))}</div>`}<div class="ea-dica">${e(t('profsDica'))}</div></div>
-        <button type="button" class="btn-primary mini" data-a="sv">${e(t('salvar'))}</button></div>`).join('') || `<p class="ea-dica">${e(t('semTurma'))}</p>`}</div>`;
+        <div class="es-linha"><button type="button" class="btn-primary mini" data-a="sv">${e(t('salvar'))}</button><button type="button" class="btn-ghost mini" data-a="ren">${e(t('renomear'))}</button>${k.alunos ? '' : `<button type="button" class="btn-ghost mini es-perigo" data-a="exc">${e(t('excluirTurma'))}</button>`}</div></div>`).join('') || `<p class="ea-dica">${e(t('semTurma'))}</p>`}</div>`;
     c.querySelector('[data-a="nt"]').onclick = async () => { if (await novaTurma()) desenhaSec(); };
     c.querySelectorAll('.es-turma').forEach((box) => {
       const id = +box.dataset.id;
+      const k = SEC.turmas.find((z) => z.id === id);
+      box.querySelector('[data-a="ren"]').onclick = async () => {
+        const r = await eaForm({ titulo: t('renomear').replace('✏️ ', ''), icone: '🏫', campos: [{ id: 'nome', rotulo: t('nomeTurma'), obrigatorio: true, valor: k.nome, max: 100 }], ok: t('salvar') });
+        if (!r) return;
+        try { await apiFetch('/secretaria/turmas/' + id, { method: 'PUT', body: JSON.stringify({ nome: r.nome }) }); showToast('✅ ' + t('salvo')); await carregaSec(); desenhaSec(); } catch (err) { erro(err); }
+      };
+      const ex = box.querySelector('[data-a="exc"]');
+      if (ex) ex.onclick = async () => { if (!(await eaConfirma(t('excluirTurmaQ', { n: k.nome }), t('excluirTurma'), true))) return; try { await apiFetch('/secretaria/turmas/' + id, { method: 'DELETE' }); await carregaSec(); desenhaSec(); } catch (err) { erro(err); } };
       box.querySelector('[data-a="sv"]').onclick = async () => {
         const cursos = [...box.querySelectorAll(`[name="c${id}"]:checked`)].map((i) => i.value), professores = [...box.querySelectorAll(`[name="p${id}"]:checked`)].map((i) => +i.value);
         try { await apiFetch('/secretaria/turmas/' + id, { method: 'PUT', body: JSON.stringify({ cursos, professores }) }); showToast('✅ ' + t('salvo')); await carregaSec(); } catch (err) { erro(err); }

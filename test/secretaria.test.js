@@ -134,3 +134,15 @@ test('conversas: escola↔estudante, avisos da turma, responsável, equipe e Evo
   assert.ok(lo.every((c) => !c.ultima)); // só os canais fixos, vazios
   assert.equal((await B(request(app).post('/api/secretaria/estudantes/' + aluno.id + '/nova-senha'), outra)).status, 404);
 });
+
+test('secretaria edita nome e login, exclui turma vazia e cancela matrícula', async () => {
+  const sec = (await B(request(app).get('/api/secretaria'), secr)).body;
+  const bia = sec.estudantes.find((x) => x.nome === 'Bia Lima');
+  const r = await B(request(app).put('/api/secretaria/estudantes/' + bia.id), secr).send({ nome: 'Beatriz Lima', usuario: 'Beatriz.Lima' });
+  assert.equal(r.status, 200); assert.equal(r.body.estudante.nome, 'Beatriz Lima'); assert.equal(r.body.estudante.usuario, 'beatriz.lima');
+  assert.equal((await B(request(app).put('/api/secretaria/estudantes/' + bia.id), secr).send({ usuario: 'lucas.souza' })).status, 409);
+  assert.equal((await B(request(app).delete('/api/secretaria/turmas/' + turmaA.id), secr)).status, 400);
+  assert.equal((await B(request(app).delete('/api/secretaria/turmas/' + turmaB.id), secr)).status, 200);
+  assert.equal((await B(request(app).delete('/api/secretaria/estudantes/' + bia.id), secr)).status, 200);
+  assert.ok(!(await B(request(app).get('/api/secretaria'), secr)).body.estudantes.some((x) => x.id === bia.id));
+});

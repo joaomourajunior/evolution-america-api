@@ -158,6 +158,39 @@ router.post('/estudantes/:id/nova-senha', async (req, res) => {
   await req.db.write();
   res.json({ acesso: { usuario: x.s.username, senha, nome: x.s.name } });
 });
+// PUT /api/secretaria/estudantes/:id { nome?, usuario? } — corrige nome e login do estudante
+router.put('/estudantes/:id', async (req, res) => {
+  const x = achaAluno(req.school, req.params.id); if (!x) return res.status(404).json({ error: 'Estudante não encontrado' });
+  const b = req.body || {};
+  if (b.nome !== undefined) { const n = txt(b.nome, 120); if (!n) return res.status(400).json({ error: 'Informe o nome do estudante' }); x.s.name = n; }
+  if (b.usuario !== undefined) {
+    const u = txt(b.usuario, 40).toLowerCase();
+    if (!/^[a-z0-9._-]{3,40}$/.test(u)) return res.status(400).json({ error: 'O usuário deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado (sem espaços)' });
+    const usados = loginsUsados(req.school); usados.delete(String(x.s.username).toLowerCase());
+    if (usados.has(u)) return res.status(409).json({ error: 'Já existe outro login igual nesta escola' });
+    x.s.username = u;
+  }
+  await req.db.write();
+  res.json({ estudante: alunoPublico(req.db, req.school, x.s, x.c, req.lang) });
+});
+// DELETE /api/secretaria/estudantes/:id — cancela a matrícula (apaga também as conversas dele e do responsável)
+router.delete('/estudantes/:id', async (req, res) => {
+  const x = achaAluno(req.school, req.params.id); if (!x) return res.status(404).json({ error: 'Estudante não encontrado' });
+  x.c.students = x.c.students.filter((s) => s.id !== x.s.id);
+  if (Array.isArray(req.db.data.conversas)) req.db.data.conversas = req.db.data.conversas.filter((c) => !(c.schoolId === req.school.id && (c.chave === 'aluno:' + x.s.id || c.chave === 'resp:' + x.s.id)));
+  await req.db.write();
+  res.json({ ok: true });
+});
+// DELETE /api/secretaria/turmas/:id — só turma vazia
+router.delete('/turmas/:id', async (req, res) => {
+  const k = req.school.classes.find((c) => c.id === Number(req.params.id));
+  if (!k) return res.status(404).json({ error: 'Turma não encontrada' });
+  if (k.students.length) return res.status(400).json({ error: 'A turma ainda tem estudantes. Mude-os de turma antes de excluir.' });
+  req.school.classes = req.school.classes.filter((c) => c.id !== k.id);
+  if (Array.isArray(req.db.data.conversas)) req.db.data.conversas = req.db.data.conversas.filter((c) => !(c.schoolId === req.school.id && c.chave === 'turma:' + k.id));
+  await req.db.write();
+  res.json({ ok: true });
+});
 router.put('/estudantes/:id/responsavel', async (req, res) => {
   const x = achaAluno(req.school, req.params.id); if (!x) return res.status(404).json({ error: 'Estudante não encontrado' });
   const r = dadosResp(req.body || {});
