@@ -14,11 +14,7 @@ function findSchoolBySlug(db, slug) {
 // A direção (role "admin") sempre enxerga tudo — as permissões salvas só
 // valem de fato para outros papéis (ex: "professor"), que a diretora
 // restringe aos poucos pelo Painel da Escola.
-function effectivePermissions(user) {
-  const todas = { turmas: true, relatorios: true, evoia: true, tickets: true, treinamento: true };
-  if (user.role === 'admin') return todas;
-  return { ...todas, ...(user.permissions || {}) };
-}
+function effectivePermissions(user) { return require('./perfis').permissoes(user); }
 
 // GET /api/auth/schools — usado para popular os <select> de escola no login
 router.get('/schools', async (req, res) => {

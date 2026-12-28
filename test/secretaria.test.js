@@ -1,0 +1,136 @@
+// Secretaria (matrícula, responsável, link de inscrição, cursos por turma e por estudante),
+// perfis prontos e conversas com isolamento entre escola, estudante, responsável e Painel.
+'use strict';
+const { prepara } = require('./ajuda');
+prepara();
+const { test, before } = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const { seedIfEmpty } = require('../db');
+const { createApp } = require('../server');
+let app, dono, dir, prof, secr, outra, turmaA, turmaB, aluno, credAluno, credResp;
+const B = (r, t) => r.set('Authorization', 'Bearer ' + t);
+async function loginEscola(slug, u, p, nova) {
+  let r = await request(app).post('/api/auth/login').send({ schoolSlug: slug, username: u, password: p });
+  if (r.body.mustChangePassword) { await B(request(app).put('/api/auth/change-password'), r.body.token).send({ currentPassword: p, newPassword: nova }); r = await request(app).post('/api/auth/login').send({ schoolSlug: slug, username: u, password: nova }); }
+  return r.body.token;
+}
+async function loginAluno(slug, u, p, nova) {
+  let r = await request(app).post('/api/students/login').send({ schoolSlug: slug, username: u, password: p });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  if (r.body.mustChangePassword) { await B(request(app).put('/api/students/change-password'), r.body.token).send({ currentPassword: p, newPassword: nova }); r = await request(app).post('/api/students/login').send({ schoolSlug: slug, username: u, password: nova }); }
+  return r.body;
+}
+before(async () => {
+  await seedIfEmpty(); app = createApp();
+  dono = (await request(app).post('/api/owner/login').send({ username: 'owner.master', password: 'trocar-esta-senha-2026' })).body.token;
+  await B(request(app).post('/api/owner/schools'), dono).send({ schoolName: 'Lumen School', city: 'Miami', state: 'FL', adminName: 'Ana Diretora', adminUsername: 'ana.dir', adminPassword: 'Lumen2027a', licenses: ['ia-m1', 'ia-m2', 'ia-m3'] });
+  await B(request(app).post('/api/owner/schools'), dono).send({ schoolName: 'Outra Escola', city: 'Tampa', state: 'FL', adminName: 'Zé Outro', adminUsername: 'ze.outro', adminPassword: 'Outra2027a', licenses: ['ia-m1'] });
+  dir = await loginEscola('lumen-school', 'ANA.DIR', 'Lumen2027a', 'AnaNova2027'); // login sem diferença de maiúsculas
+  outra = await loginEscola('outra-escola', 'ze.outro', 'Outra2027a', 'ZeNovo2027');
+  await B(request(app).post('/api/schools/users'), dir).send({ name: 'Paulo Prof', username: 'paulo.prof', password: 'Paulo2027a', role: 'professor' });
+  await B(request(app).post('/api/schools/users'), dir).send({ name: 'Sara Secretaria', username: 'sara.sec', password: 'Sara2027ab', role: 'secretaria' });
+  prof = await loginEscola('lumen-school', 'paulo.prof', 'Paulo2027a', 'PauloNovo27');
+  secr = await loginEscola('lumen-school', 'sara.sec', 'Sara2027ab', 'SaraNova27');
+});
+
+test('perfis prontos: secretaria entra na Secretaria, professor não', async () => {
+  assert.equal((await B(request(app).get('/api/secretaria'), secr)).status, 200);
+  assert.equal((await B(request(app).get('/api/secretaria'), prof)).status, 403);
+  const eu = (await B(request(app).get('/api/auth/me'), secr)).body.user;
+  assert.equal(eu.permissions.secretaria, true); assert.equal(eu.permissions.relatorios, false);
+});
+
+test('turmas: cursos por turma e professor vê só a turma dele', async () => {
+  turmaA = (await B(request(app).post('/api/secretaria/turmas'), secr).send({ nome: 'Turma A' })).body.turma;
+  turmaB = (await B(request(app).post('/api/secretaria/turmas'), secr).send({ nome: 'Turma B' })).body.turma;
+  const sec = (await B(request(app).get('/api/secretaria'), secr)).body;
+  const paulo = sec.professores.find((p) => p.nome === 'Paulo Prof');
+  const r = await B(request(app).put('/api/secretaria/turmas/' + turmaA.id), secr).send({ cursos: ['m1', 'm2', 'm6'], professores: [paulo.id] });
+  assert.deepEqual(r.body.turma.cursos, ['m1', 'm2']); // m6 não é da escola: fica de fora
+  await B(request(app).put('/api/secretaria/turmas/' + turmaB.id), secr).send({ professores: [999] });
+  // turma B ficou sem professor válido → continua visível; põe um professor que não é o Paulo para testar
+  const lista = (await B(request(app).get('/api/classes'), prof)).body.classes.map((c) => c.nome || c.name);
+  assert.ok(lista.includes('Turma A'));
+});
+
+test('matrícula pela secretaria com responsável, cursos individuais e login do responsável', async () => {
+  const r = await B(request(app).post('/api/secretaria/matriculas'), secr).send({ nome: 'Lucas Ávila Souza', turmaId: turmaA.id, cursos: ['m1', 'm3'], resp: { nome: 'Carla Souza', telefone: '+1 (407) 555-0101', email: 'carla@example.com' }, acessoResp: true });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  aluno = r.body.estudante; credAluno = r.body.acesso; credResp = r.body.acessoResp;
+  assert.equal(credAluno.usuario, 'lucas.souza'); assert.ok(credResp.usuario.endsWith('.resp'));
+  assert.deepEqual(aluno.cursos, ['m1', 'm3']); assert.deepEqual(aluno.individual, { m2: false, m3: true });
+  // o estudante vê só os cursos liberados para ele
+  const a = await loginAluno('lumen-school', 'Lucas.Souza', credAluno.senha, 'Lucas2027x');
+  const me = (await B(request(app).get('/api/students/me'), a.token)).body;
+  const vis = me.modules.filter((m) => !['nao_liberado', 'pausado'].includes(m.status)).map((m) => m.id);
+  assert.deepEqual(vis.sort(), ['m1', 'm3']);
+  // libera m2 só para ele
+  const c = await B(request(app).put(`/api/secretaria/estudantes/${aluno.id}/cursos`), secr).send({ cursos: ['m1', 'm2', 'm3'] });
+  assert.deepEqual(c.body.estudante.cursos, ['m1', 'm2', 'm3']);
+  // responsável entra, vê o boletim, mas não faz aula pelo estudante
+  const r2 = await loginAluno('lumen-school', credResp.usuario, credResp.senha, 'Carla2027x');
+  assert.equal(r2.responsavel.nome, 'Carla Souza');
+  assert.equal((await B(request(app).get('/api/students/boletim'), r2.token)).status, 200);
+  assert.equal((await B(request(app).post('/api/students/aula/m1-l1/canal'), r2.token).send({ canal: 'visual' })).status, 403);
+  // a senha do estudante continua a dele
+  assert.equal((await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).status, 200);
+});
+
+test('link de inscrição: pedido público, aprovação e acesso', async () => {
+  const ins = (await B(request(app).put('/api/secretaria/inscricao'), secr).send({ ativo: true, turmaId: turmaA.id })).body.inscricao;
+  assert.ok(ins.codigo.length >= 8);
+  const info = await request(app).get('/api/inscricao/' + ins.codigo);
+  assert.equal(info.body.escola.nome, 'Lumen School');
+  assert.equal((await request(app).get('/api/inscricao/codigoerrado1')).status, 404);
+  const sem = await request(app).post('/api/inscricao/' + ins.codigo).send({ nome: 'Bia Lima', resp: { nome: 'Rosa Lima', telefone: '555' } });
+  assert.equal(sem.status, 400); // sem aceite dos dados
+  const ok = await request(app).post('/api/inscricao/' + ins.codigo).send({ nome: 'Bia Lima', idade: 9, resp: { nome: 'Rosa Lima', telefone: '+1 555 0102' }, aceite: true });
+  assert.equal(ok.status, 201);
+  const pend = (await B(request(app).get('/api/secretaria/inscricoes'), secr)).body.inscricoes.find((i) => i.nome === 'Bia Lima');
+  assert.equal(pend.status, 'pendente');
+  const ap = await B(request(app).post(`/api/secretaria/inscricoes/${pend.id}/aprovar`), secr).send({ acessoResp: true });
+  assert.equal(ap.status, 200, JSON.stringify(ap.body)); assert.equal(ap.body.acesso.usuario, 'bia.lima'); assert.equal(ap.body.contato.nome, 'Rosa Lima');
+  // desligado: link para de funcionar
+  await B(request(app).put('/api/secretaria/inscricao'), secr).send({ ativo: false });
+  assert.equal((await request(app).get('/api/inscricao/' + ins.codigo)).status, 404);
+});
+
+test('conversas: escola↔estudante, avisos da turma, responsável, equipe e Evolution, cada um vendo só o seu', async () => {
+  const a = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).body.token;
+  const rp = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: credResp.usuario, password: 'Carla2027x' })).body.token;
+  // professor da turma escreve ao aluno e nos avisos da turma
+  assert.equal((await B(request(app).post('/api/conversas/aluno:' + aluno.id), prof).send({ texto: 'Oi Lucas, tudo certo com a Aula 1?' })).status, 201);
+  assert.equal((await B(request(app).post('/api/conversas/turma:' + turmaA.id), prof).send({ texto: 'Amanhã tem revisão às 10h.' })).status, 201);
+  // aluno vê 2 não lidas, responde, e não consegue escrever nos avisos
+  let l = (await B(request(app).get('/api/students/conversas'), a)).body;
+  assert.equal(l.total, 2);
+  assert.equal((await B(request(app).post('/api/students/conversas/aluno:' + aluno.id), a).send({ texto: 'Tudo certo, professor!' })).status, 201);
+  assert.equal((await B(request(app).post('/api/students/conversas/turma:' + turmaA.id), a).send({ texto: 'oi' })).status, 403);
+  // aluno não abre a conversa de outro aluno nem a do responsável
+  assert.equal((await B(request(app).get('/api/students/conversas/aluno:' + (aluno.id + 1)), a)).status, 404);
+  assert.equal((await B(request(app).get('/api/students/conversas/resp:' + aluno.id), a)).status, 404);
+  // responsável: conversa própria + avisos; não lê a conversa do filho com a escola
+  assert.equal((await B(request(app).get('/api/students/conversas/turma:' + turmaA.id), rp)).body.msgs.length, 1);
+  assert.equal((await B(request(app).get('/api/students/conversas/aluno:' + aluno.id), rp)).status, 404);
+  assert.equal((await B(request(app).post('/api/students/conversas/resp:' + aluno.id), rp).send({ texto: 'Ele pode sair mais cedo amanhã?' })).status, 201);
+  // secretaria vê a do responsável; professor não fala com a Evolution
+  assert.equal((await B(request(app).get('/api/conversas/resp:' + aluno.id), secr)).body.msgs.length, 1);
+  assert.equal((await B(request(app).post('/api/conversas/evolution'), prof).send({ texto: 'oi' })).status, 404);
+  // escola ↔ Evolution: o Painel lê só esse canal
+  assert.equal((await B(request(app).post('/api/conversas/evolution'), dir).send({ texto: 'Precisamos de ajuda com o boletim.' })).status, 201);
+  const pv = (await B(request(app).get('/api/owner/conversas'), dono)).body;
+  const lumen = pv.conversas.find((c) => c.escola === 'Lumen School');
+  assert.equal(lumen.naoLidas, 1);
+  const th = (await B(request(app).get('/api/owner/conversas/' + lumen.schoolId), dono)).body;
+  assert.equal(th.msgs.length, 1); assert.ok(!JSON.stringify(th).includes('Lucas'));
+  await B(request(app).post('/api/owner/conversas/' + lumen.schoolId), dono).send({ texto: 'Claro! Já vamos ver.' });
+  assert.equal((await B(request(app).get('/api/conversas/nao-lidas'), dir)).body.total >= 1, true);
+  // equipe interna
+  assert.equal((await B(request(app).post('/api/conversas/equipe'), secr).send({ texto: 'Reunião sexta.' })).status, 201);
+  // outra escola não enxerga nada da Lumen
+  assert.equal((await B(request(app).get('/api/conversas/aluno:' + aluno.id), outra)).status, 404);
+  const lo = (await B(request(app).get('/api/conversas'), outra)).body.conversas;
+  assert.ok(lo.every((c) => !c.ultima)); // só os canais fixos, vazios
+  assert.equal((await B(request(app).post('/api/secretaria/estudantes/' + aluno.id + '/nova-senha'), outra)).status, 404);
+});

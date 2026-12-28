@@ -15,7 +15,7 @@ function moduleLabel(moduleId, lang) {
 
 // GET /api/reports/school
 router.get('/school', async (req, res) => {
-  const classes = req.school.classes;
+  const classes = require('./perfis').turmasVisiveis(req.user, req.school);
   let totalCompletions = 0;
 
   const classReports = classes.map((c) => {
@@ -50,7 +50,7 @@ router.get('/school', async (req, res) => {
 router.get('/search', async (req, res) => {
   const q = (req.query.q || '').toLowerCase().trim();
   const results = [];
-  req.school.classes.forEach((klass) => {
+  require('./perfis').turmasVisiveis(req.user, req.school).forEach((klass) => {
     klass.students.forEach((s) => {
       if (!q || s.name.toLowerCase().includes(q) || s.username.toLowerCase().includes(q)) {
         const completed = Object.values(s.progress || {}).filter(Boolean).length;
@@ -75,7 +75,7 @@ router.get('/duvidas', async (req, res) => {
   const lang = req.lang;
   const turmaId = Number(req.query.turma) || null;
   const erros = {}, porAula = {}; const reforco = [];
-  req.school.classes.filter((c) => !turmaId || c.id === turmaId).forEach((c) => c.students.forEach((st) => {
+  require('./perfis').turmasVisiveis(req.user, req.school).filter((c) => !turmaId || c.id === turmaId).forEach((c) => c.students.forEach((st) => {
     Object.entries(st.cp || {}).forEach(([chave, r]) => {
       r.tentativas.forEach((t) => (t.erradas || []).forEach((q) => { erros[q] = (erros[q] || 0) + 1; const a = (AV.BANCO[q] || {}).aula; if (a) porAula[a] = (porAula[a] || 0) + 1; }));
       if (r.reforco) reforco.push({ estudante: st.name, turma: c.name, chave });

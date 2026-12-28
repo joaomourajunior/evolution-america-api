@@ -19,13 +19,22 @@ async function requireStudentAuth(req, res, next) {
   }
   if (!student) return res.status(401).json({ error: 'Sessão inválida' });
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso.' });
+  const resp = !!payload.resp;
+  if (resp && !(student.resp && student.resp.username)) return res.status(401).json({ error: 'Sessão inválida' });
+  // responsável: só perfil, boletim, idioma, troca de senha e conversas (nunca faz aula nem prova pelo estudante)
+  if (resp) {
+    const livre = /\/conversas$/.test(req.baseUrl) || (req.method === 'GET' && ['/me', '/boletim'].includes(req.path)) || (req.method === 'PUT' && ['/change-password', '/lang'].includes(req.path));
+    if (!livre) return res.status(403).json({ error: 'Área do responsável: aqui você acompanha o boletim e conversa com a escola.' });
+  }
   // senha publicada: só deixa ver o perfil e trocar a senha
-  if (student.mustChangePassword && !['/me', '/change-password'].includes(req.path)) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
+  const trocar = resp ? student.resp.mustChangePassword : student.mustChangePassword;
+  if (trocar && !['/me', '/change-password'].includes(req.path)) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
 
   req.db = db;
   req.school = school;
   req.klass = klass;
   req.student = student;
+  req.resp = resp;
   next();
 }
 

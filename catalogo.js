@@ -76,4 +76,14 @@ function modulosDaEscola(db, school) {
   return MODULES.map((m) => m.id).filter((id) => set.has(id)); // na ordem oficial
 }
 
-module.exports = { BASE, IDS_BASE, garantirCatalogo, publico, licencas, ligados, modulosDaEscola, nome };
+// cursos que a turma recebe: os da escola, filtrados pela turma (sem filtro = todos da escola)
+function cursosDaTurma(db, school, klass) {
+  const esc = modulosDaEscola(db, school);
+  return klass && Array.isArray(klass.modules) ? esc.filter((m) => klass.modules.includes(m)) : esc;
+}
+// cursos que o estudante vê: os da turma + liberados só para ele − pausados só para ele (sempre dentro do que a escola tem)
+function cursosDoAluno(db, school, klass, st) {
+  const esc = modulosDaEscola(db, school), base = cursosDaTurma(db, school, klass), ind = (st && st.cursos) || {};
+  return esc.filter((m) => ind[m] === true || (base.includes(m) && ind[m] !== false));
+}
+module.exports = { cursosDaTurma, cursosDoAluno, BASE, IDS_BASE, garantirCatalogo, publico, licencas, ligados, modulosDaEscola, nome };

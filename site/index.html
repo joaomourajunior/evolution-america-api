@@ -13,7 +13,7 @@
 <script>/* link curto: quem abrir o endereço antigo (github.io) vai sozinho para https://evolution-america.up.railway.app quando ele estiver no ar */
 if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.up.railway.app/api/health',{cache:'no-store'}).then(function(r){if(r.ok)location.replace('https://evolution-america.up.railway.app/'+location.search+location.hash);}).catch(function(){});}catch(e){}}</script>
 <script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
-<link rel="stylesheet" href="assets/estilo.css?v=22">
+<link rel="stylesheet" href="assets/estilo.css?v=23">
 </head>
 <body>
 
@@ -312,9 +312,10 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <!-- ======================= APP SHELL ======================= -->
 <div id="app-shell" class="view">
   <aside class="sidebar">
-    <div class="sb-brand sb-brand-full">
-      <img class="sb-logo-full" src="assets/logo-menu.webp?v=2" alt="Evolution America"><span class="sb-sub">PLATAFORMA DIGITAL</span>
-      <img id="sb-brand-logo" class="sb-escola-logo" src="assets/simbolo-icone.webp?v=3" alt="">
+    <div class="sb-brand sb-brand-escola">
+      <div class="sb-escola-marca"><img id="sb-brand-logo" class="sb-escola-img" src="assets/simbolo-icone.webp?v=3" alt=""><span class="sb-escola-sigla" aria-hidden="true"></span></div>
+      <b class="sb-escola-titulo" data-notr></b>
+      <button type="button" class="sb-escola-pornalogo" onclick="goToConfig()">📷 Colocar a logo da escola</button>
     </div>
 
     <div class="sb-school">
@@ -327,6 +328,8 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
     <nav class="sb-nav">
       <button class="sb-item active" data-nav="hub"><span class="ic">🧭</span><span class="label">HUB Tecnológico</span></button>
+      <button class="sb-item" data-nav="secretaria" onclick="goToSecretaria()" style="display:none;"><span class="ic">🗂️</span><span class="label">Secretaria</span></button>
+      <button class="sb-item" data-nav="conversas" onclick="goToConversas()"><span class="ic">💬</span><span class="label">Conversas</span></button>
       <button class="sb-item" data-nav="turmas"><span class="ic">🎓</span><span class="label">Minhas Turmas</span></button>
       <button class="sb-item" data-nav="tickets"><span class="ic">🎫</span><span class="label">Dúvidas dos Estudantes</span></button>
       <button class="sb-item" data-nav="evoia"><span class="ic">🤖</span><span class="label">EVO IA</span></button>
@@ -337,6 +340,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
     <div class="sb-foot">
       <button class="sb-logout" onclick="doLogout()"><span class="ic">↩</span> Sair</button>
+      <button type="button" class="sb-copy" onclick="eaDireitos()"><img src="assets/simbolo-icone.webp?v=3" alt=""><span>Plataforma Evolution America · © 2022 · <u>Direitos autorais</u></span></button>
     </div>
   </aside>
 
@@ -578,6 +582,8 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
       <!-- ========== VIEW: TLT FÁCIL (escola) ========== -->
       <section id="view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
+      <section id="view-secretaria" class="subview" style="display:none;"></section>
+      <section id="view-conversas" class="subview" style="display:none;"></section>
 
       <!-- ========== VIEW: EVO IA ========== -->
       <section id="view-evoia" class="subview" style="display:none;">
@@ -629,6 +635,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
       <button class="sb-item active" data-ownernav="schools" onclick="goToOwnerSchools()"><span class="ic ic3d"><img src="assets/ic-escolas.webp?v=1" alt=""></span><span class="label">Escolas</span></button>
       <button class="sb-item" data-ownernav="courses" onclick="goToOwnerCourses()"><span class="ic ic3d"><img src="assets/ic-cursos.webp?v=1" alt=""></span><span class="label">Cursos (produtos)</span></button>
       <button class="sb-item" data-ownernav="tlt" onclick="goToTlt()"><span class="ic ic3d"><img src="assets/ic-tlt.webp?v=1" alt=""></span><span class="label">TLT Fácil</span></button>
+      <button class="sb-item" data-ownernav="conversas" onclick="goToOwnerConversas()"><span class="ic ic3d ic-emoji">💬</span><span class="label">Conversas</span></button>
       <button class="sb-item" data-ownernav="suggestions" onclick="goToOwnerSuggestions()"><span class="ic ic3d"><img src="assets/ic-sugestoes.webp?v=1" alt=""></span><span class="label">Sugestões</span></button>
       <button class="sb-item" data-ownernav="log" onclick="goToOwnerLog()"><span class="ic ic3d"><img src="assets/ic-auditoria.webp?v=1" alt=""></span><span class="label">Log de auditoria</span></button>
     </nav>
@@ -728,6 +735,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
       <!-- ========== VIEW: TLT FÁCIL (dono) ========== -->
       <section id="owner-view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
+      <section id="owner-view-conversas" class="subview" style="display:none;"></section>
 
       <!-- ========== VIEW: SUGESTÕES ========== -->
       <section id="owner-view-suggestions" class="subview" style="display:none;">
@@ -761,10 +769,10 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <!-- ======================= ÁREA DO ESTUDANTE ======================= -->
 <div id="view-student-shell" class="view">
   <aside class="sidebar">
-    <div class="sb-brand sb-brand-full">
-      <img class="sb-logo-full" src="assets/logo-menu.webp?v=2" alt="Evolution America"><span class="sb-sub">PLATAFORMA DIGITAL</span>
-      <img id="student-sb-logo" class="sb-escola-logo" src="assets/simbolo-icone.webp?v=3" alt="">
-    </div>
+    <div class="sb-brand sb-brand-escola">
+      <div class="sb-escola-marca"><img id="student-sb-logo" class="sb-escola-img" src="assets/simbolo-icone.webp?v=3" alt=""><span class="sb-escola-sigla" aria-hidden="true"></span></div>
+      <b class="sb-escola-titulo" data-notr></b>
+          </div>
     <div class="sb-school">
       <div class="dot" style="background:#2DD4BF;"></div>
       <div class="info">
@@ -775,11 +783,13 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
     <nav class="sb-nav">
       <button class="sb-item active" data-snav="dashboard" onclick="goToStudentDashboard()"><span class="ic">🎮</span><span class="label">Minha Trilha</span></button>
       <button class="sb-item" data-snav="boletim" onclick="goToBoletim()"><span class="ic">📒</span><span class="label">Meu boletim</span></button>
+      <button class="sb-item" data-snav="conversas" onclick="goToStudentConversas()"><span class="ic">💬</span><span class="label">Conversas</span></button>
       <button class="sb-item" data-snav="tickets" onclick="goToStudentTickets()"><span class="ic">🎫</span><span class="label">Minhas Dúvidas</span></button>
     </nav>
     <div class="sb-foot">
       <button class="sb-logout" onclick="openMyPasswordModal('student')" style="margin-bottom:8px;"><span class="ic">🔑</span> Trocar minha senha</button>
       <button class="sb-logout" onclick="doLogout()"><span class="ic">↩</span> Sair</button>
+      <button type="button" class="sb-copy" onclick="eaDireitos()"><img src="assets/simbolo-icone.webp?v=3" alt=""><span>Plataforma Evolution America · © 2022 · <u>Direitos autorais</u></span></button>
     </div>
   </aside>
 
@@ -843,6 +853,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 
       <!-- ========== TELA: MINHAS DÚVIDAS (TICKETS) ========== -->
       <section id="student-view-boletim" class="subview" style="display:none;"></section>
+      <section id="student-view-conversas" class="subview" style="display:none;"></section>
       <section id="student-view-tickets" class="subview" style="display:none;">
         <div class="page-head">
           <div class="eyebrow">Suporte</div>
@@ -867,7 +878,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
   </div>
 </div>
 
-<script src="assets/textos.js?v=16"></script>
+<script src="assets/textos.js?v=17"></script>
 <script src="assets/i18n.js?v=5"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="assets/app.js?v=8"></script>
@@ -876,6 +887,7 @@ if(/github\.io$/.test(location.hostname)){try{fetch('https://evolution-america.u
 <script src="assets/tlt.js?v=5"></script>
 <script src="assets/aprender.js?v=2"></script>
 <script src="assets/vitrine.js?v=1"></script>
+<script src="assets/escola.js?v=2"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
 </body>
 </html>

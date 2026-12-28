@@ -5,7 +5,8 @@ const { txt } = S;
 const { hash } = require('./db');
 const CAT = require('./catalogo');
 const PAPEIS_EQUIPE = ['coordenacao', 'professor', 'secretaria'];
-const PERMS_PADRAO = { turmas: true, relatorios: true, evoia: true, tickets: true, treinamento: true };
+const PF = require('./perfis');
+const PERMS_PADRAO = PF.PERFIS.admin;
 const ehLogin = (u) => /^[a-z0-9._-]{3,40}$/i.test(u || '');
 
 const router = express.Router();
@@ -84,7 +85,7 @@ router.get('/users', requireSchoolAdmin, async (req, res) => {
   const users = req.school.users.map((u) => ({
     id: u.id, username: u.username, name: u.name, role: u.role, active: u.active !== false, me: u.id === req.user.id,
     mustChangePassword: !!u.mustChangePassword,
-    permissions: u.role === 'admin' ? { ...PERMS_PADRAO } : { ...PERMS_PADRAO, ...(u.permissions || {}) },
+    permissions: PF.permissoes(u),
     tlt: u.tlt || {},
   }));
   res.json({ users });
@@ -104,13 +105,8 @@ router.put('/users/:userId/permissions', requireSchoolAdmin, async (req, res) =>
   if (!permissions || typeof permissions !== 'object') {
     return res.status(400).json({ error: 'permissions é obrigatório' });
   }
-  user.permissions = {
-    turmas: !!permissions.turmas,
-    relatorios: !!permissions.relatorios,
-    evoia: !!permissions.evoia,
-    tickets: permissions.tickets === undefined ? (user.permissions || {}).tickets !== false : !!permissions.tickets,
-    treinamento: permissions.treinamento === undefined ? (user.permissions || {}).treinamento !== false : !!permissions.treinamento,
-  };
+  const atual = PF.permissoes(user);
+  user.permissions = Object.fromEntries(PF.CHAVES.map((k) => [k, permissions[k] === undefined ? atual[k] : !!permissions[k]]));
   await db.write();
   res.json({ user: { id: user.id, username: user.username, permissions: user.permissions } });
 });
@@ -138,7 +134,7 @@ router.post('/users', requireSchoolAdmin, async (req, res) => {
   const user = {
     id: req.school.users.reduce((m, u) => Math.max(m, u.id), 0) + 1, username, name, role,
     passwordHash: hash(password), email: '', phone: '', cpf: '',
-    permissions: Object.fromEntries(Object.keys(PERMS_PADRAO).map((k) => [k, p[k] === undefined ? true : !!p[k]])),
+    permissions: Object.fromEntries(PF.CHAVES.map((k) => [k, p[k] === undefined ? PF.padraoDoPapel(role)[k] : !!p[k]])),
     active: true, mustChangePassword: true, pwChecked: true, createdBy: req.user.username,
   };
   req.school.users.push(user);
@@ -172,8 +168,9 @@ router.put('/users/:userId/role', requireSchoolAdmin, async (req, res) => {
   const role = (req.body || {}).role;
   if (!PAPEIS_EQUIPE.includes(role)) return res.status(400).json({ error: 'Dados inválidos' });
   user.role = role;
+  user.permissions = PF.padraoDoPapel(role); // troca de função: começa com o perfil pronto da nova função
   await req.db.write();
-  res.json({ user: { id: user.id, role } });
+  res.json({ user: { id: user.id, role, permissions: PF.permissoes(user) } });
 });
 
 // ===================== CURSOS DA ESCOLA =====================

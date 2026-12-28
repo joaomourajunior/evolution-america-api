@@ -21,17 +21,21 @@ router.post('/login', async (req, res) => {
   let found = null;
   const nomeLogin = String(username || '').trim(), todos = school ? school.classes.flatMap((c) => c.students) : [];
   found = todos.find((s) => s.username === nomeLogin) || (() => { const xs = todos.filter((s) => String(s.username).toLowerCase() === nomeLogin.toLowerCase()); return xs.length === 1 ? xs[0] : null; })();
-  if (!S.confere(password, found && found.passwordHash)) {
+  // responsável (pai/mãe): entra com o login próprio e vê só o boletim, os avisos e as conversas do estudante
+  let resp = false;
+  if (!found) { const r = todos.find((s) => s.resp && s.resp.username && String(s.resp.username).toLowerCase() === nomeLogin.toLowerCase()); if (r) { found = r; resp = true; } }
+  if (!S.confere(password, found && (resp ? found.resp.passwordHash : found.passwordHash))) {
     S.registraFalha(req, quem);
     return res.status(401).json({ error: 'Usuário ou senha inválidos' });
   }
   S.limpaFalhas(req, quem);
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso.' });
 
-  const t = tokenLib.sign({ student: true, schoolId: school.id, studentId: found.id });
+  const t = tokenLib.sign(resp ? { student: true, resp: true, schoolId: school.id, studentId: found.id } : { student: true, schoolId: school.id, studentId: found.id });
   res.json({
     token: t,
-    mustChangePassword: !!found.mustChangePassword,
+    mustChangePassword: !!(resp ? found.resp.mustChangePassword : found.mustChangePassword),
+    responsavel: resp ? { nome: found.resp.nome, usuario: found.resp.username } : null,
     student: { id: found.id, name: found.name, username: found.username, enrolledModule: found.enrolledModule, lang: found.lang || null },
     school: { id: school.id, name: school.name, logoDataUrl: school.logoDataUrl || null, phone: school.phone || '' },
   });
@@ -63,11 +67,12 @@ function computeModuleStatus(student, lang, disponiveis) {
 
 // GET /api/students/me — perfil + trilha com bloqueio calculado
 router.get('/me', requireStudentAuth, async (req, res) => {
-  const modules = computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school));
+  const modules = computeModuleStatus(req.student, req.lang, CAT.cursosDoAluno(req.db, req.school, req.klass, req.student));
   const totalLessons = MODULES.reduce((a, m) => a + m.lessonCount, 0);
   const totalDone = Object.values(req.student.progress || {}).filter(Boolean).length;
   res.json({
-    mustChangePassword: !!req.student.mustChangePassword,
+    mustChangePassword: !!(req.resp ? req.student.resp.mustChangePassword : req.student.mustChangePassword),
+    responsavel: req.resp ? { nome: req.student.resp.nome, usuario: req.student.resp.username } : null,
     student: {
       id: req.student.id, name: req.student.name, username: req.student.username,
       enrolledModule: req.student.enrolledModule, lang: req.student.lang || null, avatar: req.student.avatar || null,
@@ -89,7 +94,7 @@ router.post('/lessons/:lessonKey/complete', requireStudentAuth, async (req, res)
   if (moduleId !== currentModule) {
     return res.status(403).json({ error: 'Essa aula não pertence ao seu módulo atual.' });
   }
-  if (!CAT.modulosDaEscola(req.db, req.school).includes(currentModule)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
+  if (!CAT.cursosDoAluno(req.db, req.school, req.klass, req.student).includes(currentModule)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
   const keys = lessonKeys(currentModule);
   if (!keys.includes(lessonKey)) {
     return res.status(404).json({ error: 'Aula não encontrada' });
@@ -105,7 +110,7 @@ router.post('/lessons/:lessonKey/complete', requireStudentAuth, async (req, res)
   const db = req.db;
   req.student.progress = { ...progress, [lessonKey]: true };
   await db.write();
-  res.json({ ok: true, modules: computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school)) });
+  res.json({ ok: true, modules: computeModuleStatus(req.student, req.lang, CAT.cursosDoAluno(req.db, req.school, req.klass, req.student)) });
 });
 
 // GET /api/students/assessment/:moduleId — perguntas (sem a resposta certa)
@@ -114,7 +119,7 @@ router.get('/assessment/:moduleId', requireStudentAuth, async (req, res) => {
   if (moduleId !== (req.student.enrolledModule || 'm1')) {
     return res.status(403).json({ error: 'Esta avaliação não é do seu módulo atual.' });
   }
-  if (!CAT.modulosDaEscola(req.db, req.school).includes(moduleId)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
+  if (!CAT.cursosDoAluno(req.db, req.school, req.klass, req.student).includes(moduleId)) return res.status(403).json({ error: 'Este curso está pausado pela sua escola.' });
   const keys = lessonKeys(moduleId);
   const progress = req.student.progress || {};
   const allDone = keys.every((k) => progress[k]);
@@ -155,7 +160,7 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
   let advanced = false;
   if (passed) {
     // próximo nível que a escola liberou (pula níveis não contratados ou desligados)
-    const disp = CAT.modulosDaEscola(req.db, req.school);
+    const disp = CAT.cursosDoAluno(req.db, req.school, req.klass, req.student);
     const next = MODULES.slice(moduleIndex(moduleId) + 1).map((m) => m.id).find((id) => disp.includes(id));
     if (next) {
       req.student.enrolledModule = next;
@@ -167,7 +172,7 @@ router.post('/assessment/:moduleId/submit', requireStudentAuth, async (req, res)
   res.json({
     passed, score, correctCount, total: quiz.questions.length,
     advanced, nextModule: advanced ? req.student.enrolledModule : null,
-    modules: computeModuleStatus(req.student, req.lang, CAT.modulosDaEscola(req.db, req.school)),
+    modules: computeModuleStatus(req.student, req.lang, CAT.cursosDoAluno(req.db, req.school, req.klass, req.student)),
   });
 });
 
@@ -184,12 +189,13 @@ router.put('/change-password', requireStudentAuth, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   if (typeof newPassword !== 'string' || newPassword.length < 6 || newPassword.length > 200) return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
   if (S.ehSenhaPublica(newPassword)) return res.status(400).json({ error: 'Esta senha é pública e não pode ser usada' });
-  const quem = 'aluno-troca/' + req.student.id;
+  const quem = (req.resp ? 'resp-troca/' : 'aluno-troca/') + req.student.id;
   if (S.bloqueado(req, quem)) return res.status(429).json({ error: 'Muitas tentativas. Espere 15 minutos e tente de novo.' });
-  if (!bcrypt.compareSync(currentPassword || '', req.student.passwordHash)) { S.registraFalha(req, quem); return res.status(401).json({ error: 'Senha atual incorreta' }); }
+  const alvo = req.resp ? req.student.resp : req.student; // o responsável troca a senha dele, não a do estudante
+  if (!bcrypt.compareSync(currentPassword || '', alvo.passwordHash)) { S.registraFalha(req, quem); return res.status(401).json({ error: 'Senha atual incorreta' }); }
   if (currentPassword === newPassword) return res.status(400).json({ error: 'A nova senha precisa ser diferente da atual' });
-  req.student.passwordHash = hash(newPassword);
-  req.student.mustChangePassword = false;
+  alvo.passwordHash = hash(newPassword);
+  alvo.mustChangePassword = false;
   await req.db.write();
   res.json({ ok: true });
 });
@@ -198,13 +204,13 @@ router.put('/change-password', requireStudentAuth, async (req, res) => {
 router.put('/lang', requireStudentAuth, async (req, res) => {
   const { lang } = req.body || {};
   if (!['pt-BR', 'en', 'es'].includes(lang)) return res.status(400).json({ error: 'Dados inválidos' });
-  req.student.lang = lang; await req.db.write();
+  if (req.resp) req.student.resp.lang = lang; else req.student.lang = lang; await req.db.write();
   res.json({ ok: true });
 });
 
 // ===================== CHECKPOINTS, PROVAS E BOLETIM =====================
 const AULA_OK = /^m[1-6]-l[1-9]$/;
-const disp = (req) => CAT.modulosDaEscola(req.db, req.school);
+const disp = (req) => CAT.cursosDoAluno(req.db, req.school, req.klass, req.student);
 
 // POST /api/students/aula/:aula/canal { canal } — registra o canal usado; depois de um reforço, libera novas tentativas
 router.post('/aula/:aula/canal', requireStudentAuth, async (req, res) => {

@@ -227,6 +227,7 @@ router.delete('/schools/:id', requireOwner, async (req, res) => {
   const school = db.data.schools.find((s) => s.id === Number(req.params.id));
   if (!school) return res.status(404).json({ error: 'Escola não encontrada' });
   db.data.schools = db.data.schools.filter((s) => s.id !== school.id);
+  if (Array.isArray(db.data.conversas)) db.data.conversas = db.data.conversas.filter((c) => c.schoolId !== school.id); // conversas saem junto (LGPD)
   await db.write();
   await logVisit(db, { acao: 'excluir_escola', escolaId: school.id, escolaNome: school.name, detalhe: 'Escola excluída pelo dono' });
   res.json({ ok: true });

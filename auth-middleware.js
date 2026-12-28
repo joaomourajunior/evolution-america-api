@@ -1,5 +1,6 @@
 const { getDb } = require('./db');
 const token = require('./token');
+const { permissoes } = require('./perfis');
 
 // Middleware: exige um token válido de usuário de escola (Authorization: Bearer <token>)
 // e anexa req.school / req.user com os dados carregados do banco.
@@ -39,7 +40,7 @@ function requireSchoolAdmin(req, res, next) {
 function requirePermission(key) {
   return function (req, res, next) {
     if (req.user.role === 'admin') return next();
-    const perms = req.user.permissions || {};
+    const perms = permissoes(req.user);
     if (!perms[key]) {
       return res.status(403).json({ error: 'Seu acesso a esta área foi restringido pela direção da escola' });
     }

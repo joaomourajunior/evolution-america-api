@@ -11,7 +11,9 @@ const reportsRoutes = require('./reports');
 const coursesRoutes = require('./courses');
 const progressRoutes = require('./progress');
 const evoiaRoutes = require('./evoia');
-const { router: ownerRoutes } = require('./owner');
+const { router: ownerRoutes, requireOwner } = require('./owner');
+const CONVERSAS = require('./conversas');
+const SECRETARIA = require('./secretaria');
 const suggestionsRoutes = require('./suggestions');
 const studentsRoutes = require('./students');
 const studentTicketsRoutes = require('./student-tickets');
@@ -67,9 +69,14 @@ function createApp() {
   app.use('/api/courses', coursesRoutes);
   app.use('/api/progress', progressRoutes);
   app.use('/api/evoia', evoiaRoutes);
+  app.use('/api/owner/conversas', CONVERSAS.painel(requireOwner));
   app.use('/api/owner', ownerRoutes);
+  app.use('/api/conversas', CONVERSAS.equipe);
+  app.use('/api/secretaria', SECRETARIA.router);
+  app.use('/api/inscricao', SECRETARIA.publico);
   app.use('/api/suggestions', suggestionsRoutes);
   app.use('/api/students/tickets', studentTicketsRoutes);
+  app.use('/api/students/conversas', CONVERSAS.aluno);
   app.use('/api/students', studentsRoutes);
   app.use('/api/tickets', ticketsRoutes);
 
