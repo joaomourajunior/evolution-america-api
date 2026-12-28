@@ -143,7 +143,7 @@ async function carregaCatalogo(){
 function cartazCurso(c, rodape, selo, extraClasse){
   const capa = urlCapa(c.cover);
   return `<article class="ea-cartaz ${c.archived ? 'arquivado' : ''} ${extraClasse || ''}">
-    <div class="ea-cartaz-img">${capa ? `<img src="${esc(capa)}" alt="${esc(c.name)}" loading="lazy" data-notr>` : `<div class="ea-cartaz-vazio"><span class="ic">${esc(c.icon)}</span><b data-notr>${esc(c.name)}</b><small data-notr>${esc(c.audience || '')}</small><p data-notr>${esc(c.desc || '')}</p></div>`}
+    <div class="ea-cartaz-img" ${c.ready ? `role="button" tabindex="0" title="${esc(T('Ver conteúdo'))}" onclick="verConteudoCurso('${esc(c.id)}', ${esc(JSON.stringify(c.modules || []))})"` : ''}>${capa ? `<img src="${esc(capa)}" alt="${esc(c.name)}" loading="lazy" data-notr>` : `<div class="ea-cartaz-vazio"><span class="ic">${esc(c.icon)}</span><b data-notr>${esc(c.name)}</b><small data-notr>${esc(c.audience || '')}</small><p data-notr>${esc(c.desc || '')}</p></div>`}
 </div>
     <div class="ea-cartaz-rodape">${selo ? `<div class="ea-cartaz-selo">${selo}</div>` : ''}${rodape}</div>
   </article>`;
@@ -175,6 +175,7 @@ async function goToOwnerCourses(){
     el.innerHTML = CATALOGO.map(c => cartazCurso(c, `
           <span class="ea-cartaz-info">🏫 ${esc(c.schools === 1 ? T('1 escola contratou') : T('{n} escolas contrataram', { n: c.schools }))}</span>
           <span class="acoes">
+            ${c.ready ? `<button class="btn-primary mini" onclick="verConteudoCurso('${esc(c.id)}')">👁 ${esc(T('Ver conteúdo'))}</button>` : ''}
             <button class="btn-ghost mini" onclick="ownerEditCourse('${esc(c.id)}')">✏️ ${esc(T('Editar'))}</button>
             ${c.builtin ? '' : `<button class="btn-ghost mini" onclick="ownerArchiveCourse('${esc(c.id)}', ${!c.archived})">${c.archived ? '♻️ ' + esc(T('Reativar')) : '🗄️ ' + esc(T('Arquivar'))}</button>`}
           </span>`, badgeCurso(c))).join('');
@@ -452,7 +453,7 @@ async function loadSchoolCourses(){
   if (!d) { el.innerHTML = ''; return; }
   el.innerHTML = d.courses.map(c => cartazCurso(c,
       c.ready
-        ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>`
+        ? `<button class="ea-switch ${c.enabled ? 'on' : ''}" role="switch" aria-checked="${c.enabled}" onclick="schoolToggleCourse('${esc(c.id)}', ${!c.enabled})"><i></i><span>${esc(c.enabled ? T('Ligado na escola') : T('Ligar na escola'))}</span></button>${c.enabled ? `<button class="btn-ghost mini" onclick="verConteudoCurso('${esc(c.id)}', ${JSON.stringify(c.modules || [])})">👁 ${esc(T('Ver conteúdo'))}</button>` : ''}`
         : `<span class="ea-dica" style="margin:0;">${esc(T('Contratado. O conteúdo chega em breve.'))}</span>`,
       c.ready ? (c.enabled ? `<span class="ea-badge verde">${esc(T('Ligado'))}</span>` : `<span class="ea-badge cinza">${esc(T('Desligado'))}</span>`) : `<span class="ea-badge ouro">${esc(T('Em preparação'))}</span>`,
       c.enabled && c.ready ? 'ligado' : 'apagado')).join('') || `<p class="ea-dica">${esc(T('Sua escola ainda não tem cursos contratados. Fale com a Evolution America.'))}</p>`;
@@ -673,3 +674,47 @@ document.querySelectorAll('.avatar-pill').forEach((p) => {
   const _out = doLogout;
   doLogout = function(){ FOTO_ATUAL = null; goToOwnerSchools._foto = false; ['#app-shell', '#view-owner-shell', '#view-student-shell'].forEach(s => { const av = document.querySelector(s + ' .avatar-pill .av'); if (av) { av.style.backgroundImage = ''; av.classList.remove('foto'); } }); return _out.apply(this, arguments); };
 })();
+
+
+/* ===================== VER O CONTEÚDO DE UM CURSO ===================== */
+// Na escola: abre o nível direto. No Painel Evolution: abre uma prévia só de leitura do conteúdo, com botão para voltar.
+let PREVIA_DONO = null;
+function verConteudoCurso(id, mods){
+  const c = (CATALOGO || []).find(x => x.id === id);
+  const modulos = (c && c.modules) || mods || [];
+  const idx = COURSE.modules.findIndex(m => m.id === modulos[0]);
+  if (idx < 0) return showToast('🚧 ' + T('Contratado. O conteúdo chega em breve.'));
+  if (!IS_OWNER) { goToModule(idx); return; }
+  // prévia do dono: usa as telas de aula da escola, sem dados de nenhuma escola
+  PREVIA_DONO = { user: CURRENT_USER, school: CURRENT_SCHOOL };
+  CURRENT_SCHOOL = { name: T('Prévia · Painel Evolution'), modules: COURSE.modules.map(m => m.id) };
+  document.body.classList.add('ea-previa');
+  document.getElementById('sb-school-name').textContent = CURRENT_SCHOOL.name;
+  const tu = document.getElementById('topbar-user'), av = document.querySelector('#app-shell .avatar-pill .av');
+  PREVIA_DONO.topo = [tu.textContent, av.textContent, av.style.backgroundImage];
+  tu.textContent = 'owner.master'; av.textContent = '👑'; av.style.backgroundImage = '';
+  document.querySelectorAll('#app-shell .sb-item').forEach(b => { if (b.dataset.nav !== 'hub') { b.dataset.antes = b.style.display; b.style.display = 'none'; } });
+  document.getElementById('view-owner-shell').classList.remove('active');
+  document.getElementById('app-shell').classList.add('active');
+  let faixa = document.getElementById('ea-faixa-previa');
+  if (!faixa) {
+    faixa = document.createElement('div'); faixa.id = 'ea-faixa-previa';
+    faixa.innerHTML = `<span>👁 ${esc(T('Prévia do conteúdo — é assim que a escola vê.'))}</span><button class="btn-gold mini" onclick="sairPreviaDono()">← ${esc(T('Voltar ao Painel Evolution'))}</button>`;
+    document.body.appendChild(faixa);
+  }
+  goToModule(idx);
+}
+function sairPreviaDono(){
+  if (!PREVIA_DONO) return;
+  document.getElementById('ea-faixa-previa')?.remove();
+  document.body.classList.remove('ea-previa');
+  document.querySelectorAll('#app-shell .sb-item').forEach(b => { if (b.dataset.nav !== 'hub') b.style.display = b.dataset.antes || ''; });
+  const tu = document.getElementById('topbar-user'), av = document.querySelector('#app-shell .avatar-pill .av');
+  [tu.textContent, av.textContent, av.style.backgroundImage] = PREVIA_DONO.topo || ['', '', ''];
+  CURRENT_USER = PREVIA_DONO.user; CURRENT_SCHOOL = PREVIA_DONO.school; PREVIA_DONO = null;
+  pararLeitura();
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('view-owner-shell').classList.add('active');
+  goToOwnerCourses();
+}
+(function(){ const _o = doLogout; doLogout = function(){ if (PREVIA_DONO) { document.getElementById('ea-faixa-previa')?.remove(); document.body.classList.remove('ea-previa'); PREVIA_DONO = null; } return _o.apply(this, arguments); }; })();
