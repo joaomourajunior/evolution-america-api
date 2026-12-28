@@ -20,7 +20,7 @@ const PAPEL = {
   secretaria: () => T('Secretaria'),
 };
 const papelTxt = (r) => (PAPEL[r] ? PAPEL[r]() : r);
-const LINK_PLATAFORMA = /\.up\.railway\.app$/.test(location.hostname) ? location.origin + '/' : 'https://joaomourajunior.github.io/evolution-america-site/';
+const LINK_PLATAFORMA = 'https://evolution-america.up.railway.app'; // link curto, sempre o mesmo para enviar
 
 /* Formulário próprio (várias perguntas numa janela só) — sem prompt/confirm do navegador.
    campos: [{ id, rotulo, tipo: text|password|select|checks|textarea, placeholder, valor, opcoes:[{v,t,on}], obrigatorio, dica }] */
@@ -339,6 +339,7 @@ async function reloadOwnerSchoolDetail(){
           <div class="meta"><span>${esc(T('usuário: {u}', { u: u.username }))}</span><span>${esc(papelTxt(u.role))}</span>${u.active === false ? `<span class="ea-badge vermelho">${esc(T('Pausado'))}</span>` : ''}</div>
         </div>
         <div class="ea-acoes">
+          <button class="btn-primary mini" onclick="ownerEnviarAcesso(${u.id})">📲 ${esc(T('Enviar acesso (WhatsApp)'))}</button>
           <button class="btn-ghost mini" onclick="openOwnerEditUser(${s.id}, ${u.id}, OWNER_SCHOOL_CACHE.users.find(x=>x.id===${u.id}).username, OWNER_SCHOOL_CACHE.users.find(x=>x.id===${u.id}).name || '')">✏️ ${esc(T('Login/senha'))}</button>
           ${u.role === 'admin'
             ? (masters > 1 ? `<button class="btn-ghost mini" onclick="ownerSetRole(${u.id}, 'coordenacao')">⬇️ ${esc(T('Tirar master'))}</button>` : '')
@@ -555,6 +556,18 @@ async function schoolNewStaff(){
     await apiFetch('/schools/users', { method: 'POST', body: JSON.stringify({ name: v.name, username: v.username, password: v.password, role: v.role, permissions }) });
     await loadSchoolTeam();
     eaEnviarAcesso({ titulo: T('Funcionário cadastrado'), nome: v.name, escola: CURRENT_SCHOOL && CURRENT_SCHOOL.name, usuario: v.username, senha: v.password, papel: papelTxt(v.role) });
+  } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
+}
+// Painel: gera uma senha provisória nova e monta a mensagem pronta (WhatsApp ou copiar)
+async function ownerEnviarAcesso(userId){
+  const s = OWNER_SCHOOL_CACHE; const u = s && s.users.find(x => x.id === userId); if (!u) return;
+  const v = await eaForm({ titulo: T('Enviar acesso'), icone: '📲', texto: T('Para {nome}. Como a senha é guardada em segredo, a plataforma cria uma senha provisória nova; a anterior deixa de valer e, no 1º acesso, a pessoa cria a dela.', { nome: u.name || u.username }), ok: T('Gerar mensagem'), campos: [
+    { id: 'password', rotulo: T('Senha provisória'), tipo: 'password', obrigatorio: true, valor: gerarSenha() },
+  ] });
+  if (!v) return;
+  try {
+    await apiFetch(`/owner/schools/${OWNER_CURRENT_SCHOOL_ID}/users/${userId}`, { method: 'PUT', body: JSON.stringify({ password: v.password }) });
+    eaEnviarAcesso({ titulo: T('Acesso pronto para enviar'), nome: u.name || u.username, escola: s.name, usuario: u.username, senha: v.password });
   } catch (e) { showToast('⚠️ ' + (e.message || T('Não foi possível salvar.'))); }
 }
 async function schoolStaffPassword(id){
