@@ -1647,3 +1647,5 @@ html[data-tema="claro"] .lb-card{ background:#fff; box-shadow:0 10px 26px -20px 
 .lb-certa{ font-size:13px; line-height:1.5; margin-bottom:8px; color:var(--ink-300); }
 .lb-fim{ text-align:center; } .lb-grande{ font-size:72px; }
 .pj-obrig{ margin:-4px 0 10px; font-size:13px; font-weight:800; color:#e2bf62; }
+
+.pj-ideia{ max-width:100%; box-sizing:border-box; } .pj-ideia > button{ flex:0 0 auto; max-width:100%; white-space:normal; }

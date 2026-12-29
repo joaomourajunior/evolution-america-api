@@ -16,6 +16,7 @@
     dicaD: ['Para quem já entende e quer ir mais fundo, com desafio.', 'For those who already understand and want to go deeper, with a challenge.', 'Para quien ya entiende y quiere profundizar, con desafío.'],
     boxF: ['🟢 Explicação fácil', '🟢 Easy explanation', '🟢 Explicación fácil'], boxD: ['🔴 Para ir mais fundo', '🔴 Going deeper', '🔴 Para profundizar'],
     completa: ['📖 Ver a explicação completa (nível Intermediário)', '📖 See the full explanation (Intermediate level)', '📖 Ver la explicación completa (nivel Intermedio)'],
+    comLegenda: ['Vídeo em inglês com legenda em português (se a legenda não aparecer, toque em CC no vídeo).', 'English video.', 'Video en inglés con subtítulos en español (si no aparecen, toca CC en el video).'],
     semVideoNivel: ['O vídeo do nível {n} desta aula ainda não foi escolhido.', 'The {n} video for this lesson has not been chosen yet.', 'El video del nivel {n} de esta clase todavía no fue elegido.'],
     usandoInter: ['Mostrando o vídeo do nível Intermediário enquanto o do nível {n} não é escolhido.', 'Showing the Intermediate video until the {n} one is chosen.', 'Mostrando el video del nivel Intermedio mientras no se elige el de nivel {n}.'],
     colocar: ['🎬 Colocar vídeo {n}', '🎬 Add {n} video', '🎬 Poner video {n}'], trocar: ['🎬 Trocar vídeo {n}', '🎬 Change {n} video', '🎬 Cambiar video {n}'],
@@ -105,18 +106,28 @@
     }[L] || {};
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tit + (Q[n] || ''));
   }
-  // Vídeos infantis do nível Fácil (aprovados pelo dono em 29/12/2026): série animada brasileira
-  // "Quando a máquina pensa – Ou parece que pensa" (Sapoti Projetos Culturais e Kunumi, a partir de 5 anos, apresentada pela robô C.I.A.T.A.).
+  // Vídeos infantis do nível Fácil (aprovados pelo dono em 29/12/2026), por idioma de estudo.
+  // pt-BR: série animada brasileira "Quando a máquina pensa – Ou parece que pensa" (Sapoti Projetos Culturais e Kunumi, a partir de 5 anos)
+  //        e, nas aulas sem episódio, os vídeos curtos da série "How AI Works" do Code.org com legenda em português.
+  // en: série "How AI Works" do Code.org (áudio em inglês). es: a mesma série com legenda em espanhol (cc).
   // O dono pode trocar ou tirar em cada aula; o que ele colocar vale mais que esta sugestão.
-  const VIDEO_FACIL_INFANTIL = { 'm1-l1': 'xe1ujt1Tums', 'm1-l4': 'UWbS6zsnJRk' };
+  const CODEORG = { 'm1-l1': 'Ok-xpKjKp2g', 'm1-l2': 'KHbwOetbmbs', 'm1-l3': 'x2mRoFNm22g', 'm1-l4': 'X994dDnmRmY' };
+  const VIDEO_FACIL_INFANTIL = {
+    'pt-BR': { 'm1-l1': { id: 'xe1ujt1Tums' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'pt' }, 'm1-l3': { id: CODEORG['m1-l3'], cc: 'pt' }, 'm1-l4': { id: 'UWbS6zsnJRk' } },
+    en: { 'm1-l1': { id: CODEORG['m1-l1'] }, 'm1-l2': { id: CODEORG['m1-l2'] }, 'm1-l3': { id: CODEORG['m1-l3'] }, 'm1-l4': { id: CODEORG['m1-l4'] } },
+    es: { 'm1-l1': { id: CODEORG['m1-l1'], cc: 'es' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'es' }, 'm1-l3': { id: CODEORG['m1-l3'], cc: 'es' }, 'm1-l4': { id: CODEORG['m1-l4'], cc: 'es' } },
+  };
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
     const pega = (k) => { const r = reg[k] || {}; return r[L] || r['pt-BR'] || null; };
-    const proprio = pega(chaveApi(key, n));
+    const infantilFacil = n === 'facil' && INFANTIL(key.split('-')[0]);
+    const regN = reg[chaveApi(key, n)] || {};
+    // criança no Fácil: o vídeo escolhido no idioma dela vem primeiro; só usa o de outro idioma se não houver sugestão no idioma dela
+    const proprio = infantilFacil ? (regN[L] || ((VIDEO_FACIL_INFANTIL[L] || {})[key] ? null : regN['pt-BR'] || null)) : pega(chaveApi(key, n));
     if (proprio) return proprio.tipo === 'nenhum' ? { nenhum: true } : { ...proprio, nivel: n };
     if (n === 'facil' && INFANTIL(key.split('-')[0])) { // criança: só vídeo infantil escolhido para o nível Fácil
-      const sf = L === 'pt-BR' ? VIDEO_FACIL_INFANTIL[key] : null; // série brasileira em português: só para quem estuda em português
-      return sf ? { tipo: 'youtube', id: sf, inicio: 0, sugestao: true, nivel: 'facil' } : null;
+      const sf = (VIDEO_FACIL_INFANTIL[L] || {})[key];
+      return sf ? { tipo: 'youtube', id: sf.id, cc: sf.cc || null, inicio: 0, sugestao: true, nivel: 'facil' } : null;
     }
     const inter = pega(key);
     if (inter && inter.tipo !== 'nenhum') return { ...inter, nivel: 'intermediario', emprestado: n !== 'intermediario' };
@@ -135,8 +146,8 @@
         ${v && v.sugestao ? `<span class="ea-badge ouro">${e(t('sug'))}</span>` : ''}
       </div><p class="ea-dica" data-notr style="margin:4px 0 10px;">${e(t('dicaDono'))}</p>` : '';
     if (!v || v.nenhum) return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<div class="soon-box"><div class="ic">🎬</div><p>${e(t('semVideoNivel', { n: nm }))}</p></div></div>`;
-    const src = v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}`;
-    return `<div class="ea-video" data-k="${key}" data-notr>${acoes}${v.emprestado ? `<p class="ea-dica" style="margin:0 0 8px;">ℹ️ ${e(t('usandoInter', { n: nm }))}</p>` : ''}<div class="ea-video-moldura"><iframe src="${src}" title="${e(typeof tituloAula === 'function' ? tituloAula(key) : key)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
+    const src = v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}${v.cc ? '&cc_load_policy=1&cc_lang_pref=' + v.cc + '&hl=' + v.cc : ''}`;
+    return `<div class="ea-video" data-k="${key}" data-notr>${acoes}${v.emprestado ? `<p class="ea-dica" style="margin:0 0 8px;">ℹ️ ${e(t('usandoInter', { n: nm }))}</p>` : ''}${v.cc ? `<p class="ea-dica" style="margin:0 0 8px;">💬 ${e(t('comLegenda'))}</p>` : ''}<div class="ea-video-moldura"><iframe src="${src}" title="${e(typeof tituloAula === 'function' ? tituloAula(key) : key)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
   }
   function liga(key) {
     document.querySelectorAll('.ea-video[data-k="' + key + '"]').forEach((el) => {
