@@ -16,9 +16,9 @@
     melhor: ['Melhor: {p}%', 'Best: {p}%', 'Mejor: {p}%'], venceu: ['✅ Vencido', '✅ Won', '✅ Ganado'], ganhou: ['🎉 Desafio vencido! +10 pontos', '🎉 Challenge won! +10 points', '🎉 ¡Desafío ganado! +10 puntos'],
     resultado: ['Resultado: {a} de {t} ({p}%)', 'Result: {a} of {t} ({p}%)', 'Resultado: {a} de {t} ({p}%)'], quase: ['Quase! Com 70% você vence. Tente de novo.', 'Almost! You win with 70%. Try again.', '¡Casi! Con 70% ganas. Inténtalo otra vez.'], parabens: ['Parabéns! Você venceu este desafio.', 'Congratulations! You won this challenge.', '¡Felicidades! Ganaste este desafío.'],
     // ensine
-    e_t: ['Ensine o EVO', 'Teach EVO', 'Enseña a EVO'], e_d: ['Mostre exemplos e veja se o EVO, nosso robô, aprende a separar frutas e hortaliças.', 'Show examples and see if EVO, our robot, learns to sort fruits and vegetables.', 'Muestra ejemplos y mira si EVO, nuestro robot, aprende a separar frutas y hortalizas.'],
+    e_t: ['Ensine o EVO', 'Teach EVO', 'Enseña a EVO'], e_d: ['Ensine o EVO a separar frutas, verduras, legumes, raízes e bulbos — e veja se ele aprende.', 'Teach EVO to sort fruits, leafy vegetables, fruit vegetables, roots and bulbs — and see if it learns.', 'Enséñale a EVO a separar frutas, verduras, hortalizas de fruto, raíces y bulbos — y mira si aprende.'],
     e_fase1: ['Fase 1 · Ensinar: diga ao EVO o que é cada um.', 'Step 1 · Teach: tell EVO what each one is.', 'Fase 1 · Enseñar: dile a EVO qué es cada uno.'], e_fase2: ['Fase 2 · Teste: agora o EVO tenta sozinho!', 'Step 2 · Test: now EVO tries alone!', 'Fase 2 · Prueba: ¡ahora EVO lo intenta solo!'],
-    fruta: ['🍎 Fruta', '🍎 Fruit', '🍎 Fruta'], legume: ['🥬 Hortaliça', '🥬 Vegetable', '🥬 Hortaliza'], classe: ['Classificação da Embrapa Hortaliças: hortaliça é a planta da horta de que comemos raiz, tubérculo, bulbo, folha, flor ou fruto (como o pepino).', 'Classification used: a vegetable is a garden plant whose root, tuber, bulb, leaf, flower or fruit (like cucumber) we eat.', 'Clasificación usada: una hortaliza es una planta de huerta de la que comemos raíz, tubérculo, bulbo, hoja, flor o fruto (como el pepino).'], robo: ['O EVO acha que é:', 'EVO thinks it is:', 'EVO cree que es:'], certo: ['Certo!', 'Right!', '¡Correcto!'], errado: ['Errou! Era', 'Wrong! It was', '¡Falló! Era'], prox: ['Próximo ▶', 'Next ▶', 'Siguiente ▶'],
+    ensinouErrado: ['o EVO vai aprender do jeito que você ensinou!', 'EVO will learn the way you taught it!', '¡EVO aprenderá como tú le enseñaste!'], classe: ['Classificação da Embrapa Hortaliças: a hortaliça é agrupada pela parte que comemos — raiz, tubérculo, rizoma, bulbo, folha, flor ou fruto. Fruta é o fruto de sabor geralmente doce.', 'Classification used (Embrapa Hortaliças, Brazil): vegetables are grouped by the part we eat — root, tuber, rhizome, bulb, leaf, flower or fruit. Fruit is the usually sweet fruit of a plant.', 'Clasificación usada (Embrapa Hortaliças, Brasil): las hortalizas se agrupan por la parte que comemos — raíz, tubérculo, rizoma, bulbo, hoja, flor o fruto. La fruta es el fruto de sabor generalmente dulce.'], robo: ['O EVO acha que é:', 'EVO thinks it is:', 'EVO cree que es:'], certo: ['Certo!', 'Right!', '¡Correcto!'], errado: ['Errou! Era', 'Wrong! It was', '¡Falló! Era'], prox: ['Próximo ▶', 'Next ▶', 'Siguiente ▶'],
     e_licao: ['💡 O EVO só sabe o que aprendeu com os seus exemplos. Exemplos errados ou poucos exemplos fazem a IA errar. É assim com toda IA: ela aprende com dados!', '💡 EVO only knows what it learned from your examples. Wrong or few examples make AI fail. Every AI works like this: it learns from data!', '💡 EVO solo sabe lo que aprendió con tus ejemplos. Ejemplos equivocados o pocos ejemplos hacen fallar a la IA. ¡Así es toda IA: aprende con datos!'],
     e_mais: ['Ensinar com 10 exemplos', 'Teach with 10 examples', 'Enseñar con 10 ejemplos'], pensando: ['pensando…', 'thinking…', 'pensando…'],
     // prompt
@@ -40,16 +40,40 @@
 
   /* ---------- dados dos desafios ---------- */
   // [emoji, nomes pt/en/es, fruta?, doce, verde, cresce sob a terra, redondo]
-  // Classificação revisada pela Embrapa Hortaliças: hortaliça inclui raízes, tubérculos, bulbos, folhas, flores e frutos (ex.: pepino);
-  // milho (cereal) e ervilha (grão) ficaram fora para não confundir. [emoji, nomes, fruta?, doce, verde, sob a terra, redondo, tipo]
-  const TIPO = { fruta: ['fruta', 'fruit', 'fruta'], raiz: ['hortaliça-raiz', 'root vegetable', 'hortaliza de raíz'], tuberculo: ['hortaliça-tubérculo', 'tuber vegetable', 'hortaliza de tubérculo'], bulbo: ['hortaliça bulbosa', 'bulb vegetable', 'hortaliza de bulbo'], folha: ['hortaliça folhosa', 'leafy vegetable', 'hortaliza de hoja'], flor: ['hortaliça de inflorescência (flor)', 'flower vegetable (inflorescence)', 'hortaliza de inflorescencia (flor)'], fruto: ['hortaliça-fruto', 'fruit vegetable', 'hortaliza de fruto'] };
+  // Classificação conferida em publicações da Embrapa Hortaliças e da USP (Olericultura):
+  // hortaliças são agrupadas pela parte comestível — raízes (cenoura, batata-doce), tubérculos (batata), rizomas (gengibre),
+  // bulbos (alho, cebola), folhas (alface), flores/inflorescências (brócolis) e frutos (tomate, pepino, berinjela, pimentão, abóbora).
+  // No dia a dia, as de folha costumam ser chamadas de “verdura” e as demais de “legume”.
+  const CAT = {
+    fruta: ['🍎 Fruta', '🍎 Fruit', '🍎 Fruta'],
+    verdura: ['🥬 Verdura (folhas e flores)', '🥬 Leafy or flower vegetable', '🥬 Verdura (hojas y flores)'],
+    legume: ['🍆 Legume (fruto da horta)', '🍆 Fruit vegetable', '🍆 Hortaliza de fruto'],
+    raiz: ['🥔 Raízes, tubérculos e rizomas', '🥔 Roots, tubers and rhizomes', '🥔 Raíces, tubérculos y rizomas'],
+    bulbo: ['🧄 Bulbos', '🧄 Bulbs', '🧄 Bulbos'],
+  };
+  const PARTE = {
+    fruta: ['fruta (parte comestível do fruto da planta, de sabor geralmente doce)', 'fruit (edible part of the plant’s fruit, usually sweet)', 'fruta (parte comestible del fruto de la planta, generalmente dulce)'],
+    raizT: ['raiz tuberosa · no dia a dia chamada de legume', 'tuberous root · commonly called a vegetable', 'raíz tuberosa · en el día a día llamada hortaliza'],
+    raiz: ['raiz · no dia a dia chamada de legume', 'root · commonly called a vegetable', 'raíz · en el día a día llamada hortaliza'],
+    tuberculo: ['tubérculo (caule que cresce embaixo da terra) · no dia a dia chamado de legume', 'tuber (stem that grows underground) · commonly called a vegetable', 'tubérculo (tallo que crece bajo tierra) · en el día a día llamado hortaliza'],
+    rizoma: ['rizoma (caule subterrâneo) · usado como tempero', 'rhizome (underground stem) · used as a spice', 'rizoma (tallo subterráneo) · usado como condimento'],
+    bulbo: ['bulbo (hortaliça bulbosa)', 'bulb (bulb vegetable)', 'bulbo (hortaliza de bulbo)'],
+    folha: ['folha · no dia a dia chamada de verdura', 'leaf · a leafy vegetable', 'hoja · en el día a día llamada verdura'],
+    flor: ['inflorescência (conjunto de flores) · no dia a dia chamada de verdura', 'inflorescence (cluster of flowers) · a flower vegetable', 'inflorescencia (conjunto de flores) · en el día a día llamada verdura'],
+    fruto: ['fruto da horta · no dia a dia chamado de legume (na botânica é um fruto)', 'fruit vegetable · cooked as a vegetable (botanically a fruit)', 'fruto de la huerta · se cocina como hortaliza (en botánica es un fruto)'],
+  };
+  // [emoji, nomes, categoria, parte, traços escondidos que o EVO usa: doce, folha/flor, sob a terra, camadas, sementes dentro]
   const ITENS = [
-    ['🍎', ['maçã', 'apple', 'manzana'], 1, .8, .1, 0, 1, 'fruta'], ['🍌', ['banana', 'banana', 'plátano'], 1, .9, 0, 0, 0, 'fruta'], ['🍇', ['uva', 'grapes', 'uva'], 1, .9, .2, 0, 1, 'fruta'], ['🍓', ['morango', 'strawberry', 'fresa'], 1, .9, 0, 0, .6, 'fruta'],
-    ['🍊', ['laranja', 'orange', 'naranja'], 1, .7, 0, 0, 1, 'fruta'], ['🍉', ['melancia', 'watermelon', 'sandía'], 1, .8, .6, 0, 1, 'fruta'], ['🍍', ['abacaxi', 'pineapple', 'piña'], 1, .8, .2, 0, .4, 'fruta'], ['🍐', ['pera', 'pear', 'pera'], 1, .8, .6, 0, .7, 'fruta'],
-    ['🍑', ['pêssego', 'peach', 'durazno'], 1, .9, 0, 0, 1, 'fruta'], ['🥝', ['kiwi', 'kiwi', 'kiwi'], 1, .7, .7, 0, .8, 'fruta'], ['🍒', ['cereja', 'cherries', 'cerezas'], 1, .9, 0, 0, 1, 'fruta'], ['🥭', ['manga', 'mango', 'mango'], 1, .9, .2, 0, .6, 'fruta'],
-    ['🥕', ['cenoura', 'carrot', 'zanahoria'], 0, .3, 0, 1, 0, 'raiz'], ['🍠', ['batata-doce', 'sweet potato', 'batata'], 0, .5, 0, 1, .4, 'raiz'], ['🥔', ['batata', 'potato', 'papa'], 0, .1, 0, 1, .8, 'tuberculo'],
-    ['🧅', ['cebola', 'onion', 'cebolla'], 0, .1, 0, 1, 1, 'bulbo'], ['🧄', ['alho', 'garlic', 'ajo'], 0, 0, 0, 1, .9, 'bulbo'], ['🥬', ['alface', 'lettuce', 'lechuga'], 0, 0, 1, 0, .5, 'folha'],
-    ['🥦', ['brócolis', 'broccoli', 'brócoli'], 0, 0, 1, 0, .5, 'flor'], ['🥒', ['pepino', 'cucumber', 'pepino'], 0, .1, 1, 0, 0, 'fruto'], ['🍆', ['berinjela', 'eggplant', 'berenjena'], 0, 0, .1, 0, .3, 'fruto'], ['🫑', ['pimentão', 'bell pepper', 'pimiento'], 0, .2, .8, 0, .6, 'fruto'],
+    ['🍎', ['maçã', 'apple', 'manzana'], 'fruta', 'fruta', [.9, 0, 0, 0, 1]], ['🍌', ['banana', 'banana', 'plátano'], 'fruta', 'fruta', [.9, 0, 0, 0, .6]], ['🍇', ['uva', 'grapes', 'uva'], 'fruta', 'fruta', [.9, 0, 0, 0, 1]],
+    ['🍓', ['morango', 'strawberry', 'fresa'], 'fruta', 'fruta', [.9, 0, 0, 0, .8]], ['🍊', ['laranja', 'orange', 'naranja'], 'fruta', 'fruta', [.8, 0, 0, 0, 1]], ['🍉', ['melancia', 'watermelon', 'sandía'], 'fruta', 'fruta', [.8, 0, 0, 0, 1]],
+    ['🍍', ['abacaxi', 'pineapple', 'piña'], 'fruta', 'fruta', [.8, 0, 0, 0, .7]], ['🍐', ['pera', 'pear', 'pera'], 'fruta', 'fruta', [.8, 0, 0, 0, 1]], ['🥭', ['manga', 'mango', 'mango'], 'fruta', 'fruta', [.9, 0, 0, 0, 1]],
+    ['🥥', ['coco', 'coconut', 'coco'], 'fruta', 'fruta', [.6, 0, 0, 0, 1]], ['🥑', ['abacate', 'avocado', 'aguacate'], 'fruta', 'fruta', [.3, 0, 0, 0, 1]], ['🍒', ['cereja', 'cherries', 'cerezas'], 'fruta', 'fruta', [.9, 0, 0, 0, 1]],
+    ['🥬', ['alface', 'lettuce', 'lechuga'], 'verdura', 'folha', [0, 1, 0, 0, 0]], ['🌿', ['salsinha', 'parsley', 'perejil'], 'verdura', 'folha', [0, 1, 0, 0, 0]], ['🥦', ['brócolis', 'broccoli', 'brócoli'], 'verdura', 'flor', [0, .8, 0, 0, 0]],
+    ['🍅', ['tomate', 'tomato', 'tomate'], 'legume', 'fruto', [.3, 0, 0, 0, 1]], ['🥒', ['pepino', 'cucumber', 'pepino'], 'legume', 'fruto', [.1, 0, 0, 0, 1]], ['🍆', ['berinjela', 'eggplant', 'berenjena'], 'legume', 'fruto', [0, 0, 0, 0, 1]],
+    ['🫑', ['pimentão', 'bell pepper', 'pimiento'], 'legume', 'fruto', [.2, 0, 0, 0, 1]], ['🎃', ['abóbora', 'pumpkin', 'calabaza'], 'legume', 'fruto', [.3, 0, 0, 0, 1]],
+    ['🥕', ['cenoura', 'carrot', 'zanahoria'], 'raiz', 'raiz', [.3, 0, 1, 0, 0]], ['🍠', ['batata-doce', 'sweet potato', 'batata'], 'raiz', 'raizT', [.5, 0, 1, 0, 0]], ['🥔', ['batata', 'potato', 'papa'], 'raiz', 'tuberculo', [.1, 0, 1, 0, 0]],
+    ['🫚', ['gengibre', 'ginger', 'jengibre'], 'raiz', 'rizoma', [0, 0, 1, 0, 0]],
+    ['🧅', ['cebola', 'onion', 'cebolla'], 'bulbo', 'bulbo', [.1, 0, 1, 1, 0]], ['🧄', ['alho', 'garlic', 'ajo'], 'bulbo', 'bulbo', [0, 0, 1, 1, 0]],
   ];
   const PROMPTS = [['fale sobre dinossauros', 'talk about dinosaurs', 'habla de dinosaurios'], ['me ajuda na prova', 'help me with the test', 'ayúdame con el examen'], ['faz um texto de aniversário', 'write a birthday text', 'haz un texto de cumpleaños']];
   const RX = {
@@ -98,30 +122,38 @@
   const nome = (it) => T3(it[1]);
 
   /* ---------- 🤖 Ensine o robô ---------- */
-  function jogoEnsine(c, lab, n) {
-    n = n || 6;
-    const ordem = emb(ITENS); const frutas = ordem.filter((x) => x[2]), leg = ordem.filter((x) => !x[2]);
-    const ensino = emb(frutas.slice(0, Math.ceil(n / 2)).concat(leg.slice(0, Math.floor(n / 2))));
-    const teste = emb(frutas.slice(Math.ceil(n / 2), Math.ceil(n / 2) + 3).concat(leg.slice(Math.floor(n / 2), Math.floor(n / 2) + 3)));
-    const memoria = [];
-    let i = 0;
+  function jogoEnsine(c, lab) {
+    const cats = Object.keys(CAT), grupos = {};
+    emb(ITENS).forEach((x) => { (grupos[x[2]] = grupos[x[2]] || []).push(x); });
+    // ensina 2 de cada grupo (1 nos bulbos, que só têm 2) e testa com 1 de cada grupo
+    let ensino = [], teste = [];
+    cats.forEach((k) => { const g = grupos[k]; const ne = Math.min(2, g.length - 1); ensino = ensino.concat(g.slice(0, ne)); teste.push(g[ne]); });
+    ensino = emb(ensino); teste = emb(teste);
+    const memoria = []; let i = 0;
+    const botoes = () => `<div class="lb-bts lb-cats">${cats.map((k) => `<button type="button" class="btn-primary" data-r="${k}">${e(T3(CAT[k]))}</button>`).join('')}</div>`;
     const passoEnsino = () => {
-      if (i >= ensino.length) { i = 0; return passoTeste(0); }
+      if (i >= ensino.length) return passoTeste(0);
       const it = ensino[i];
       c.innerHTML = `<h2>${EVO_IMG} ${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase1'))} (${i + 1}/${ensino.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div>${i === 0 ? `<p class="lb-classe">${e(t('classe'))}</p>` : ''}
-        <div class="lb-bts"><button type="button" class="btn-primary" data-r="1">${e(t('fruta'))}</button><button type="button" class="btn-primary" data-r="0">${e(t('legume'))}</button></div>
-        <div class="lb-mem">${EVO_IMG} ${memoria.map((x) => `<span title="${e(nome(x.it))}">${x.it[0]}${x.r ? '🍎' : '🥕'}</span>`).join('')}</div>`;
-      c.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { memoria.push({ it, r: Number(b.dataset.r) }); i++; passoEnsino(); }; });
+        ${botoes()}<div class="lb-mem">${EVO_IMG} ${memoria.map((x) => `<span title="${e(nome(x.it))}">${x.it[0]}</span>`).join('')}</div><div class="lb-dica-certa"></div>`;
+      c.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => {
+        memoria.push({ it, r: b.dataset.r });
+        const ok = b.dataset.r === it[2];
+        const box = c.querySelector('.lb-dica-certa');
+        c.querySelectorAll('[data-r]').forEach((x) => { x.disabled = true; });
+        box.innerHTML = `<div class="lb-veredito ${ok ? 'ok' : 'erro'}">${ok ? '✅' : '💡'} ${e(nome(it))}: <b>${e(T3(CAT[it[2]]))}</b> · ${e(T3(PARTE[it[3]]))}${ok ? '' : ' — ' + e(t('ensinouErrado'))}</div><button type="button" class="btn-primary">${e(t('prox'))}</button>`;
+        box.querySelector('button').onclick = () => { i++; passoEnsino(); };
+      }; });
     };
     let acertos = 0;
-    const palpite = (it) => { let best = null, d = 1e9; memoria.forEach((m) => { const dd = [3, 4, 5, 6].reduce((s, k) => s + (m.it[k] - it[k]) ** 2, 0); if (dd < d) { d = dd; best = m; } }); return best ? best.r : 1; };
+    const palpite = (it) => { let best = null, d = 1e9; memoria.forEach((m) => { const dd = m.it[4].reduce((s, v, k) => s + (v - it[4][k]) ** 2, 0); if (dd < d) { d = dd; best = m; } }); return best ? best.r : 'fruta'; };
     const passoTeste = (j) => {
       if (j >= teste.length) return fim(c, lab, acertos, teste.length, t('e_licao'));
       const it = teste[j]; const g = palpite(it); const ok = g === it[2]; if (ok) acertos++;
-      c.innerHTML = `<h2>${EVO_IMG} ${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase2'))} (${j + 1}/${teste.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b><small class="lb-tipo">${e(T3(TIPO[it[7]]))}</small></div><div class="lb-robo">${EVO_IMG} ${e(t('pensando'))}</div>`;
+      c.innerHTML = `<h2>${EVO_IMG} ${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase2'))} (${j + 1}/${teste.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div><div class="lb-robo">${EVO_IMG} ${e(t('pensando'))}</div>`;
       setTimeout(() => {
         const r = c.querySelector('.lb-robo'); if (!r) return;
-        r.innerHTML = `${EVO_IMG} ${e(t('robo'))} <b>${e(g ? t('fruta') : t('legume'))}</b><div class="lb-veredito ${ok ? 'ok' : 'erro'}">${ok ? '✅ ' + e(t('certo')) : '❌ ' + e(t('errado')) + ' ' + e(it[2] ? t('fruta') : t('legume'))}</div><button type="button" class="btn-primary">${e(t('prox'))}</button>`;
+        r.innerHTML = `${EVO_IMG} ${e(t('robo'))} <b>${e(T3(CAT[g]))}</b><div class="lb-veredito ${ok ? 'ok' : 'erro'}">${ok ? '✅ ' + e(t('certo')) : '❌ ' + e(t('errado')) + ' ' + e(T3(CAT[it[2]]))} · ${e(T3(PARTE[it[3]]))}</div><button type="button" class="btn-primary">${e(t('prox'))}</button>`;
         r.querySelector('button').onclick = () => passoTeste(j + 1);
       }, 700);
     };

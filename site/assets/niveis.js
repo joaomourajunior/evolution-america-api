@@ -16,6 +16,8 @@
     dicaD: ['Para quem já entende e quer ir mais fundo, com desafio.', 'For those who already understand and want to go deeper, with a challenge.', 'Para quien ya entiende y quiere profundizar, con desafío.'],
     boxF: ['🟢 Explicação fácil', '🟢 Easy explanation', '🟢 Explicación fácil'], boxD: ['🔴 Para ir mais fundo', '🔴 Going deeper', '🔴 Para profundizar'],
     completa: ['📖 Ver a explicação completa (nível Intermediário)', '📖 See the full explanation (Intermediate level)', '📖 Ver la explicación completa (nivel Intermedio)'],
+    desenho: ['Desenho animado do EVO, feito pela Evolution America para esta aula.', 'EVO cartoon, made by Evolution America for this lesson.', 'Dibujo animado de EVO, hecho por Evolution America para esta clase.'],
+    proprio: ['Vídeo da aula, produzido pela Evolution America com a narração natural.', 'Lesson video, produced by Evolution America with natural narration.', 'Video de la clase, producido por Evolution America con narración natural.'],
     comLegenda: ['Vídeo em inglês com legenda em português (se a legenda não aparecer, toque em CC no vídeo).', 'English video.', 'Video en inglés con subtítulos en español (si no aparecen, toca CC en el video).'],
     semVideoNivel: ['O vídeo do nível {n} desta aula ainda não foi escolhido.', 'The {n} video for this lesson has not been chosen yet.', 'El video del nivel {n} de esta clase todavía no fue elegido.'],
     usandoInter: ['Mostrando o vídeo do nível Intermediário enquanto o do nível {n} não é escolhido.', 'Showing the Intermediate video until the {n} one is chosen.', 'Mostrando el video del nivel Intermedio mientras no se elige el de nivel {n}.'],
@@ -106,17 +108,10 @@
     }[L] || {};
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tit + (Q[n] || ''));
   }
-  // Vídeos infantis do nível Fácil (aprovados pelo dono em 29/12/2026), por idioma de estudo.
-  // pt-BR: série animada brasileira "Quando a máquina pensa – Ou parece que pensa" (Sapoti Projetos Culturais e Kunumi, a partir de 5 anos)
-  //        e, nas aulas sem episódio, os vídeos curtos da série "How AI Works" do Code.org com legenda em português.
-  // en: série "How AI Works" do Code.org (áudio em inglês). es: a mesma série com legenda em espanhol (cc).
-  // O dono pode trocar ou tirar em cada aula; o que ele colocar vale mais que esta sugestão.
-  const CODEORG = { 'm1-l1': 'Ok-xpKjKp2g', 'm1-l2': 'KHbwOetbmbs', 'm1-l3': 'x2mRoFNm22g', 'm1-l4': 'X994dDnmRmY' };
-  const VIDEO_FACIL_INFANTIL = {
-    'pt-BR': { 'm1-l1': { id: 'xe1ujt1Tums' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'pt' }, 'm1-l4': { id: 'UWbS6zsnJRk' } },
-    en: { 'm1-l1': { id: CODEORG['m1-l1'] }, 'm1-l2': { id: CODEORG['m1-l2'] }, 'm1-l4': { id: CODEORG['m1-l4'] } },
-    es: { 'm1-l1': { id: CODEORG['m1-l1'], cc: 'es' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'es' }, 'm1-l4': { id: CODEORG['m1-l4'], cc: 'es' } },
-  };
+  // Fácil do IA Explorer (crianças): desenho animado próprio do EVO, um por aula, nos 3 idiomas (o dono pode trocar em cada aula).
+  const DESENHO = (key) => /^m1-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/desenhos/' + L + '/' + key + '.mp4?v=1', desenho: true, sugestao: true, nivel: 'facil' } : null;
+  const VIDEO_FACIL_INFANTIL = { 'pt-BR': {}, en: {}, es: {} }; // (antes: YouTube; agora o desenho próprio vale para todos os idiomas)
+  const PROPRIO = (key) => /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas/' + L + '/' + key + '.mp4?v=1', proprio: true, nivel: 'todos' } : null;
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
     const pega = (k) => { const r = reg[k] || {}; return r[L] || r['pt-BR'] || null; };
@@ -127,11 +122,13 @@
     if (proprio) return proprio.tipo === 'nenhum' ? { nenhum: true } : { ...proprio, nivel: n };
     if (n === 'facil' && INFANTIL(key.split('-')[0])) { // criança: só vídeo infantil escolhido para o nível Fácil
       const sf = (VIDEO_FACIL_INFANTIL[L] || {})[key];
-      return sf ? { tipo: 'youtube', id: sf.id, cc: sf.cc || null, inicio: 0, sugestao: true, nivel: 'facil' } : null;
+      return sf ? { tipo: 'youtube', id: sf.id, cc: sf.cc || null, inicio: 0, sugestao: true, nivel: 'facil' } : (DESENHO(key) || PROPRIO(key));
     }
     const inter = pega(key);
     if (inter && inter.tipo !== 'nenhum') return { ...inter, nivel: 'intermediario', emprestado: n !== 'intermediario' };
     if (inter && inter.tipo === 'nenhum') return n === 'intermediario' ? { nenhum: true } : null;
+    // vídeo próprio da aula (produção Evolution America: slides + narração natural), em todos os níveis e idiomas
+    const pr = PROPRIO(key); if (pr) return pr;
     const sg = typeof VIDEO_SUGESTAO !== 'undefined' ? VIDEO_SUGESTAO[key] : null;
     return sg ? { tipo: 'youtube', id: sg, inicio: 0, sugestao: true, nivel: 'intermediario', emprestado: n !== 'intermediario' } : null;
   }
@@ -146,6 +143,7 @@
         ${v && v.sugestao ? `<span class="ea-badge ouro">${e(t('sug'))}</span>` : ''}
       </div><p class="ea-dica" data-notr style="margin:4px 0 10px;">${e(t('dicaDono'))}</p>` : '';
     if (!v || v.nenhum) return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<div class="soon-box"><div class="ic">🎬</div><p>${e(t('semVideoNivel', { n: nm }))}</p></div></div>`;
+    if (v.tipo === 'mp4') return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<p class="ea-dica" style="margin:0 0 8px;">${v.desenho ? '🎨 ' + e(t('desenho')) : '🎬 ' + e(t('proprio'))}</p><div class="ea-video-moldura"><video src="${e(v.src)}" controls preload="metadata" playsinline style="width:100%;height:100%;background:#0b1d22;border-radius:12px;"></video></div></div>`;
     const src = v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}${v.cc ? '&cc_load_policy=1&cc_lang_pref=' + v.cc + '&hl=' + v.cc : ''}`;
     return `<div class="ea-video" data-k="${key}" data-notr>${acoes}${v.emprestado ? `<p class="ea-dica" style="margin:0 0 8px;">ℹ️ ${e(t('usandoInter', { n: nm }))}</p>` : ''}${v.cc ? `<p class="ea-dica" style="margin:0 0 8px;">💬 ${e(t('comLegenda'))}</p>` : ''}<div class="ea-video-moldura"><iframe src="${src}" title="${e(typeof tituloAula === 'function' ? tituloAula(key) : key)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
   }

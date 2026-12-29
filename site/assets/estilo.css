@@ -1691,3 +1691,5 @@ html.ea-vercomo body{ padding-bottom:64px; }
 .es-fundador{ text-align:left; margin:12px 0 10px; padding:10px 12px; border-left:3px solid #c9a961; background:rgba(201,169,97,.07); border-radius:10px; }
 .es-fundador b{ display:block; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#e2bf62; margin-bottom:4px; } .es-fundador p{ margin:0 0 6px; font-size:12px; line-height:1.5; color:var(--ink-300); } .es-fundador p:last-child{ margin-bottom:0; }
 .es-direitos{ max-height:90vh; overflow-y:auto; }
+
+.lb-cats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; } .lb-cats .btn-primary{ font-size:14px; padding:12px 10px; } .lb-dica-certa{ margin-top:10px; text-align:center; } .lb-dica-certa .btn-primary{ margin-top:6px; }
