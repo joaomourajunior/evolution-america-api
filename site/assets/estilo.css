@@ -1621,3 +1621,28 @@ html[data-tema="claro"] .pj-card{ background:#fff; box-shadow:0 10px 26px -20px 
 .pj-busca{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; margin:6px 0 10px; }
 .pj-glos{ text-align:left; max-height:55vh; overflow:auto; margin:0; } .pj-glos > div{ padding:8px 0; border-bottom:1px solid rgba(201,169,97,.18); } .pj-glos dt{ font-weight:800; color:#e2bf62; } .pj-glos dd{ margin:2px 0 0; line-height:1.45; }
 .pj-janela .modal-card{ max-height:90vh; overflow-y:auto; text-align:left; } .pj-janela .modal-card h2, .pj-janela .modal-icon{ text-align:center; }
+/* 🧪 Laboratório de IA */
+.lb-painel{ margin-top:26px; } .lb-cab{ display:flex; flex-direction:column; gap:2px; margin-bottom:10px; } .lb-cab h2{ font-family:var(--font-display); font-size:22px; margin:0; } .lb-cab small{ color:var(--ink-300); }
+.lb-grade{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; } @media (max-width:900px){ .lb-grade{ grid-template-columns:1fr 1fr; } }
+.lb-card{ display:flex; flex-direction:column; gap:6px; background:var(--petrol-850,#10262c); border:1px solid rgba(201,169,97,.3); border-radius:16px; padding:14px; }
+html[data-tema="claro"] .lb-card{ background:#fff; box-shadow:0 10px 26px -20px rgba(16,38,44,.45); }
+.lb-card.bloq{ opacity:.6; } .lb-ic{ font-size:34px; } .lb-card b{ font-size:15px; } .lb-card small{ color:var(--ink-300); line-height:1.35; flex:1; } .lb-card i{ font-style:normal; font-size:12.5px; font-weight:800; color:#3fae7a; } .lb-card em{ font-style:normal; font-size:12.5px; font-weight:700; color:var(--ink-300); } .lb-card .btn-primary{ align-self:flex-start; }
+.lb-janela .modal-card{ position:relative; max-height:92vh; overflow-y:auto; max-width:560px; width:calc(100% - 24px); }
+.lb-x{ position:absolute; top:10px; right:12px; border:0; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
+.lb-corpo h2{ font-family:var(--font-display); margin:0 0 6px; text-align:center; } .lb-fase{ text-align:center; color:var(--ink-300); font-weight:700; margin:4px 0 10px; }
+.lb-item{ display:flex; flex-direction:column; align-items:center; gap:4px; margin:10px 0 14px; } .lb-item span{ font-size:84px; line-height:1; animation:lbPula .5s ease; } .lb-item b{ font-size:20px; text-transform:capitalize; }
+@keyframes lbPula{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.lb-bts{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; } .lb-bts .btn-primary{ flex:1 1 150px; font-size:16px; padding:14px; }
+.lb-mem{ margin-top:14px; text-align:center; font-size:20px; letter-spacing:2px; min-height:28px; } .lb-mem span{ display:inline-block; margin:0 2px; font-size:16px; }
+.lb-robo{ text-align:center; font-size:17px; } .lb-robo button{ margin-top:12px; }
+.lb-veredito{ margin:10px 0; padding:10px 12px; border-radius:12px; font-weight:700; line-height:1.4; } .lb-veredito.ok{ background:rgba(63,174,122,.18); color:#3fae7a; } .lb-veredito.erro{ background:rgba(230,90,70,.15); color:#f08a6e; }
+.lb-fraco{ text-align:center; font-size:18px; font-style:italic; padding:10px; border:1px dashed rgba(201,169,97,.5); border-radius:12px; margin-bottom:10px; }
+.lb-txt{ width:100%; box-sizing:border-box; border-radius:12px; padding:12px; font:inherit; font-size:15px; margin-bottom:10px; }
+.lb-estrelas{ font-size:32px; color:#e2bf62; text-align:center; margin:12px 0 6px; letter-spacing:4px; } .lb-estrelas span{ color:rgba(201,169,97,.25); }
+.lb-crit{ list-style:none; padding:0; margin:0 0 8px; line-height:1.7; } .lb-crit li{ color:var(--ink-300); } .lb-crit li.ok{ color:#3fae7a; font-weight:700; }
+.lb-fala{ background:rgba(201,169,97,.1); border-radius:14px; padding:14px; margin-bottom:14px; } .lb-fala p{ font-size:18px; margin:6px 0 0; line-height:1.45; }
+.lb-exp .btn-primary{ display:block; margin:6px auto 0; }
+.lb-ordem{ padding-left:22px; margin:6px 0 12px; line-height:1.5; } .lb-ordem li{ margin:4px 0; } .lb-ordem li.ok{ color:#3fae7a; } .lb-ordem li.erro{ color:#f08a6e; }
+.lb-op{ display:flex; flex-direction:column; gap:8px; } .lb-op button{ text-align:left; padding:12px; border-radius:12px; border:1px solid rgba(201,169,97,.4); background:transparent; color:inherit; font:inherit; cursor:pointer; } .lb-op button:hover{ background:rgba(201,169,97,.12); }
+.lb-certa{ font-size:13px; line-height:1.5; margin-bottom:8px; color:var(--ink-300); }
+.lb-fim{ text-align:center; } .lb-grande{ font-size:72px; }

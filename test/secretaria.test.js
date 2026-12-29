@@ -220,3 +220,15 @@ test('projeto do curso: abre após as 4 aulas, professor pede ajuste, estudante 
   assert.equal((await B(request(app).get('/api/students/reconhecimento'), a)).body.pontos.total, p0 + 40);
   assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'De novo o meu projeto aprovado.' })).status, 409);
 });
+
+test('laboratório de IA: guarda o melhor resultado e dá 10 pontos uma vez ao vencer', async () => {
+  const a = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).body.token;
+  assert.equal((await B(request(app).post('/api/students/reconhecimento/lab/xyz'), a).send({ acertos: 1, total: 2 })).status, 404);
+  assert.equal((await B(request(app).post('/api/students/reconhecimento/lab/ensine'), a).send({ acertos: 9, total: 6 })).status, 400);
+  const r1 = (await B(request(app).post('/api/students/reconhecimento/lab/ensine'), a).send({ acertos: 3, total: 6 })).body;
+  assert.equal(r1.ganhou, false); assert.equal(r1.lab.ok, false);
+  const r2 = (await B(request(app).post('/api/students/reconhecimento/lab/ensine'), a).send({ acertos: 6, total: 6 })).body;
+  assert.equal(r2.ganhou, true); assert.equal(r2.pontos, r1.pontos + 10);
+  const r3 = (await B(request(app).post('/api/students/reconhecimento/lab/ensine'), a).send({ acertos: 2, total: 6 })).body;
+  assert.equal(r3.ganhou, false); assert.equal(r3.lab.melhor, 100); assert.equal(r3.pontos, r2.pontos);
+});

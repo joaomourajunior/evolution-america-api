@@ -20,6 +20,7 @@ function pontosPlataforma(st) {
   p += Object.keys(st.certs || {}).length * 50;
   p += Math.min(60, (st.dias || []).length * 2);
   p += Object.values(st.projetos || {}).filter((x) => x.status === 'aprovado').length * 40; // projeto do curso aprovado
+  p += Object.values(st.labs || {}).filter((x) => x.ok).length * 10; // desafio do Laboratório de IA vencido (70% ou mais)
   return p;
 }
 const pontosElogios = (st) => (st.elogios || []).reduce((a, x) => a + (EMOJIS[x.emoji] || 10), 0);
@@ -98,6 +99,23 @@ aluno.get('/', async (req, res) => {
     estrela: (() => { const e = estrelaDaSemana(req.klass); return e ? { nome: e.nome, coracoes: e.coracoes, eu: e.id === st.id } : null; })(),
   });
   if (!req.resp && (st.elogios || []).some((e) => !e.visto)) { st.elogios.forEach((e) => { e.visto = true; }); await req.db.write(); }
+});
+// Laboratório de IA: guarda o melhor resultado de cada desafio (vencer com 70% ou mais vale 10 pontos, uma vez)
+const LABS = ['ensine', 'prompt', 'detetive', 'fluxo'];
+const LAB_CURSO = { ensine: ['m1'], prompt: ['m2'], detetive: ['m3'], fluxo: ['m4', 'm5', 'm6'] };
+aluno.get('/lab', async (req, res) => res.json({ labs: req.student.labs || {} }));
+aluno.post('/lab/:id', async (req, res) => {
+  if (!LABS.includes(req.params.id)) return res.status(404).json({ error: 'Desafio não encontrado' });
+  const d = require('./catalogo').cursosDoAluno(req.db, req.school, req.klass, req.student);
+  if (!LAB_CURSO[req.params.id].some((m) => d.includes(m))) return res.status(403).json({ error: 'Este desafio abre no curso dele.' });
+  const b = req.body || {}; const total = Math.round(Number(b.total)); const acertos = Math.round(Number(b.acertos));
+  if (!(total >= 1 && total <= 50) || !(acertos >= 0 && acertos <= total)) return res.status(400).json({ error: 'Resultado inválido' });
+  const st = req.student; st.labs = st.labs || {};
+  const pct = Math.round(acertos / total * 100); const ant = st.labs[req.params.id];
+  const novo = { melhor: Math.max(pct, ant ? ant.melhor : 0), vezes: (ant ? ant.vezes : 0) + 1, ok: !!((ant && ant.ok) || pct >= 70), em: new Date().toISOString() };
+  const ganhou = novo.ok && !(ant && ant.ok);
+  st.labs[req.params.id] = novo; await req.db.write();
+  res.json({ lab: novo, ganhou, pontos: pontos(st).total });
 });
 aluno.post('/:eid/agradecer', async (req, res) => {
   if (req.resp) return res.status(403).json({ error: 'Só o estudante pode agradecer' });
