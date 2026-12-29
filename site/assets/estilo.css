@@ -1687,3 +1687,7 @@ html.ea-vercomo body{ padding-bottom:64px; }
 .ih-tit{ display:block; font-family:var(--font-display); font-size:19px; margin-bottom:8px; } .ih-box h5{ margin:6px 0 4px; font-size:14px; color:#e2bf62; } .ih-box p{ margin:0; line-height:1.5; }
 .ih-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px){ .ih-cols{ grid-template-columns:1fr; } }
 .ih-box ul{ margin:4px 0 6px; padding-left:20px; line-height:1.55; } .ih-box small{ color:var(--ink-300); font-size:12px; }
+
+.es-fundador{ text-align:left; margin:12px 0 10px; padding:10px 12px; border-left:3px solid #c9a961; background:rgba(201,169,97,.07); border-radius:10px; }
+.es-fundador b{ display:block; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#e2bf62; margin-bottom:4px; } .es-fundador p{ margin:0 0 6px; font-size:12px; line-height:1.5; color:var(--ink-300); } .es-fundador p:last-child{ margin-bottom:0; }
+.es-direitos{ max-height:90vh; overflow-y:auto; }
