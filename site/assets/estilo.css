@@ -1693,3 +1693,50 @@ html.ea-vercomo body{ padding-bottom:64px; }
 .es-direitos{ max-height:90vh; overflow-y:auto; }
 
 .lb-cats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; } .lb-cats .btn-primary{ font-size:14px; padding:12px 10px; } .lb-dica-certa{ margin-top:10px; text-align:center; } .lb-dica-certa .btn-primary{ margin-top:6px; }
+
+/* 🎮 Missão interativa (atividade prática) */
+.ms-cab{ background:linear-gradient(135deg,rgba(226,191,98,.16),rgba(63,174,122,.12)); border:1px solid rgba(226,191,98,.45); border-radius:16px; padding:12px 16px; margin:4px 0 14px; }
+.ms-tit{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.ms-tit b{ font-size:17px; }
+.ms-xp{ background:#e2bf62; color:#1b2a2e; font-weight:800; border-radius:999px; padding:3px 12px; font-size:14px; transition:transform .25s; }
+.ms-xp.pop{ animation:msPop .6s ease; }
+.ms-nv{ font-size:13px; opacity:.85; }
+.ms-estrelas{ margin:6px 0 2px; letter-spacing:4px; font-size:22px; }
+.ms-estrelas i{ font-style:normal; color:rgba(255,255,255,.18); transition:color .3s, text-shadow .3s; }
+.ms-estrelas i.on{ color:#e2bf62; text-shadow:0 0 10px rgba(226,191,98,.7); }
+.ms-dica{ margin:2px 0 0; font-size:13px; opacity:.8; }
+.check-item{ flex-wrap:wrap; }
+.checklist .check-item > span{ flex:1 1 0; min-width:0; }
+.check-item .ms-w{ flex-basis:100%; margin:10px 0 2px 38px; cursor:default; }
+.check-item.ms-ganhou{ animation:msGlow .9s ease; }
+.ms-p{ margin:0 0 8px; font-size:14px; opacity:.9; display:block; }
+.ms-apps{ display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin-bottom:12px; }
+.ms-app{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:inherit; text-decoration:none; font-size:13px; font-weight:600; transition:transform .15s, border-color .15s; }
+.ms-app span{ font-size:26px; }
+.ms-app:hover,.ms-app.on{ border-color:#e2bf62; transform:translateY(-2px); background:rgba(226,191,98,.12); }
+.ms-linha{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.ms-in{ flex:1 1 220px; min-width:0; padding:11px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.18); color:inherit; font:inherit; font-size:15px; }
+.ms-in:focus{ outline:none; border-color:#e2bf62; }
+.ms-in.ms-falta{ border-color:#e8664c; animation:msShake .4s; }
+.ms-notas{ display:grid; gap:8px; margin-bottom:8px; }
+.ms-bt{ display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:12px; border:0; background:#e2bf62; color:#1b2a2e; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+.ms-bt.ghost{ background:transparent; color:inherit; border:1px solid rgba(255,255,255,.25); }
+.ms-bt.whats{ background:#25d366; color:#06331a; }
+.ms-quiz{ display:flex; flex-wrap:wrap; gap:8px; }
+.ms-op{ flex:1 1 220px; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.04); color:inherit; font:inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }
+.ms-op.on{ border-color:#e2bf62; background:rgba(226,191,98,.14); }
+.ms-op.certo{ border-color:#3fae7a; background:rgba(63,174,122,.18); }
+.ms-op.errado{ border-color:#e8664c; background:rgba(232,102,76,.14); animation:msShake .4s; }
+.ms-fb{ margin:8px 0 0; font-size:14px; line-height:1.5; padding:10px 12px; border-radius:10px; }
+.ms-fb.certo{ background:rgba(63,174,122,.14); } .ms-fb.errado{ background:rgba(232,102,76,.12); }
+.ms-medalha{ display:flex; gap:14px; align-items:flex-start; margin-top:14px; padding:16px; border-radius:16px; background:linear-gradient(135deg,rgba(226,191,98,.22),rgba(226,191,98,.06)); border:1px solid #e2bf62; animation:msPop .6s ease; }
+.ms-med-ic{ font-size:46px; line-height:1; }
+.ms-medalha b{ font-size:18px; } .ms-medalha p{ margin:4px 0 8px; }
+.ms-confete{ position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit; }
+.ms-confete i{ position:absolute; top:-12px; width:9px; height:14px; border-radius:2px; animation:msCai 2.2s ease-in forwards; }
+@keyframes msCai{ to{ top:105%; transform:rotate(540deg); opacity:.2; } }
+@keyframes msPop{ 0%{ transform:scale(.85); } 50%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+@keyframes msGlow{ 0%{ box-shadow:0 0 0 0 rgba(226,191,98,.0); } 40%{ box-shadow:0 0 0 6px rgba(226,191,98,.45); } 100%{ box-shadow:0 0 0 0 rgba(226,191,98,0); } }
+@keyframes msShake{ 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }
+@media (max-width:600px){ .check-item .ms-w{ margin-left:0; } .ms-apps{ grid-template-columns:repeat(3,1fr); } }
+[data-tema="claro"] .ms-in{ background:#fff; border-color:#c9d3d6; }
