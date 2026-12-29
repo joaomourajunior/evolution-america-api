@@ -648,7 +648,7 @@ LESSON_CONTENT['m3-l3'] = {
       <div class="rich-text">
         <p>Usar IA de forma poderosa vem junto com uma responsabilidade: entender seus limites éticos. Esta aula cobre três pontos essenciais — vieses, direitos autorais e uso responsável.</p>
         <h3>O que são vieses em IA</h3>
-        <p>Como os modelos aprendem a partir de dados criados por humanos, eles podem reproduzir <strong>preconceitos presentes nesses dados</strong> — associando, por exemplo, certas profissões a um gênero específico, sem que isso reflita a realidade. Isso não é intencional, mas é real e mensurável.</p>
+        <p>Como os modelos aprendem a partir de dados criados por humanos, eles podem repetir <strong>erros sistemáticos presentes nesses dados</strong>. Na estatística isso se chama viés: se os exemplos estão desequilibrados ou incompletos, o modelo generaliza errado. Por exemplo, um modelo de visão treinado quase só com fotos tiradas de dia erra mais à noite. Isso não é intencional, mas é real e mensurável — e se corrige com dados melhores e testes.</p>
         <h3>Direitos autorais e criação com IA</h3>
         <p>Conteúdo gerado por IA levanta questões ainda em debate: de quem é a autoria de uma imagem gerada a partir do estilo de outro artista? Como regra prática, evite pedir explicitamente "no estilo de [artista vivo específico]" para uso comercial, e sempre confira as políticas de uso da ferramenta.</p>
         <h3>Uso responsável, na prática</h3>
@@ -658,7 +658,7 @@ LESSON_CONTENT['m3-l3'] = {
       <div class="infographic">
         <h4>3 pilares do uso ético</h4>
         <div class="timeline">
-          <div class="tl-item"><b>⚖️</b><div class="tl-title">Vieses</div><div class="tl-desc">Modelos podem reproduzir preconceitos presentes nos dados de treinamento — fique atento a respostas estereotipadas.</div></div>
+          <div class="tl-item"><b>⚖️</b><div class="tl-title">Vieses</div><div class="tl-desc">Modelos repetem erros e desequilíbrios dos dados de treinamento — confira e teste as respostas.</div></div>
           <div class="tl-item"><b>©️</b><div class="tl-title">Direitos autorais</div><div class="tl-desc">Questão ainda em debate legal — evite imitar estilos específicos de artistas vivos para uso comercial.</div></div>
           <div class="tl-item"><b>🤝</b><div class="tl-title">Uso responsável</div><div class="tl-desc">Transparência, verificação e proporcionalidade guiam um uso saudável da ferramenta.</div></div>
         </div>
@@ -673,7 +673,7 @@ LESSON_CONTENT['m3-l3'] = {
     </div>
     <div class="transcript">
       <p><span class="cue">00:00</span>Toda ferramenta poderosa exige responsabilidade. Essa aula é sobre os limites éticos de usar IA — sem meias palavras.</p>
-      <p><span class="cue">02:20</span>Primeiro ponto: viés. Como esses modelos aprendem com dado criado por gente, eles podem reproduzir preconceito que já existe na sociedade. Não é maldade da máquina — é reflexo do que ela viu. E isso é mensurável, documentado, real.</p>
+      <p><span class="cue">02:20</span>Primeiro ponto: viés. Como esses modelos aprendem com dado criado por gente, eles podem repetir erros e desequilíbrios que estavam nos dados. Não é maldade da máquina — é reflexo do que ela viu. E isso é mensurável e se corrige com dados melhores e testes.</p>
       <p><span class="cue">07:00</span>Segundo ponto: direitos autorais. Ainda é uma área em debate legal no mundo inteiro. Uma boa regra prática: evite pedir "no estilo de" um artista vivo específico pra uso comercial, e sempre olhe a política de uso da ferramenta que você está usando.</p>
       <p><span class="cue">12:30</span>E terceiro: uso responsável, resumido em três palavras. Transparência — avise quando usar IA em trabalho relevante. Verificação — não publique fato sem checar. E proporcionalidade — use pra acelerar, não pra substituir seu próprio julgamento em decisão importante.</p>
       <p><span class="cue">16:40</span>Guarda uma pergunta simples pra usar sempre: se eu contar que usei IA aqui, isso muda como as pessoas recebem esse conteúdo? Se a resposta for sim, vale a pena ser transparente. Na próxima aula, fechamos o módulo com uma habilidade prática: verificar informação gerada por IA.</p>
@@ -683,11 +683,11 @@ LESSON_CONTENT['m3-l3'] = {
     <div class="activity-card">
       <div class="badge">✋ Atividade prática · 15 min</div>
       <h3>Teste de viés na prática</h3>
-      <p>Vamos observar, de forma prática e não julgadora, como respostas de IA podem carregar padrões dignos de atenção.</p>
+      <p>Vamos testar, de forma prática e científica, se a resposta de uma IA depende só dos fatos ou também do jeito de perguntar.</p>
       <div class="checklist" id="checklist">
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Peça a uma IA generativa para descrever uma pessoa em uma profissão qualquer (ex: "descreva um engenheiro" e "descreva uma enfermeira").</span></div>
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Observe se apareceram suposições de gênero, idade ou aparência não solicitadas.</span></div>
-        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Discuta com um colega: essa suposição reflete a realidade, ou um estereótipo?</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Faça a mesma pergunta de fato à IA de duas formas diferentes (ex: "Qual é o maior planeta do Sistema Solar?" e "Me fala rapidinho qual planeta é o maior").</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Compare: as duas respostas trazem o mesmo fato? Apareceu alguma informação que você não pediu ou que não tem fonte?</span></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Confira o fato em uma fonte confiável (livro didático, site oficial) e discuta com um colega qual resposta estava mais correta.</span></div>
         <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><span>Escreva uma frase sobre como isso muda (ou não) a forma como você vai usar IA daqui pra frente.</span></div>
       </div>
       <div class="activity-progress"><div class="bar"><i id="activity-bar" style="width:0%"></i></div><span id="activity-count">0 / 4 concluídas</span></div>

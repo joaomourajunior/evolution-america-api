@@ -113,9 +113,9 @@
   // O dono pode trocar ou tirar em cada aula; o que ele colocar vale mais que esta sugestão.
   const CODEORG = { 'm1-l1': 'Ok-xpKjKp2g', 'm1-l2': 'KHbwOetbmbs', 'm1-l3': 'x2mRoFNm22g', 'm1-l4': 'X994dDnmRmY' };
   const VIDEO_FACIL_INFANTIL = {
-    'pt-BR': { 'm1-l1': { id: 'xe1ujt1Tums' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'pt' }, 'm1-l3': { id: CODEORG['m1-l3'], cc: 'pt' }, 'm1-l4': { id: 'UWbS6zsnJRk' } },
-    en: { 'm1-l1': { id: CODEORG['m1-l1'] }, 'm1-l2': { id: CODEORG['m1-l2'] }, 'm1-l3': { id: CODEORG['m1-l3'] }, 'm1-l4': { id: CODEORG['m1-l4'] } },
-    es: { 'm1-l1': { id: CODEORG['m1-l1'], cc: 'es' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'es' }, 'm1-l3': { id: CODEORG['m1-l3'], cc: 'es' }, 'm1-l4': { id: CODEORG['m1-l4'], cc: 'es' } },
+    'pt-BR': { 'm1-l1': { id: 'xe1ujt1Tums' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'pt' }, 'm1-l4': { id: 'UWbS6zsnJRk' } },
+    en: { 'm1-l1': { id: CODEORG['m1-l1'] }, 'm1-l2': { id: CODEORG['m1-l2'] }, 'm1-l4': { id: CODEORG['m1-l4'] } },
+    es: { 'm1-l1': { id: CODEORG['m1-l1'], cc: 'es' }, 'm1-l2': { id: CODEORG['m1-l2'], cc: 'es' }, 'm1-l4': { id: CODEORG['m1-l4'], cc: 'es' } },
   };
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
