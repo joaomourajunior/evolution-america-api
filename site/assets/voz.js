@@ -19,6 +19,11 @@
     usando: { 'pt-BR': '✓ Em uso', en: '✓ In use', es: '✓ En uso' },
     vel: { 'pt-BR': 'Velocidade', en: 'Speed', es: 'Velocidad' },
     fechar: { 'pt-BR': 'Pronto', en: 'Done', es: 'Listo' },
+    abaF: { 'pt-BR': '👩 Femininas', en: '👩 Female', es: '👩 Femeninas' }, abaM: { 'pt-BR': '👨 Masculinas', en: '👨 Male', es: '👨 Masculinas' },
+    minha: { 'pt-BR': '🎙️ Sua própria voz nas aulas', en: '🎙️ Your own voice in the lessons', es: '🎙️ Tu propia voz en las clases' },
+    minhaTx: { 'pt-BR': 'Abra a aula, toque na aba Auditivo e em “🎙️ Gravar minha voz nesta aula”. Leia o texto da aula com calma, ouça e salve. Sua gravação passa a tocar para todos os estudantes daquela aula, no lugar da voz natural (dá para regravar ou apagar quando quiser).', en: 'Open the lesson, tap the Audio tab and “🎙️ Record my voice for this lesson”. Read the lesson text calmly, listen and save. Your recording then plays for every student in that lesson instead of the natural voice (you can re-record or delete it anytime).', es: 'Abre la clase, toca la pestaña Auditivo y “🎙️ Grabar mi voz en esta clase”. Lee el texto con calma, escucha y guarda. Tu grabación suena para todos los estudiantes de esa clase en lugar de la voz natural (puedes volver a grabar o borrar cuando quieras).' },
+    irGravar: { 'pt-BR': '🎙️ Gravar nesta aula agora', en: '🎙️ Record in this lesson now', es: '🎙️ Grabar en esta clase ahora' },
+    prontas: { 'pt-BR': '{n} prontas para todas as aulas; as outras chegam em breve.', en: '{n} ready for every lesson; the others are coming soon.', es: '{n} listas para todas las clases; las demás llegan pronto.' },
     falha: { 'pt-BR': 'Não foi possível tocar o áudio agora. Tente de novo.', en: 'Could not play the audio right now. Try again.', es: 'No se pudo reproducir el audio ahora. Inténtalo de nuevo.' },
   };
   const x = (o) => o[L] || o['pt-BR'];
@@ -61,7 +66,10 @@
   function pararAmostra() { if (AMOSTRA) { try { AMOSTRA.pause(); } catch (_) {} AMOSTRA = null; } }
   function tocar(a) { a.playbackRate = velocidade(); try { a.preservesPitch = true; } catch (_) {} return a.play(); }
 
+  let ABA = null;
+  const naAula = () => { const v = document.getElementById('view-lesson'); return v && v.style.display !== 'none' && getComputedStyle(v).display !== 'none' ? v : null; };
   function abrir() {
+    ABA = ehF(genero()) ? 'f' : 'm';
     const fundo = document.createElement('div');
     fundo.className = 'modal-overlay active ea-janela'; fundo.setAttribute('data-notr', '');
     const fecha = () => { pararAmostra(); fundo.remove(); };
@@ -70,13 +78,18 @@
       fundo.innerHTML = `<div class="modal-card ea-form-card" role="dialog" aria-modal="true">
         <div class="modal-icon">🔊</div><h2 style="margin-bottom:8px;">${e(x(U.titulo))}</h2>
         <p class="lead">${e(x(U.texto))}</p>
-        <div class="ea-vozes">${VOZES.map((g) => { const ok = temAulas(g); return `<div class="ea-voz ${atual === g ? 'on' : ''}">
+        <div class="ea-voz-abas" role="tablist"><button type="button" class="${ABA === 'f' ? 'on' : ''}" data-aba="f">${e(x(U.abaF))}</button><button type="button" class="${ABA === 'm' ? 'on' : ''}" data-aba="m">${e(x(U.abaM))}</button></div>
+        <p class="ea-dica" style="margin:6px 0 8px;">${e(x(U.prontas).replace('{n}', VOZES.filter((g) => (ABA === 'f') === ehF(g) && temAulas(g)).length))}</p>
+        <div class="ea-vozes">${VOZES.filter((g) => (ABA === 'f') === ehF(g)).map((g) => { const ok = temAulas(g); return `<div class="ea-voz ${atual === g ? 'on' : ''}">
             <button type="button" class="btn-ghost mini" data-t="${g}" aria-label="▶">▶</button>
             <div class="tx"><b>${ehF(g) ? '👩 ' : '👨 '}${e(nomeVoz(g))}</b><small>${e(ok ? x(U.todas) : x(U.soAmostra))}</small></div>
             ${ok ? `<button type="button" class="${atual === g ? 'btn-ghost' : 'btn-primary'} mini" data-u="${g}">${e(atual === g ? x(U.usando) : x(U.usar))}</button>` : `<span class="ea-voz-breve">${e(x(U.breve))}</span>`}</div>`; }).join('')}</div>
         <div class="field" style="margin-top:14px;"><label>${e(x(U.vel))}: <span class="ea-vel-n">${velocidade().toFixed(2)}×</span></label><input type="range" min="0.8" max="1.2" step="0.05" value="${velocidade()}" class="ea-vel"></div>
+        ${IS_OWNER && !IS_STUDENT ? `<div class="ea-voz-minha"><b>${e(x(U.minha))}</b><p>${e(x(U.minhaTx))}</p>${naAula() ? `<button type="button" class="btn-primary mini" data-a="grava">${e(x(U.irGravar))}</button>` : ''}</div>` : ''}
         <div class="ea-janela-bt"><button type="button" class="btn-primary" data-a="ok">${e(x(U.fechar))}</button></div></div>`;
       fundo.querySelector('[data-a="ok"]').onclick = fecha;
+      fundo.querySelectorAll('[data-aba]').forEach((b) => { b.onclick = () => { ABA = b.dataset.aba; pararAmostra(); montar(); }; });
+      const gv = fundo.querySelector('[data-a="grava"]'); if (gv) gv.onclick = () => { fecha(); const v = naAula(); const tab = v && v.querySelector('.tab[data-ch="audio"], [data-ch="audio"]'); if (tab) tab.click(); setTimeout(() => { const b = v && v.querySelector('[data-a="gravar"]'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.add('ea-pisca'); setTimeout(() => b.classList.remove('ea-pisca'), 2400); } }, 350); };
       fundo.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => {
         const tocando = AMOSTRA && AMOSTRA._g === b.dataset.t; pararAmostra(); fundo.querySelectorAll('[data-t]').forEach((o) => { o.textContent = '▶'; });
         if (tocando) return;
