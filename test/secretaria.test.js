@@ -232,3 +232,26 @@ test('laboratório de IA: guarda o melhor resultado e dá 10 pontos uma vez ao v
   const r3 = (await B(request(app).post('/api/students/reconhecimento/lab/ensine'), a).send({ acertos: 2, total: 6 })).body;
   assert.equal(r3.ganhou, false); assert.equal(r3.lab.melhor, 100); assert.equal(r3.pontos, r2.pontos);
 });
+
+test('Ver como do dono: acesso de 1 hora só de leitura para equipe, estudante e responsável', async () => {
+  const lo = (await request(app).post('/api/owner/login').send({ username: 'owner.master', password: process.env.OWNER_PASSWORD || 'trocar-esta-senha-2026' })).body.token;
+  const O = (r) => r.set('Authorization', 'Bearer ' + lo);
+  const db = await require('../db').getDb(); const sc = db.data.schools.find((s) => s.slug === 'lumen-school');
+  const lista = (await O(request(app).get('/api/owner/ver-como/' + sc.id))).body;
+  assert.ok(lista.equipe.length >= 1 && lista.estudantes.length >= 1);
+  assert.equal((await request(app).get('/api/owner/ver-como/' + sc.id)).status, 401); // só o dono
+  // estudante: lê, mas não grava nem abre checkpoint
+  const ta = (await O(request(app).post('/api/owner/ver-como')).send({ schoolId: sc.id, papel: 'aluno', id: aluno.id })).body.token;
+  assert.equal((await B(request(app).get('/api/students/me'), ta)).status, 200);
+  assert.equal((await B(request(app).get('/api/students/boletim'), ta)).status, 200);
+  assert.equal((await B(request(app).post('/api/students/aula/m1-l1/canal'), ta).send({ canal: 'visual' })).status, 403);
+  assert.equal((await B(request(app).get('/api/students/aula/m1-l1/checkpoint'), ta)).status, 403);
+  // equipe: lê, mas não grava
+  const tp = (await O(request(app).post('/api/owner/ver-como')).send({ schoolId: sc.id, papel: 'equipe', id: lista.equipe[0].id })).body.token;
+  assert.equal((await B(request(app).get('/api/classes'), tp)).status, 200);
+  assert.equal((await B(request(app).post('/api/classes'), tp).send({ name: 'Nova' })).status, 403);
+  // responsável
+  const comResp = lista.estudantes.find((x) => x.temResp);
+  if (comResp) assert.equal((await B(request(app).get('/api/students/boletim'), (await O(request(app).post('/api/owner/ver-como')).send({ schoolId: sc.id, papel: 'resp', id: comResp.id })).body.token)).status, 200);
+  assert.ok(db.data.ownerVisitLog.some((v) => v.acao === 'ver-como'));
+});

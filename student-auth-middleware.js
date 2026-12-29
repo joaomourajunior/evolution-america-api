@@ -26,8 +26,10 @@ async function requireStudentAuth(req, res, next) {
     const livre = /\/conversas$/.test(req.baseUrl) || (/\/(reconhecimento|projetos)$/.test(req.baseUrl) && req.method === 'GET') || (req.method === 'GET' && (['/me', '/boletim'].includes(req.path) || /^\/certificado\/m\d$/.test(req.path))) || (req.method === 'PUT' && ['/change-password', '/lang'].includes(req.path));
     if (!livre) return res.status(403).json({ error: 'Área do responsável: aqui você acompanha o boletim e conversa com a escola.' });
   }
+  // 👁 "Ver como" do dono: só visualização (nada é gravado, nem tentativa de checkpoint ou prova)
+  if (payload.previa && (req.method !== 'GET' || /^\/(aula\/[^/]+\/checkpoint|prova\/m\d)$/.test(req.path))) return res.status(403).json({ error: '👁 Modo Ver como: só visualização. Nada é gravado.' });
   // senha publicada: só deixa ver o perfil e trocar a senha
-  const trocar = resp ? student.resp.mustChangePassword : student.mustChangePassword;
+  const trocar = !payload.previa && (resp ? student.resp.mustChangePassword : student.mustChangePassword);
   if (trocar && !['/me', '/change-password'].includes(req.path)) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
 
   req.db = db;
@@ -35,6 +37,7 @@ async function requireStudentAuth(req, res, next) {
   req.klass = klass;
   req.student = student;
   req.resp = resp;
+  req.previa = !!payload.previa;
   next();
 }
 

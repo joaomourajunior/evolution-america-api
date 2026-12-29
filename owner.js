@@ -425,4 +425,38 @@ router.put('/tlt', requireOwner, async (req, res) => {
   res.json({ tlt: t });
 });
 
+// ===================== 👁 VER COMO (só visualização) =====================
+// O dono abre o ambiente de uma pessoa da escola (equipe, estudante ou responsável) para conferir as telas.
+// O acesso dura 1 hora, é só leitura (nada é gravado) e fica registrado no log de visitas.
+const PAPEL_EQ = { admin: 'Direção', secretaria: 'Secretaria', coordenacao: 'Coordenação', professor: 'Professor(a)' };
+router.get('/ver-como/:schoolId', requireOwner, async (req, res) => {
+  const sc = req.db.data.schools.find((x) => x.id === Number(req.params.schoolId));
+  if (!sc) return res.status(404).json({ error: 'Escola não encontrada' });
+  res.json({
+    escola: sc.name,
+    equipe: (sc.users || []).filter((u) => u.active !== false).map((u) => ({ id: u.id, nome: u.name || u.username, papel: PAPEL_EQ[u.role] || u.role })),
+    estudantes: (sc.classes || []).flatMap((k) => k.students.map((st) => ({ id: st.id, nome: st.name, turma: k.name, temResp: !!(st.resp && st.resp.username) }))),
+  });
+});
+router.post('/ver-como', requireOwner, async (req, res) => {
+  const b = req.body || {}; const db = req.db;
+  const sc = db.data.schools.find((x) => x.id === Number(b.schoolId));
+  if (!sc) return res.status(404).json({ error: 'Escola não encontrada' });
+  const H = 1000 * 60 * 60;
+  let t = null, nome = '', papel = b.papel;
+  if (papel === 'equipe') {
+    const u = (sc.users || []).find((x) => x.id === Number(b.id)); if (!u) return res.status(404).json({ error: 'Pessoa não encontrada' });
+    t = tokenLib.sign({ schoolId: sc.id, userId: u.id, previa: true }, H); nome = u.name || u.username;
+  } else if (papel === 'aluno' || papel === 'resp') {
+    let st = null; for (const k of sc.classes || []) { st = k.students.find((x) => x.id === Number(b.id)); if (st) break; }
+    if (!st) return res.status(404).json({ error: 'Estudante não encontrado' });
+    if (papel === 'resp' && !(st.resp && st.resp.username)) return res.status(400).json({ error: 'Este estudante não tem responsável com acesso.' });
+    t = tokenLib.sign(papel === 'resp' ? { student: true, resp: true, schoolId: sc.id, studentId: st.id, previa: true } : { student: true, schoolId: sc.id, studentId: st.id, previa: true }, H);
+    nome = papel === 'resp' ? (st.resp.nome || st.resp.username) : st.name;
+  } else return res.status(400).json({ error: 'Escolha equipe, estudante ou responsável' });
+  await logVisit(db, { acao: 'ver-como', escolaId: sc.id, escolaNome: sc.name, detalhe: `Ver como ${papel === 'equipe' ? 'equipe' : papel === 'resp' ? 'responsável' : 'estudante'}: ${nome}` });
+  await db.write();
+  res.json({ token: t, papel, nome, escola: sc.name, expira: Date.now() + H });
+});
+
 module.exports = { router, requireOwner };

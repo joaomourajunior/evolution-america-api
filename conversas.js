@@ -75,10 +75,10 @@ function escreve(c, autor, corpo, ehCliente) {
   if (!ehCliente) { c.atendentes = c.atendentes || []; if (!c.atendentes.includes(autor.leitor)) c.atendentes.push(autor.leitor); }
   return m;
 }
-function leitura(c, leitor, depois) {
+function leitura(c, leitor, depois, previa) {
   const d = Number(depois) || 0;
   const msgs = c ? c.msgs.filter((m) => m.id > d).map((m) => publicaMsg(m, leitor)) : [];
-  if (c && c.msgs.length) c.lidas[leitor] = c.msgs[c.msgs.length - 1].id;
+  if (c && c.msgs.length && !previa) c.lidas[leitor] = c.msgs[c.msgs.length - 1].id;
   return msgs;
 }
 // quanto tempo o "cliente" está esperando resposta (minutos), ou null
@@ -190,8 +190,8 @@ equipe.get('/:chave', async (req, res) => {
   const p = permitido(req, req.params.chave);
   if (!p) return res.status(404).json({ error: 'Conversa não encontrada' });
   const c = acha(req.db, req.school.id, req.params.chave);
-  const msgs = leitura(c, leitorU(req), req.query.depois);
-  if (c && msgs.length) await req.db.write();
+  const msgs = leitura(c, leitorU(req), req.query.depois, req.previa);
+  if (c && msgs.length && !req.previa) await req.db.write();
   res.json({ chave: req.params.chave, titulo: p.titulo, sub: p.sub || null, podeEscrever: true, msgs, ...situacao(c, clienteEscola(req.params.chave)), motivos: MOTIVOS, atendimento: /^(aluno|resp):/.test(req.params.chave) });
 });
 equipe.post('/:chave/status', async (req, res) => {
@@ -235,8 +235,8 @@ aluno.get('/:chave', async (req, res) => {
   if (!minhasChaves(req).includes(k)) return res.status(404).json({ error: 'Conversa não encontrada' });
   const c = acha(req.db, req.school.id, k);
   // o estudante e a família não veem os registros internos de pendência da escola
-  const msgs = leitura(c, leitorA(req), req.query.depois).filter((m) => !m.sistema);
-  if (c && msgs.length) await req.db.write();
+  const msgs = leitura(c, leitorA(req), req.query.depois, req.previa).filter((m) => !m.sistema);
+  if (c && msgs.length && !req.previa) await req.db.write();
   res.json({ chave: k, titulo: tituloA(req, k), podeEscrever: !k.startsWith('turma:'), msgs });
 });
 aluno.post('/:chave', async (req, res) => {

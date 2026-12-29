@@ -17,9 +17,12 @@ async function requireSchoolAuth(req, res, next) {
 
   if (school.active === false) return res.status(403).json({ error: 'O acesso desta escola está suspenso. Fale com a Evolution América.' });
   if (user.active === false) return res.status(403).json({ error: 'Seu acesso foi pausado pela escola. Fale com a direção.' });
-  if (user.mustChangePassword) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
+  // 👁 "Ver como" do dono: só visualização, nada é gravado
+  if (payload.previa && req.method !== 'GET') return res.status(403).json({ error: '👁 Modo Ver como: só visualização. Nada é gravado.' });
+  if (user.mustChangePassword && !payload.previa) return res.status(403).json({ error: 'Troque sua senha para continuar.' });
 
   req.db = db;
+  req.previa = !!payload.previa;
   req.school = school;
   req.user = user;
   next();

@@ -69,7 +69,7 @@ aluno.get('/:m', async (req, res) => {
   if (!MODS.includes(m) || !d.includes(m)) return res.status(404).json({ error: 'Curso não encontrado' });
   const p = (req.student.projetos || {})[m];
   const out = { liberado: liberado(req.student, m, d), projeto: pub(p, true) };
-  if (p && p.novoParaAluno && !req.resp) { p.novoParaAluno = false; await req.db.write(); }
+  if (p && p.novoParaAluno && !req.resp && !req.previa) { p.novoParaAluno = false; await req.db.write(); }
   res.json(out);
 });
 aluno.post('/:m', async (req, res) => {

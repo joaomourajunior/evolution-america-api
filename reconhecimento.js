@@ -98,7 +98,7 @@ aluno.get('/', async (req, res) => {
     ranking: rk.slice(0, 5).map((r) => ({ nome: r.nome, pontos: r.pontos, eu: r.id === st.id })), posicao: pos, totalTurma: rk.length,
     estrela: (() => { const e = estrelaDaSemana(req.klass); return e ? { nome: e.nome, coracoes: e.coracoes, eu: e.id === st.id } : null; })(),
   });
-  if (!req.resp && (st.elogios || []).some((e) => !e.visto)) { st.elogios.forEach((e) => { e.visto = true; }); await req.db.write(); }
+  if (!req.resp && !req.previa && (st.elogios || []).some((e) => !e.visto)) { st.elogios.forEach((e) => { e.visto = true; }); await req.db.write(); }
 });
 // Laboratório de IA: guarda o melhor resultado de cada desafio (vencer com 70% ou mais vale 10 pontos, uma vez)
 const LABS = ['ensine', 'prompt', 'detetive', 'fluxo'];
