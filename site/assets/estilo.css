@@ -1653,3 +1653,10 @@ html[data-tema="claro"] .lb-card{ background:#fff; box-shadow:0 10px 26px -20px 
 .ea-voz-abas{ display:flex; gap:8px; } .ea-voz-abas button{ flex:1; padding:10px; border-radius:12px; border:1px solid rgba(201,169,97,.4); background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; } .ea-voz-abas button.on{ background:rgba(201,169,97,.25); border-color:#c9a961; }
 .ea-voz-minha{ margin-top:14px; padding:12px 14px; border-radius:14px; border:1px dashed rgba(201,169,97,.55); background:rgba(201,169,97,.08); text-align:left; } .ea-voz-minha p{ margin:6px 0 10px; font-size:14px; line-height:1.45; }
 .ea-pisca{ animation:eaPisca .6s ease-in-out 4; } @keyframes eaPisca{ 50%{ box-shadow:0 0 0 4px rgba(226,191,98,.6); } }
+
+/* ícones de curso e medalhas (mesmas imagens do Meu Caminho) */
+.ap-ic-mod{ display:inline-block; position:relative; width:1.6em; height:1.6em; border-radius:50%; overflow:hidden; background:#1b3036; border:2px solid #c9a961; vertical-align:middle; margin-right:.4em; flex:none; }
+.ap-ic-mod img{ position:absolute; width:150%; height:150%; left:-25%; top:-14%; max-width:none; }
+h1 .ap-ic-mod{ width:1.5em; height:1.5em; } .ap-med > span .ap-ic-mod{ width:44px; height:44px; margin:0; }
+.ap-med-img{ width:58px; height:58px; object-fit:contain; display:block; margin:0 auto; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+.ap-med-tit{ display:flex; align-items:center; gap:8px; } .ap-med-svg{ width:30px; height:39px; flex:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }

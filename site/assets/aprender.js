@@ -77,8 +77,8 @@
   };
   const CANAL = { visual: { p: '👁 Visual', e: '👁 Visual', s: '👁 Visual' }, audio: { p: '🎧 Auditivo', e: '🎧 Auditory', s: '🎧 Auditivo' }, kin: { p: '✋ Cinestésico', e: '✋ Hands-on', s: '✋ Kinestésico' }, video: { p: '🎬 Vídeo', e: '🎬 Video', s: '🎬 Video' } };
   const MEDALHA = {
-    'tres-canais': ['🌈', { p: 'Três canais', e: 'Three channels', s: 'Tres canales' }, { p: 'Usou visual, auditivo e cinestésico', e: 'Used visual, auditory and hands-on', s: 'Usó visual, auditivo y kinestésico' }],
-    'cinefilo': ['🎬', { p: 'Cinéfilo', e: 'Movie buff', s: 'Cinéfilo' }, { p: 'Aprendeu também pelo vídeo', e: 'Also learned through video', s: 'También aprendió con video' }],
+    'tres-canais': ['img:tres-canais', { p: 'Três canais', e: 'Three channels', s: 'Tres canales' }, { p: 'Usou visual, auditivo e cinestésico', e: 'Used visual, auditory and hands-on', s: 'Usó visual, auditivo y kinestésico' }],
+    'cinefilo': ['img:cinefilo', { p: 'Cinéfilo', e: 'Movie buff', s: 'Cinéfilo' }, { p: 'Aprendeu também pelo vídeo', e: 'Also learned through video', s: 'También aprendió con video' }],
     'nota-maxima': ['💯', { p: 'Nota máxima', e: 'Perfect score', s: 'Nota máxima' }, { p: 'Tirou 100% numa avaliação', e: 'Scored 100% on an assessment', s: 'Sacó 100% en una evaluación' }],
     'de-primeira': ['⚡', { p: 'De primeira', e: 'First try', s: 'A la primera' }, { p: '5 avaliações aprovadas na 1ª tentativa', e: '5 assessments passed on the 1st try', s: '5 evaluaciones aprobadas al 1.er intento' }],
     'persistente': ['🧗', { p: 'Persistente', e: 'Persistent', s: 'Persistente' }, { p: 'Passou depois do reforço', e: 'Passed after review', s: 'Aprobó después del refuerzo' }],
@@ -86,6 +86,16 @@
     'sequencia-7': ['🏆', { p: '7 dias seguidos', e: '7-day streak', s: '7 días seguidos' }, { p: 'Estudou 7 dias seguidos', e: 'Studied 7 days in a row', s: 'Estudió 7 días seguidos' }],
   };
   const ICONE_MOD = { m1: '🌱', m2: '🔧', m3: '🎨', m4: '💼', m5: '🚀', m6: '👑' };
+  // o ícone de cada curso é a mesma imagem do medalhão do Meu Caminho (broto, peças, paleta, maleta, foguete e coroa)
+  const icMod = (id) => { const n = Number(String(id).replace(/\D/g, '')); return n >= 1 && n <= 6 ? `<span class="ap-ic-mod"><img src="assets/cursos-ic/m${n}-livre.webp?v=2" alt=""></span>` : (ICONE_MOD[id] || '🏅'); };
+  const icMed = (ic) => String(ic).startsWith('img:') ? `<img class="ap-med-img" src="assets/medalhas/${ic.slice(4)}.webp?v=1" alt="">` : ic;
+  // medalha do título com a fita nas cores do idioma: Brasil (verde e amarelo), Estados Unidos (vermelho, branco e azul), Espanha (vermelho e amarelo)
+  function medalhaSVG() {
+    const lg = (window.EA && EA.lang) || 'pt-BR';
+    const fita = lg === 'en' ? ['#B22234', '#FFFFFF', '#3C3B6E'] : lg === 'es' ? ['#AA151B', '#F1BF00', '#AA151B'] : ['#009C3B', '#FFDF00', '#009C3B'];
+    const faixa = (x, rot) => `<g transform="rotate(${rot} ${x + 7} 2)"><rect x="${x}" y="0" width="14" height="26" fill="${fita[0]}"/><rect x="${x + 4.5}" y="0" width="5" height="26" fill="${fita[1]}"/>${lg === 'en' ? `<rect x="${x}" y="0" width="14" height="7" fill="${fita[2]}"/>` : ''}</g>`;
+    return `<svg class="ap-med-svg" viewBox="0 0 40 52" aria-hidden="true">${faixa(5, -14)}${faixa(21, 14)}<circle cx="20" cy="35" r="14" fill="url(#apOuro)" stroke="#9a7420" stroke-width="1.5"/><circle cx="20" cy="35" r="10" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="1"/><path d="M20 27.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#fff6d0" fill-opacity=".9"/><defs><radialGradient id="apOuro" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#e0b44a"/><stop offset="1" stop-color="#a8791d"/></radialGradient></defs></svg>`;
+  }
   const titulo = (aula) => (typeof STUDENT_LESSON_TITLES !== 'undefined' && STUDENT_LESSON_TITLES[aula]) || aula;
   const moduloDoCurso = (id) => { const m = typeof COURSE !== 'undefined' && COURSE.modules.find((x) => x.id === id); return m ? m.title : ''; };
   let BOLETIM = null;
@@ -116,7 +126,7 @@
     }).join('');
     const p = mod.prova;
     box.innerHTML = `
-      <div class="page-head" style="margin-bottom:8px;"><div class="eyebrow">${e(x(U.fase))}</div><h1>${ICONE_MOD[mod.id] || ''} ${e(mod.nome)}</h1><div class="ap-modtit">📘 ${e(x(U.modulo1))} · ${e(moduloDoCurso(mod.id))}</div><div class="desc">${e(x(U.aulasFase))}</div></div>
+      <div class="page-head" style="margin-bottom:8px;"><div class="eyebrow">${e(x(U.fase))}</div><h1>${icMod(mod.id)}${e(mod.nome)}</h1><div class="ap-modtit">📘 ${e(x(U.modulo1))} · ${e(moduloDoCurso(mod.id))}</div><div class="desc">${e(x(U.aulasFase))}</div></div>
       <div class="lesson-chip-row ap-chips">${chips}</div>
       <div class="ap-prova ${p.liberada ? 'on' : ''} ${p.aprovado ? 'ok' : ''}">
         <div class="ic">${p.aprovado ? '🏅' : p.liberada ? '🏁' : '🔒'}</div>
@@ -274,11 +284,11 @@
         </div>
       </div>
       <p class="ap-dica">ℹ️ ${e(x(U.comoCalcula, { m: b.minima }))}</p>
-      <h3 class="tlt-h3">🏅 ${e(x(U.medalhas))}</h3>
-      <div class="ap-medalhas">${med.length || mods.length ? med.map(([ic, n, d]) => `<div class="ap-med"><span>${ic}</span><b>${e(x(n))}</b><small>${e(x(d))}</small></div>`).join('') + mods.map((m) => `<div class="ap-med"><span>${ICONE_MOD[m] || '🏅'}</span><b>${e((b.modulos.find((z) => z.id === m) || {}).nome || m)}</b><small>${e(x(U.prova))} ✓</small></div>`).join('') : `<p class="ea-dica">${e(x(U.semMedalha))}</p>`}</div>
+      <h3 class="tlt-h3 ap-med-tit">${medalhaSVG()}${e(x(U.medalhas))}</h3>
+      <div class="ap-medalhas">${med.length || mods.length ? med.map(([ic, n, d]) => `<div class="ap-med"><span>${icMed(ic)}</span><b>${e(x(n))}</b><small>${e(x(d))}</small></div>`).join('') + mods.map((m) => `<div class="ap-med"><span>${icMod(m)}</span><b>${e((b.modulos.find((z) => z.id === m) || {}).nome || m)}</b><small>${e(x(U.prova))} ✓</small></div>`).join('') : `<p class="ea-dica">${e(x(U.semMedalha))}</p>`}</div>
       ${b.modulos.map((m) => `
         <div class="ap-modulo">
-          <div class="ap-curso-cab"><h3>${ICONE_MOD[m.id] || ''} ${e(m.nome)} <small>· ${e(x(U.modulo1))}: ${e(moduloDoCurso(m.id))}</small></h3>
+          <div class="ap-curso-cab"><h3>${icMod(m.id)}${e(m.nome)} <small>· ${e(x(U.modulo1))}: ${e(moduloDoCurso(m.id))}</small></h3>
             <span class="ea-badge ${m.media == null ? 'cinza' : m.media >= b.minima ? 'verde' : 'ouro'}">${e(x(U.mediaCurso))}: ${m.media != null ? m.media + '% · ' + m.conceito : '—'}</span></div>
           ${m.certificado ? `<div class="ap-diploma ok mini"><div class="ic">🎓</div><div class="tx"><b>${e(x(U.cursoConcl))}</b><small>${e(x(U.codigo))}: <code>${e(m.certificado.codigo)}</code></small></div><button class="btn-gold mini" onclick="window.EA_CERT ? EA_CERT.aluno('${m.id}') : APRENDER.diploma('${m.id}')">${e(x(U.baixarDiploma))}</button></div>` : `<p class="ap-dica">${m.notaOk && !(m.projeto && m.projeto.aprovado) ? e(x(U.faltaProjeto)) : '🔒 ' + e(x(U.faltaCurso, { m: b.minima }))}</p>`}
           <table class="ap-tab"><tbody>
