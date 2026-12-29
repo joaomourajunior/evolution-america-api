@@ -114,7 +114,7 @@
   const VIDEO_FACIL_INFANTIL = { 'pt-BR': {}, en: {}, es: {} }; // (antes: YouTube; agora o desenho próprio vale para todos os idiomas)
   const PROPRIO = (key) => /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas/' + L + '/' + key + '.mp4?v=2', proprio: true, nivel: 'todos' } : null;
   // nível Difícil: vídeo próprio com roteiro mais aprofundado (não repete o do Intermediário)
-  const DIF_PRONTO = { 'pt-BR': 1 }; // idiomas com os vídeos do Difícil já gerados
+  const DIF_PRONTO = { 'pt-BR': 1, en: 1, es: 1 }; // idiomas com os vídeos do Difícil já gerados
   const PROPRIO_D = (key) => DIF_PRONTO[L] && /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas-dificil/' + L + '/' + key + '.mp4?v=1', proprio: true, dificil: true, nivel: 'dificil' } : null;
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
