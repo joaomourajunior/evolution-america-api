@@ -19,6 +19,7 @@ function pontosPlataforma(st) {
   Object.entries(st.cp || {}).forEach(([k, r]) => { if (r.aprovado) p += /^m[1-6]-l\d$/.test(k) ? 10 : 30; }); // checkpoint 10, prova do módulo 30
   p += Object.keys(st.certs || {}).length * 50;
   p += Math.min(60, (st.dias || []).length * 2);
+  p += Object.values(st.projetos || {}).filter((x) => x.status === 'aprovado').length * 40; // projeto do curso aprovado
   return p;
 }
 const pontosElogios = (st) => (st.elogios || []).reduce((a, x) => a + (EMOJIS[x.emoji] || 10), 0);

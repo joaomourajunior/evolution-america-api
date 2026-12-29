@@ -194,3 +194,29 @@ test('reconhecimento: professor elogia com emoji, pontos, selo, ranking da turma
   assert.equal(tu.ranking[0].id, aluno.id);
   assert.equal((await B(request(app).post('/api/reconhecimento/aluno/' + aluno.id), outra).send({ emoji: '🌟' })).status, 404);
 });
+
+test('projeto do curso: abre após as 4 aulas, professor pede ajuste, estudante reenvia, aprovado soma 40 pontos', async () => {
+  const a = (await request(app).post('/api/students/login').send({ schoolSlug: 'lumen-school', username: 'lucas.souza', password: 'Lucas2027x' })).body.token;
+  const db = await require('../db').getDb();
+  const st = db.data.schools.flatMap((s) => s.classes).flatMap((k) => k.students).find((s) => s.id === aluno.id);
+  delete st.cp; st.progress = {}; await db.write();
+  assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'Minha IA rega as plantas da escola.' })).status, 403);
+  st.cp = {}; ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4'].forEach((k) => { st.cp[k] = { aprovado: true, melhor: 100, tentativas: [] }; }); st.progress = { 'm1-l1': true, 'm1-l2': true, 'm1-l3': true, 'm1-l4': true }; await db.write();
+  assert.equal((await B(request(app).get('/api/students/projetos/m1'), a)).body.liberado, true);
+  assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'curto' })).status, 400);
+  const png = 'data:image/png;base64,' + Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
+  const r = await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'A Rega Fácil olha fotos das plantas e avisa quando regar.', anexo: { url: png, nome: 'desenho.png' } });
+  assert.equal(r.status, 201); assert.equal(r.body.projeto.status, 'enviado');
+  assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'Mais uma versão do meu projeto.' })).status, 409);
+  const l = (await B(request(app).get('/api/projetos'), prof)).body; assert.equal(l.aguardando, 1); assert.equal(l.projetos[0].aluno, aluno.name || l.projetos[0].aluno);
+  assert.equal((await B(request(app).get('/api/projetos/' + aluno.id + '/m1/anexo/1'), prof)).status, 200);
+  assert.equal((await B(request(app).get('/api/projetos'), outra)).body.projetos.length, 0);
+  assert.equal((await B(request(app).post('/api/projetos/' + aluno.id + '/m1/avaliar'), prof).send({ status: 'ajuste' })).status, 400);
+  await B(request(app).post('/api/projetos/' + aluno.id + '/m1/avaliar'), prof).send({ status: 'ajuste', texto: 'Conte uma regra de segurança.', emoji: '💡' });
+  const v = (await B(request(app).get('/api/students/projetos/m1'), a)).body; assert.equal(v.projeto.status, 'ajuste'); assert.equal(v.projeto.novo, true);
+  const p0 = (await B(request(app).get('/api/students/reconhecimento'), a)).body.pontos.total;
+  assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'Regra: a Rega Fácil nunca fotografa pessoas.' })).status, 201);
+  assert.equal((await B(request(app).post('/api/projetos/' + aluno.id + '/m1/avaliar'), prof).send({ status: 'aprovado', texto: 'Perfeito!', emoji: '🏆' })).body.projeto.status, 'aprovado');
+  assert.equal((await B(request(app).get('/api/students/reconhecimento'), a)).body.pontos.total, p0 + 40);
+  assert.equal((await B(request(app).post('/api/students/projetos/m1'), a).send({ texto: 'De novo o meu projeto aprovado.' })).status, 409);
+});
