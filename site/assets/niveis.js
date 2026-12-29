@@ -105,12 +105,19 @@
     }[L] || {};
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tit + (Q[n] || ''));
   }
+  // Vídeos infantis do nível Fácil (aprovados pelo dono em 29/12/2026): série animada brasileira
+  // "Quando a máquina pensa – Ou parece que pensa" (Sapoti Projetos Culturais e Kunumi, a partir de 5 anos, apresentada pela robô C.I.A.T.A.).
+  // O dono pode trocar ou tirar em cada aula; o que ele colocar vale mais que esta sugestão.
+  const VIDEO_FACIL_INFANTIL = { 'm1-l1': 'xe1ujt1Tums', 'm1-l4': 'UWbS6zsnJRk' };
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
     const pega = (k) => { const r = reg[k] || {}; return r[L] || r['pt-BR'] || null; };
     const proprio = pega(chaveApi(key, n));
     if (proprio) return proprio.tipo === 'nenhum' ? { nenhum: true } : { ...proprio, nivel: n };
-    if (n === 'facil' && INFANTIL(key.split('-')[0])) return null; // criança: só vídeo escolhido para o nível Fácil
+    if (n === 'facil' && INFANTIL(key.split('-')[0])) { // criança: só vídeo infantil escolhido para o nível Fácil
+      const sf = L === 'pt-BR' ? VIDEO_FACIL_INFANTIL[key] : null; // série brasileira em português: só para quem estuda em português
+      return sf ? { tipo: 'youtube', id: sf, inicio: 0, sugestao: true, nivel: 'facil' } : null;
+    }
     const inter = pega(key);
     if (inter && inter.tipo !== 'nenhum') return { ...inter, nivel: 'intermediario', emprestado: n !== 'intermediario' };
     if (inter && inter.tipo === 'nenhum') return n === 'intermediario' ? { nenhum: true } : null;
