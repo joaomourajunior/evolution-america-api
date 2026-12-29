@@ -6,7 +6,7 @@ const router = express.Router();
 router.use(requireSchoolAuth);
 router.use(requirePermission('relatorios'));
 
-const TOTAL_LESSONS = MODULES.reduce((a, m) => a + m.lessonCount, 0); // 24 (6 módulos x 4 aulas)
+const TOTAL_LESSONS = MODULES.reduce((a, m) => a + m.lessonCount, 0); // 30 (6 cursos x 5 aulas)
 
 function moduleLabel(moduleId, lang) {
   const m = MODULES.find((mm) => mm.id === moduleId);

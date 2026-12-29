@@ -124,7 +124,12 @@
     const W = 297, H = 210;
     const [logo, simb, logoEsc] = await Promise.all([png('assets/simbolo-icone.webp?v=3', 400), png('assets/simbolo.webp?v=3', 500), d.escola.logo ? png(d.escola.logo, 400) : Promise.resolve(null)]);
     const mi = (typeof COURSE !== 'undefined' && COURSE.modules) ? COURSE.modules.findIndex((m) => m.id === d.curso.id) : -1;
-    const mod = mi >= 0 ? COURSE.modules[mi] : null;
+    let mod = mi >= 0 ? COURSE.modules[mi] : null;
+    // certificado emitido antes de a aula 5 existir: mostra só as aulas que o estudante realmente cursou
+    if (mod && d.aulas && d.aulas.some((a) => !a.tentativas && a.melhor == null)) {
+      const fica = d.aulas.map((a) => !!(a.tentativas || a.melhor != null));
+      mod = { ...mod, lessons: mod.lessons.filter((_, i) => fica[i]) }; d = { ...d, aulas: d.aulas.filter((_, i) => fica[i]) };
+    }
     const ch = cargas(d, mod);
     const url = (location.origin + location.pathname).replace(/index\.html$/, '') + '?certificado=' + d.codigo;
     const local = d.escola.nome + (d.escola.cidade ? ' · ' + d.escola.cidade + (d.escola.estado ? '/' + d.escola.estado : '') : '');

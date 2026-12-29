@@ -83,19 +83,26 @@
     'm6-l1': ['chat', ['Faça uma entrevista de emprego simulada para uma carreira de IA que te interessa.', 'Do a mock job interview for an AI career that interests you.', 'Haz una entrevista de trabajo simulada para una carrera de IA que te interese.']],
     'm6-l2': ['sites', ['Publique o seu portfólio com os projetos dos cursos anteriores.', 'Publish your portfolio with the projects from previous courses.', 'Publica tu portafolio con los proyectos de los cursos anteriores.']],
     'm6-l3': ['tm', ['Resolva um problema real da escola treinando um modelo (ex.: separar lixo reciclável).', 'Solve a real school problem by training a model (e.g., sorting recyclable trash).', 'Resuelve un problema real de la escuela entrenando un modelo (ej.: separar basura reciclable).']],
+    'm1-l5': ['lab_ensine', ['Jogue duas vezes: com exemplos certos e trocando de propósito. Compare os acertos do EVO.', 'Play twice: with right examples and swapping them on purpose. Compare EVO’s hits.', 'Juega dos veces: con ejemplos correctos y cambiándolos a propósito. Compara los aciertos de EVO.'], 'quickdraw'],
+    'm2-l5': ['lab_prompt', ['Use o Laboratório para chegar a 4 estrelas e depois aplique o prompt numa tarefa real da escola.', 'Use the Lab to reach 4 stars, then apply the prompt to a real school task.', 'Usa el Laboratorio para llegar a 4 estrellas y luego aplica el prompt a una tarea real de la escuela.']],
+    'm3-l5': ['fact', ['Confirme 3 afirmações do seu material em duas fontes e registre na tabela de verificação.', 'Confirm 3 claims from your material in two sources and record them in the verification table.', 'Confirma 3 afirmaciones de tu material en dos fuentes y regístralas en la tabla de verificación.'], 'lens'],
+    'm4-l5': ['sheets', ['Monte a tabela “tempo antes × tempo depois” da sua automação e calcule a economia semanal.', 'Build the “time before × time after” table for your automation and calculate weekly savings.', 'Arma la tabla “tiempo antes × tiempo después” de tu automatización y calcula el ahorro semanal.']],
+    'm5-l5': ['lab_fluxo', ['Monte os fluxos do Laboratório e depois desenhe o fluxo do seu agente, marcando a aprovação humana.', 'Build the Lab flows, then draw your agent’s flow, marking human approval.', 'Arma los flujos del Laboratorio y luego dibuja el flujo de tu agente, marcando la aprobación humana.']],
+    'm6-l5': ['quickdraw', ['Use o Quick, Draw! como abertura da sua mini-aula: o público joga e você explica como a IA aprende.', 'Use Quick, Draw! to open your mini-lesson: the audience plays and you explain how AI learns.', 'Usa Quick, Draw! como apertura de tu mini clase: el público juega y tú explicas cómo aprende la IA.'], 'tm'],
     'm6-l4': ['lab_ensine', ['Use o “Ensine o EVO” como aula-demonstração para um grupo de crianças.', 'Use “Teach EVO” as a demo lesson for a group of children.', 'Usa “Enseña a EVO” como clase demostrativa para un grupo de niños.']],
   };
   const EVO = '<img class="sp-evo" src="assets/evo-mascote.webp?v=1" alt="EVO">';
   function html(key) {
     const a = A[key]; if (!a) return '';
     const f = F[a[0]], extra = a[2] ? F[a[2]] : null;
+    const extraBt = extra ? (extra.lab ? ` <button type="button" class="btn-ghost" data-lab="${extra.lab}">${e(Array.isArray(extra.nome) ? T3(extra.nome) : extra.nome)}</button>` : ` <a class="btn-ghost" href="${e(extra.url)}" target="_blank" rel="noopener noreferrer">${e(extra.nome)} ↗</a>`) : '';
     const botao = f.lab ? `<button type="button" class="btn-primary" data-lab="${f.lab}">${e(t('jogar'))}</button>`
       : `<a class="btn-primary" href="${e(f.url)}" target="_blank" rel="noopener noreferrer">${e(t('abrir'))}</a>${f.alt ? ` <a class="btn-ghost" href="${e(f.alt.url)}" target="_blank" rel="noopener noreferrer">${e(f.alt.nome)} ↗</a>` : ''}`;
     return `<div class="sp-box" data-notr>
       <div class="sp-cab"><span class="sp-ic">${f.ic === 'evo' ? EVO : e(f.ic)}</span><div><b>${e(t('tit'))}</b><strong>${e(Array.isArray(f.nome) ? T3(f.nome) : f.nome)}</strong></div></div>
       <p class="sp-missao"><b>${e(t('missao'))}:</b> ${e(T3(a[1]))}</p>
       ${f.passos ? `<ol class="sp-passos">${f.passos.map((p) => `<li>${e(T3(p))}</li>`).join('')}</ol>` : ''}
-      <div class="sp-bts">${botao}${extra && extra.url ? ` <a class="btn-ghost" href="${e(extra.url)}" target="_blank" rel="noopener noreferrer">${e(extra.nome)} ↗</a>` : ''}</div>
+      <div class="sp-bts">${botao}${extraBt}</div>
       ${f.nota ? `<p class="sp-nota">${e(t(f.nota))}</p>` : ''}<p class="sp-nota">${e(t('lugar'))}</p>
       <div class="sp-sente"><b>${e(t('sentir'))}</b><p>${e(T3(f.sente))}</p></div>
     </div>`;

@@ -65,9 +65,9 @@ test('3 tentativas com perguntas diferentes da anterior, vale a melhor nota, cor
   assert.ok(mapa.perguntas.length > 0); assert.equal(mapa.aulas[0].aula, 'm1-l1');
 });
 
-test('prova do módulo só depois das 4 aulas; aprovado avança de módulo; boletim e medalhas', async () => {
+test('prova do módulo só depois de todas as aulas; aprovado avança de módulo; boletim e medalhas', async () => {
   assert.equal((await S(request(app).get('/api/students/prova/m1'))).status, 403);
-  for (const a of ['m1-l2', 'm1-l3', 'm1-l4']) {
+  for (const a of ['m1-l2', 'm1-l3', 'm1-l4', 'm1-l5']) {
     const t = (await S(request(app).get(`/api/students/aula/${a}/checkpoint`)).set('X-Lang', 'en')).body;
     const r = (await S(request(app).post(`/api/students/aula/${a}/checkpoint`)).set('X-Lang', 'en').send({ respostas: respostas(t, true, 'en') })).body;
     assert.equal(r.aprovado, true);
@@ -77,8 +77,8 @@ test('prova do módulo só depois das 4 aulas; aprovado avança de módulo; bole
   const r = (await S(request(app).post('/api/students/prova/m1')).send({ respostas: respostas(p, (i) => i < 8) })).body;
   assert.equal(r.nota, 80); assert.equal(r.aprovado, true); assert.equal(r.avancou, 'm2');
   const b = (await S(request(app).get('/api/students/boletim'))).body.boletim;
-  // média ponderada: checkpoints 100,100,100,100 (peso 1) + prova 80 (peso 2) = 560/6 ≈ 93
-  assert.equal(b.media, 93); assert.equal(b.conceito, 'A');
+  // média ponderada: checkpoints 100 x5 (peso 1) + prova 80 (peso 2) = 660/7 ≈ 94
+  assert.equal(b.media, 94); assert.equal(b.conceito, 'A');
   assert.ok(b.medalhas.includes('nota-maxima')); assert.ok(b.medalhas.includes('modulo-m1')); assert.ok(b.medalhas.includes('persistente'));
   assert.equal(b.elegivel, false); // ainda faltam os outros módulos
 });
@@ -105,7 +105,7 @@ test('certificado: com todos os módulos liberados aprovados, emite código conf
 test('certificado por curso: IA Explorer concluído gera diploma próprio com código', async () => {
   const b = (await S(request(app).get('/api/students/boletim'))).body.boletim;
   const m1 = b.modulos.find((m) => m.id === 'm1');
-  assert.equal(m1.elegivel, true); assert.equal(m1.media, 93); assert.match(m1.certificado.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/);
+  assert.equal(m1.elegivel, true); assert.equal(m1.media, 94); assert.match(m1.certificado.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/);
   const v = (await request(app).get('/api/certificados/' + m1.certificado.codigo)).body;
   assert.match(v.curso, /IA Explorer/);
 });
@@ -115,9 +115,9 @@ test('certificado completo do curso: registro, período, destaques e verificaç�
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const c = r.body.certificado;
   assert.match(c.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/); assert.match(c.registro.numero, /^\d{6}$/); assert.match(c.registro.livro, /^EA-\d{4}$/);
-  assert.equal(c.media, 93); assert.equal(c.conceito, 'A'); assert.equal(c.aulas.length, 4); assert.ok(c.prova.melhor >= 70);
+  assert.equal(c.media, 94); assert.equal(c.conceito, 'A'); assert.equal(c.aulas.length, 5); assert.ok(c.prova.melhor >= 70);
   assert.ok(c.aluno.matricula.startsWith('EA-')); assert.ok(c.inicio <= c.conclusao);
-  assert.equal(c.destaques.avaliacoes, 5); assert.ok(Array.isArray(c.destaques.canais));
+  assert.equal(c.destaques.avaliacoes, 6); assert.ok(Array.isArray(c.destaques.canais));
   // o número de registro não muda quando o certificado é aberto de novo
   const c2 = (await S(request(app).get('/api/students/certificado/m1'))).body.certificado;
   assert.deepEqual(c2.registro, c.registro);

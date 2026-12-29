@@ -47,7 +47,7 @@ test('escola: turma, estudante, aula em ordem, avaliação e avanço de módulo'
   assert.ok(sl.token); assert.equal(sl.mustChangePassword, false);
   const S = (r) => r.set('Authorization', 'Bearer ' + sl.token);
   assert.equal((await S(request(app).post('/api/students/lessons/m1-l2/complete'))).status, 403); // não pula aula
-  for (const k of ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4']) assert.equal((await S(request(app).post(`/api/students/lessons/${k}/complete`))).status, 200);
+  for (const k of ['m1-l1', 'm1-l2', 'm1-l3', 'm1-l4', 'm1-l5']) assert.equal((await S(request(app).post(`/api/students/lessons/${k}/complete`))).status, 200);
   const q = (await S(request(app).get('/api/students/assessment/m1')).set('X-Lang', 'en')).body;
   assert.equal(q.questions.length, 4); assert.equal(q.title, 'Assessment — AI Explorer'); assert.ok(!('correct' in q.questions[0]));
   const { QUIZZES } = require('../quiz-data');

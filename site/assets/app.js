@@ -2507,7 +2507,7 @@ function gerarApostila(){
   doc.text(doc.splitTextToSize(COURSE.desc, pageW - margin*2), margin, 230);
   doc.setFontSize(10.5);
   doc.setTextColor(159,189,188);
-  doc.text('Apostila de apoio — 6 módulos · 24 aulas · 3 canais de aprendizagem por aula', margin, pageH-90);
+  doc.text('Apostila de apoio — 6 cursos · 30 aulas · 3 canais de aprendizagem por aula', margin, pageH-90);
   doc.text('Material gerado pelo HUB Tecnológico · Evolution America', margin, pageH-72);
   doc.text('Mantido pelo Instituto Profissional do Futuro', margin, pageH-56);
 

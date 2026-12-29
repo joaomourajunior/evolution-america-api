@@ -1,5 +1,5 @@
 // projetos.js — Projeto do curso: a missão prática de cada curso, entregue pelo estudante e avaliada pelo professor.
-// O estudante envia texto (e uma foto ou PDF opcional) depois de aprovar o checkpoint das 4 aulas do curso.
+// O estudante envia texto (e uma foto ou PDF opcional) depois de aprovar o checkpoint de todas as aulas do curso.
 // O professor responde com ✅ Aprovado ou ↩ Pedir ajuste, um recado e um emoji. Tudo fica registrado.
 // Projeto aprovado soma 40 pontos e é exigido para o certificado do curso (desde 29/12/2026; os certificados já emitidos continuam valendo).
 'use strict';
@@ -33,7 +33,7 @@ function guarda(st, m, n, dado) {
   fs.writeFileSync(path.join(PASTA, arq), buf);
   return { arq, nome: txt(dado.nome, 120) || arq, tipo: x[1], tamanho: buf.length };
 }
-// o projeto abre quando o checkpoint das 4 aulas do curso foi aprovado (a mesma regra que libera a prova)
+// o projeto abre quando o checkpoint de todas as aulas do curso foi aprovado (a mesma regra que libera a prova)
 const { lessonKeys } = require('./course-catalog');
 const liberado = (st, m, disp) => disp.includes(m) && (lessonKeys(m).every((a) => AV.aulaOk(st, a)) || !!(((st.cp || {})[AV.chaveProva(m)] || {}).aprovado) || !!((st.assessments || {})[m] || {}).passed);
 const pub = (p, aluno) => p && ({
@@ -76,7 +76,7 @@ aluno.post('/:m', async (req, res) => {
   try {
     const { m } = req.params; const st = req.student; const d = disp(req);
     if (!MODS.includes(m) || !d.includes(m)) throw erro(404, 'Curso não encontrado');
-    if (!liberado(st, m, d)) throw erro(403, 'O projeto abre depois do checkpoint das 4 aulas do curso.');
+    if (!liberado(st, m, d)) throw erro(403, 'O projeto abre depois do checkpoint de todas as aulas do curso.');
     const b = req.body || {};
     const texto = txt(b.texto, 4000);
     if (!texto || texto.length < 20) throw erro(400, 'Conte o seu projeto com pelo menos 20 letras.');

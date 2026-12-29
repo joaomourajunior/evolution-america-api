@@ -252,7 +252,7 @@ router.post('/aula/:aula/checkpoint', requireStudentAuth, async (req, res) => {
   await req.db.write();
   res.json({ ...r, boletim: AV.boletim(req.student, disp(req), req.lang), modules: computeModuleStatus(req.student, req.lang, disp(req)) });
 });
-// GET /api/students/prova/:m — prova do módulo (10 perguntas das 4 aulas)
+// GET /api/students/prova/:m — prova do módulo (10 perguntas de todas as aulas)
 router.get('/prova/:m', requireStudentAuth, async (req, res) => {
   const { m } = req.params;
   if (!MODULES.some((x) => x.id === m)) return res.status(404).json({ error: 'Avaliação não encontrada' });

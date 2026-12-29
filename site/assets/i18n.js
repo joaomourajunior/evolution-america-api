@@ -9,7 +9,7 @@
   var NOMES = { 'pt-BR': 'Português', en: 'English', es: 'Español' };
   var LOCALE = { 'pt-BR': 'pt-BR', en: 'en-US', es: 'es-US' };
   var VOZ = { 'pt-BR': 'pt-BR', en: 'en-US', es: 'es-US' };
-  var V = '5';
+  var V = '6';
 
   function salvo() { try { return localStorage.getItem('ea-lang'); } catch (e) { return null; } }
   function doNavegador() {

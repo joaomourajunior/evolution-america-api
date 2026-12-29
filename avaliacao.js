@@ -2,7 +2,7 @@
 //
 // Regras pedagógicas:
 // • O estudante escolhe o canal (visual, auditivo, cinestésico ou vídeo). Quando entende, faz o checkpoint da aula.
-// • Checkpoint: 4 perguntas. Prova do módulo: 10 perguntas tiradas das 4 aulas do módulo.
+// • Checkpoint: 4 perguntas. Prova do módulo: 10 perguntas tiradas de todas as aulas do módulo.
 // • Nota mínima 70%. Até 3 tentativas por ciclo, cada uma com perguntas diferentes da anterior; vale a MELHOR nota.
 // • Toda correção mostra o que errou, a resposta certa, a explicação e o canal para rever.
 // • Se não passar nas 3: reforço guiado (rever a aula) → libera mais 3 tentativas com perguntas novas; a escola é avisada.
