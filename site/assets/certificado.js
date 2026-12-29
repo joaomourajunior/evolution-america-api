@@ -11,9 +11,9 @@
   const T = {
     sub: ['PLATAFORMA DIGITAL DE EDUCAÇÃO EM INTELIGÊNCIA ARTIFICIAL', 'DIGITAL PLATFORM FOR ARTIFICIAL INTELLIGENCE EDUCATION', 'PLATAFORMA DIGITAL DE EDUCACIÓN EN INTELIGENCIA ARTIFICIAL'],
     regDig: ['REGISTRO DIGITAL VERIFICÁVEL', 'VERIFIABLE DIGITAL RECORD', 'REGISTRO DIGITAL VERIFICABLE'], codigo: ['Código', 'Code', 'Código'],
-    reconhece: ['RECONHECIMENTO OFICIAL DA PLATAFORMA', 'OFFICIAL PLATFORM RECOGNITION', 'RECONOCIMIENTO OFICIAL DE LA PLATAFORMA'],
+    reconhece: ['RECONHECIMENTO OFICIAL DA ESCOLA', 'OFFICIAL SCHOOL RECOGNITION', 'RECONOCIMIENTO OFICIAL DE LA ESCUELA'],
     cert: ['CERTIFICADO', 'CERTIFICATE', 'CERTIFICADO'], concl: ['DE CONCLUSÃO DE CURSO', 'OF COURSE COMPLETION', 'DE FINALIZACIÓN DE CURSO'],
-    certifica: ['A plataforma Evolution America, em parceria com {e}, certifica que', 'The Evolution America platform, in partnership with {e}, certifies that', 'La plataforma Evolution America, en alianza con {e}, certifica que'],
+    certifica: ['{e} certifica que', '{e} certifies that', '{e} certifica que'],
     matricula: ['matrícula nº {m}, concluiu com êxito o curso de', 'enrollment no. {m}, has successfully completed the course', 'matrícula nº {m}, concluyó con éxito el curso de'],
     cumprindo: ['cumprindo integralmente os requisitos acadêmicos, atividades práticas e avaliações previstos na matriz curricular, com carga horária total de {h} horas e aproveitamento de {n}% (conceito {c}).', 'fully meeting the academic requirements, hands-on activities and assessments of the curriculum, with a total workload of {h} hours and a final score of {n}% (grade {c}).', 'cumpliendo íntegramente los requisitos académicos, actividades prácticas y evaluaciones previstos en la matriz curricular, con carga horaria total de {h} horas y aprovechamiento de {n}% (concepto {c}).'],
     periodo: ['PERÍODO DE REALIZAÇÃO', 'COMPLETION PERIOD', 'PERÍODO DE REALIZACIÓN'], emissao: ['DATA DE EMISSÃO', 'ISSUE DATE', 'FECHA DE EMISIÓN'], modalidade: ['MODALIDADE', 'MODALITY', 'MODALIDAD'], local: ['LOCAL / UNIDADE', 'LOCATION / SCHOOL', 'LUGAR / UNIDAD'],
@@ -22,8 +22,10 @@
     autonoma: ['Certificação autônoma da plataforma', 'Autonomous platform certification', 'Certificación autónoma de la plataforma'],
     autentic: ['AUTENTICIDADE DIGITAL', 'DIGITAL AUTHENTICITY', 'AUTENTICIDAD DIGITAL'], verifique: ['Verifique em:', 'Verify at:', 'Verifique en:'], registro: ['Registro', 'Record', 'Registro'],
     conceito: ['CONCEITO', 'GRADE', 'CONCEPTO'], aprovado: ['APROVADO', 'APPROVED', 'APROBADO'],
-    rodape1: ['Evolution America · Certificado digital emitido automaticamente pela plataforma', 'Evolution America · Digital certificate issued automatically by the platform', 'Evolution America · Certificado digital emitido automáticamente por la plataforma'],
-    rodape2: ['Evolution America · Verso do certificado digital — detalhamento de carga horária, desempenho e conteúdo', 'Evolution America · Back of the digital certificate — workload, performance and content details', 'Evolution America · Reverso del certificado digital — detalle de carga horaria, desempeño y contenido'],
+    rodape1: ['Certificado emitido por {e} · curso realizado pela plataforma Evolution America', 'Certificate issued by {e} · course taken on the Evolution America platform', 'Certificado emitido por {e} · curso realizado en la plataforma Evolution America'],
+    rodape2: ['O estudante realizou este curso pela plataforma Evolution America, com o acompanhamento de {e}.', 'The student took this course on the Evolution America platform, with the guidance of {e}.', 'El estudiante realizó este curso en la plataforma Evolution America, con el acompañamiento de {e}.'],
+    subEsc: ['CERTIFICADO EMITIDO PELA ESCOLA', 'CERTIFICATE ISSUED BY THE SCHOOL', 'CERTIFICADO EMITIDO POR LA ESCUELA'],
+    coord: ['Coordenação pedagógica', 'Academic coordination', 'Coordinación pedagógica'],
     verso: ['VERSO DO CERTIFICADO · DETALHAMENTO DO CURSO', 'BACK OF CERTIFICATE · COURSE DETAILS', 'REVERSO DEL CERTIFICADO · DETALLE DEL CURSO'], regDoc: ['REGISTRO DO DOCUMENTO', 'DOCUMENT RECORD', 'REGISTRO DEL DOCUMENTO'],
     s1: ['1. CONTEÚDO PROGRAMÁTICO, CARGA HORÁRIA E DESEMPENHO', '1. SYLLABUS, WORKLOAD AND PERFORMANCE', '1. CONTENIDO PROGRAMÁTICO, CARGA HORARIA Y DESEMPEÑO'],
     cUnid: ['MÓDULO / UNIDADE', 'MODULE / UNIT', 'MÓDULO / UNIDAD'], cDesc: ['DESCRIÇÃO DO CONTEÚDO', 'CONTENT', 'DESCRIPCIÓN DEL CONTENIDO'], cCh: ['CARGA HORÁRIA', 'WORKLOAD', 'CARGA HORARIA'], cSit: ['SITUAÇÃO', 'STATUS', 'SITUACIÓN'],
@@ -50,7 +52,7 @@
     parceira: ['Escola parceira Evolution America desde {d}.', 'Evolution America partner school since {d}.', 'Escuela aliada de Evolution America desde {d}.'],
     turma: ['Turma: {t}.', 'Class: {t}.', 'Grupo: {t}.'], dirTx: ['Direção: {n}.', 'Principal: {n}.', 'Dirección: {n}.'], profTx: ['Professor(es): {n}.', 'Teacher(s): {n}.', 'Profesor(es): {n}.'],
     regEm: ['REGISTRO DE EMISSÃO E AUTENTICIDADE DIGITAL', 'ISSUE RECORD AND DIGITAL AUTHENTICITY', 'REGISTRO DE EMISIÓN Y AUTENTICIDAD DIGITAL'],
-    livro: ['Livro', 'Book', 'Libro'], folha: ['Folha', 'Page', 'Folio'], emitidoEm: ['Emitido eletronicamente por Evolution America em {d}.', 'Issued electronically by Evolution America on {d}.', 'Emitido electrónicamente por Evolution America el {d}.'],
+    livro: ['Livro', 'Book', 'Libro'], folha: ['Folha', 'Page', 'Folio'], emitidoEm: ['Emitido eletronicamente por {e} em {d}.', 'Issued electronically by {e} on {d}.', 'Emitido electrónicamente por {e} el {d}.'],
     validacao: ['Validação online:', 'Online validation:', 'Validación en línea:'],
     canal: { visual: ['Visual', 'Visual', 'Visual'], audio: ['Auditivo', 'Audio', 'Auditivo'], kin: ['Cinestésico', 'Hands-on', 'Kinestésico'], video: ['Vídeo', 'Video', 'Video'] },
     medalha: { 'tres-canais': ['Três canais', 'Three channels', 'Tres canales'], cinefilo: ['Cinéfilo', 'Movie buff', 'Cinéfilo'], 'nota-maxima': ['Nota máxima', 'Top score', 'Nota máxima'], 'de-primeira': ['De primeira', 'First try', 'A la primera'], persistente: ['Persistente', 'Persistent', 'Persistente'], 'sequencia-3': ['3 dias seguidos', '3-day streak', '3 días seguidos'], 'sequencia-7': ['7 dias seguidos', '7-day streak', '7 días seguidos'] },
@@ -86,9 +88,9 @@
     try { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.06 })); const w = 95, h = w * img.h / img.w; doc.addImage(img.url, 'PNG', (W - w) / 2, (H - h) / 2 + 6, w, h); doc.restoreGraphicsState(); } catch (_) {}
   }
   function cabecalho(doc, W, logo, titulo, subtitulo, dirTit, codigo) {
-    if (logo) { const h = 19, w = h * logo.w / logo.h; doc.addImage(logo.url, 'PNG', 24, 19, w, h); }
-    const x0 = logo ? 24 + 19 * logo.w / logo.h + 5 : 24;
-    doc.setFont('times', 'bold'); doc.setFontSize(17); doc.setTextColor(...PET); doc.setCharSpace(1.2); doc.text(titulo, x0, 29); doc.setCharSpace(0);
+    let lw = 0; if (logo) { const h = 19; lw = Math.min(46, h * logo.w / logo.h); const hh = lw * logo.h / logo.w; doc.addImage(logo.url, 'PNG', 24, 19 + (19 - hh) / 2, lw, hh); }
+    const x0 = logo ? 24 + lw + 5 : 24;
+    doc.setFont('times', 'bold'); let fz = 17; doc.setFontSize(fz); doc.setCharSpace(1.2); while (doc.getTextWidth(titulo) + titulo.length * 1.2 > W - 86 - x0 && fz > 9) { fz -= 0.5; doc.setFontSize(fz); } doc.setTextColor(...PET); doc.text(titulo, x0, 29); doc.setCharSpace(0);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...OURO); doc.setCharSpace(0.6); doc.text(subtitulo, x0, 35); doc.setCharSpace(0);
     doc.setFillColor(...OURO); doc.rect(W - 80, 23, 0.9, 12, 'F');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...PET); doc.text(dirTit, W - 24, 27.5, { align: 'right' });
@@ -97,15 +99,15 @@
     doc.setDrawColor(...OURO); doc.setLineWidth(0.5); doc.line(24, 43, W - 24, 43);
   }
   function rodape(doc, W, H, tx, pag) {
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...CINZA);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.2); doc.setTextColor(150, 160, 166);
     doc.text(tx, 12, H - 4); doc.text(pag, W - 12, H - 4, { align: 'right' });
   }
-  function selo(doc, cx, cy, conceito) {
+  function selo(doc, cx, cy, conceito, marca) {
     doc.setDrawColor(...OURO); doc.setFillColor(250, 241, 214); doc.setLineWidth(0.9); doc.circle(cx, cy, 13, 'FD');
     doc.setLineWidth(0.3); doc.circle(cx, cy, 11, 'S');
     doc.setFont('times', 'bold'); doc.setFontSize(20); doc.setTextColor(...PET); doc.text(conceito || '—', cx, cy + 2.5, { align: 'center' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(4.6); doc.setTextColor(...OURO); doc.text(f('conceito'), cx, cy - 5, { align: 'center' }); doc.text(f('aprovado'), cx, cy + 7, { align: 'center' });
-    doc.setFontSize(3.6); doc.setTextColor(...PET); doc.text('EVOLUTION AMERICA', cx, cy + 9.6, { align: 'center' });
+    doc.setFontSize(3.6); doc.setTextColor(...PET); doc.text(String(marca || '').toUpperCase().slice(0, 24), cx, cy + 9.6, { align: 'center' });
   }
   // carga horária: a oficial do curso (definida no Painel) ou calculada pelo conteúdo: cada aula nos 3 canais + checkpoint; prova final 30 min
   function cargas(dados, mod) {
@@ -135,8 +137,9 @@
     const local = d.escola.nome + (d.escola.cidade ? ' · ' + d.escola.cidade + (d.escola.estado ? '/' + d.escola.estado : '') : '');
 
     /* ================= FRENTE ================= */
-    moldura(doc, W, H); marcaDagua(doc, simb, W, H);
-    cabecalho(doc, W, logo, 'EVOLUTION AMERICA', f('sub'), f('regDig'), d.codigo);
+    const nomeEsc = String(d.escola.nome || '').toUpperCase(), subEsc = f('subEsc') + (d.escola.cidade ? ' · ' + String(d.escola.cidade).toUpperCase() + (d.escola.estado ? '/' + d.escola.estado : '') : '');
+    moldura(doc, W, H); marcaDagua(doc, logoEsc, W, H);
+    cabecalho(doc, W, logoEsc, nomeEsc, subEsc, f('regDig'), d.codigo);
     let y = 55;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...OURO); doc.setCharSpace(1.6); doc.text(f('reconhece'), W / 2, y, { align: 'center' }); doc.setCharSpace(0);
     doc.setFont('times', 'bold'); doc.setFontSize(32); doc.setTextColor(...PET); doc.setCharSpace(2.4); doc.text(f('cert'), W / 2, y + 13, { align: 'center' }); doc.setCharSpace(0);
@@ -164,26 +167,25 @@
     const ya = 178;
     doc.setDrawColor(...PET); doc.setLineWidth(0.5);
     const dir = d.escola.direcao[0] || d.escola.nome;
-    if (logoEsc) { const h = 13, w = Math.min(36, h * logoEsc.w / logoEsc.h); doc.addImage(logoEsc.url, 'PNG', 24 + 34 - w / 2, ya - 19, w, w * logoEsc.h / logoEsc.w); }
     doc.line(24, ya, 92, ya); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...PET); doc.text(dir, 58, ya + 4.5, { align: 'center', maxWidth: 70 });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.3); doc.setTextColor(...TXT); doc.text(f('direcao', { e: d.escola.nome }), 58, ya + 8.5, { align: 'center', maxWidth: 72 });
     const prof = d.turma.professores[0];
     doc.line(100, ya, 168, ya); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...PET);
-    doc.text(prof || 'Evolution America', 134, ya + 4.5, { align: 'center', maxWidth: 70 });
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.3); doc.setTextColor(...TXT); doc.text(prof ? f('professor', { t: d.turma.nome }) : f('autonoma'), 134, ya + 8.5, { align: 'center', maxWidth: 72 });
-    selo(doc, 186, ya - 3, d.conceito);
+    doc.text(prof || d.escola.nome, 134, ya + 4.5, { align: 'center', maxWidth: 70 });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.3); doc.setTextColor(...TXT); doc.text(prof ? f('professor', { t: d.turma.nome }) : f('coord'), 134, ya + 8.5, { align: 'center', maxWidth: 72 });
+    selo(doc, 186, ya - 3, d.conceito, d.escola.nome);
     doc.setDrawColor(...OURO); doc.setLineWidth(0.35); doc.setFillColor(255, 255, 255); doc.rect(204, ya - 20, 69, 31, 'FD');
     qr(doc, url, 206.5, ya - 17.5, 25);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.2); doc.setTextColor(...PET); doc.text(f('autentic'), 235, ya - 14.5);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6); doc.setTextColor(...TXT); doc.text(f('verifique'), 235, ya - 9.5);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(6.2); doc.text(doc.splitTextToSize(url.replace(/^https?:\/\//, ''), 36), 235, ya - 5.5);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6); doc.text(f('registro') + ': ' + d.registro.numero, 235, ya + 5.5);
-    rodape(doc, W, H, f('rodape1'), '1 / 2');
+    rodape(doc, W, H, f('rodape1', { e: d.escola.nome }), '1 / 2');
 
     /* ================= VERSO ================= */
     doc.addPage('a4', 'landscape');
-    moldura(doc, W, H); marcaDagua(doc, simb, W, H);
-    cabecalho(doc, W, logo, 'EVOLUTION AMERICA', f('verso'), f('regDoc'), d.codigo);
+    moldura(doc, W, H); marcaDagua(doc, logoEsc, W, H);
+    cabecalho(doc, W, logoEsc, nomeEsc, f('verso'), f('regDoc'), d.codigo);
     y = 51;
     const secao = (t, yy) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...PET); doc.setCharSpace(0.4); doc.text(t, 24, yy); doc.setCharSpace(0); doc.setDrawColor(...OURO); doc.setLineWidth(0.4); doc.line(24, yy + 1.6, W - 24, yy + 1.6); };
     secao(f('s1'), y);
@@ -248,11 +250,11 @@
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(...PET); doc.text(f('regEm'), 28, yb + 5);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...TXT);
     doc.text(f('livro') + ': ' + d.registro.livro + '   |   ' + f('folha') + ': ' + d.registro.folha + '   |   ' + f('registro') + ': ' + d.registro.numero + '   |   ' + f('codigo') + ': ' + d.codigo, 28, yb + 10);
-    doc.text(f('emitidoEm', { d: data(d.emitidoEm) }), 28, yb + 14.5);
+    doc.text(f('emitidoEm', { e: d.escola.nome, d: data(d.emitidoEm) }), 28, yb + 14.5);
     qr(doc, url, 254, yb + 1.5, 16);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.text(f('validacao'), 250, yb + 7, { align: 'right' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(6.4); doc.text(url.replace(/^https?:\/\//, ''), 250, yb + 11, { align: 'right' });
-    rodape(doc, W, H, f('rodape2'), '2 / 2');
+    rodape(doc, W, H, f('rodape2', { e: d.escola.nome }), '2 / 2');
 
     const arq = ('certificado-' + d.curso.nome + '-' + d.aluno.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     doc.save(arq + '.pdf');
