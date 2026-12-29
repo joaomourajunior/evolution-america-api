@@ -109,7 +109,7 @@
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tit + (Q[n] || ''));
   }
   // Fácil do IA Explorer (crianças): desenho animado próprio do EVO, um por aula, nos 3 idiomas (o dono pode trocar em cada aula).
-  const DESENHO = (key) => /^m1-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/desenhos/' + L + '/' + key + '.mp4?v=1', desenho: true, sugestao: true, nivel: 'facil' } : null;
+  const DESENHO = (key) => /^m1-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/desenhos/' + L + '/' + key + '.mp4?v=2', desenho: true, sugestao: true, nivel: 'facil' } : null;
   const VIDEO_FACIL_INFANTIL = { 'pt-BR': {}, en: {}, es: {} }; // (antes: YouTube; agora o desenho próprio vale para todos os idiomas)
   const PROPRIO = (key) => /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas/' + L + '/' + key + '.mp4?v=1', proprio: true, nivel: 'todos' } : null;
   function achaVideo(key, n) {
@@ -143,7 +143,7 @@
         ${v && v.sugestao ? `<span class="ea-badge ouro">${e(t('sug'))}</span>` : ''}
       </div><p class="ea-dica" data-notr style="margin:4px 0 10px;">${e(t('dicaDono'))}</p>` : '';
     if (!v || v.nenhum) return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<div class="soon-box"><div class="ic">🎬</div><p>${e(t('semVideoNivel', { n: nm }))}</p></div></div>`;
-    if (v.tipo === 'mp4') return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<p class="ea-dica" style="margin:0 0 8px;">${v.desenho ? '🎨 ' + e(t('desenho')) : '🎬 ' + e(t('proprio'))}</p><div class="ea-video-moldura"><video src="${e(v.src)}"${v.desenho || v.proprio ? ` poster="${e(v.src.replace(/\.mp4(\?.*)?$/, '.jpg'))}"` : ''} controls preload="metadata" playsinline style="width:100%;height:100%;background:#0b1d22;border-radius:12px;"></video></div></div>`;
+    if (v.tipo === 'mp4') return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<p class="ea-dica" style="margin:0 0 8px;">${v.desenho ? '🎨 ' + e(t('desenho')) : '🎬 ' + e(t('proprio'))}</p><div class="ea-video-moldura"><video src="${e(v.src)}"${v.desenho || v.proprio ? ` poster="${e(v.src.replace('.mp4', '.jpg'))}"` : ''} controls preload="metadata" playsinline style="width:100%;height:100%;background:#0b1d22;border-radius:12px;"></video></div></div>`;
     const src = v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}${v.cc ? '&cc_load_policy=1&cc_lang_pref=' + v.cc + '&hl=' + v.cc : ''}`;
     return `<div class="ea-video" data-k="${key}" data-notr>${acoes}${v.emprestado ? `<p class="ea-dica" style="margin:0 0 8px;">ℹ️ ${e(t('usandoInter', { n: nm }))}</p>` : ''}${v.cc ? `<p class="ea-dica" style="margin:0 0 8px;">💬 ${e(t('comLegenda'))}</p>` : ''}<div class="ea-video-moldura"><iframe src="${src}" title="${e(typeof tituloAula === 'function' ? tituloAula(key) : key)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
   }
