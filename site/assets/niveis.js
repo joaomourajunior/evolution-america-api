@@ -109,7 +109,7 @@
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tit + (Q[n] || ''));
   }
   // Fácil do IA Explorer (crianças): desenho animado próprio do EVO, um por aula, nos 3 idiomas (o dono pode trocar em cada aula).
-  const DESENHO = (key) => /^m1-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/desenhos/' + L + '/' + key + '.mp4?v=2', desenho: true, sugestao: true, nivel: 'facil' } : null;
+  const DESENHO = (key) => /^m1-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/desenhos/' + L + '/' + key + '.mp4?v=3', desenho: true, sugestao: true, nivel: 'facil' } : null;
   const VIDEO_FACIL_INFANTIL = { 'pt-BR': {}, en: {}, es: {} }; // (antes: YouTube; agora o desenho próprio vale para todos os idiomas)
   const PROPRIO = (key) => /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas/' + L + '/' + key + '.mp4?v=1', proprio: true, nivel: 'todos' } : null;
   function achaVideo(key, n) {
