@@ -120,7 +120,7 @@
   const DIF_PRONTO = { 'pt-BR': 1, en: 1, es: 1 }; // idiomas com os vídeos do Difícil já gerados
   const PROPRIO_D = (key) => DIF_PRONTO[L] && /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas-dificil/' + L + '/' + key + '.mp4?v=1', proprio: true, dificil: true, nivel: 'dificil' } : null;
   // nível Fácil dos cursos a partir do IA Builder: vídeo próprio com linguagem do dia a dia
-  const FAC_PRONTO = {}; // idiomas com os vídeos do Fácil já gerados
+  const FAC_PRONTO = { 'pt-BR': 1 }; // idiomas com os vídeos do Fácil já gerados
   const PROPRIO_F = (key) => FAC_PRONTO[L] && /^m[2-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas-facil/' + L + '/' + key + '.mp4?v=1', proprio: true, facilV: true, nivel: 'facil' } : null;
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
