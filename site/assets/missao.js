@@ -37,6 +37,19 @@
     medalha: ['🏅 Missão cumprida!', '🏅 Mission accomplished!', '🏅 ¡Misión cumplida!'],
     medalhaTxt: ['Você completou todas as etapas e ganhou +50 XP de bônus. Isso é aprender fazendo!', 'You completed every step and earned a +50 XP bonus. That is learning by doing!', 'Completaste todas las etapas y ganaste +50 XP de bonificación. ¡Eso es aprender haciendo!'],
     refazer: ['↺ Refazer a missão', '↺ Redo the mission', '↺ Rehacer la misión'],
+    pedir: ['Copiar o pedido', 'Copy the request', 'Copiar el pedido'],
+    resp: ['O que a IA respondeu? (resuma em uma linha)', 'What did the AI answer? (sum it up in one line)', '¿Qué respondió la IA? (resúmelo en una línea)'],
+    adulto: ['👨‍👩‍👧 Menores de 13 anos: façam junto com um adulto.', '👨‍👩‍👧 Under 13: do it together with an adult.', '👨‍👩‍👧 Menores de 13 años: háganlo junto con un adulto.'],
+    suaResp: ['Sua resposta', 'Your answer', 'Tu respuesta'],
+    bateu: ['✅ Bateu / igual', '✅ Matched / same', '✅ Coincidió / igual'], difer: ['⚠️ Diferente / com erro', '⚠️ Different / had an error', '⚠️ Diferente / con error'],
+    bateuFb: ['Ótimo! Mesmo assim, guardar a fonte é o que torna a informação confiável.', 'Great! Even so, keeping the source is what makes information reliable.', '¡Genial! Aun así, guardar la fuente es lo que hace confiable la información.'],
+    diferFb: ['Boa descoberta! É exatamente por isso que conferimos: anote o que estava diferente.', 'Good catch! That is exactly why we check: write down what was different.', '¡Buen hallazgo! Justamente por eso verificamos: anota qué era diferente.'],
+    iniciar: ['▶ Iniciar', '▶ Start', '▶ Iniciar'], parar: ['⏹ Parar e salvar', '⏹ Stop and save', '⏹ Detener y guardar'],
+    antes: ['Antes (min)', 'Before (min)', 'Antes (min)'], depois: ['Depois (min)', 'After (min)', 'Después (min)'], vezes: ['Vezes por semana', 'Times per week', 'Veces por semana'],
+    economia: ['Economia por semana', 'Saved per week', 'Ahorro por semana'], calc: ['Calcular', 'Calculate', 'Calcular'],
+    buscar: ['🔎 Buscar no Google', '🔎 Search on Google', '🔎 Buscar en Google'], vagas: ['💼 Ver vagas no LinkedIn', '💼 See jobs on LinkedIn', '💼 Ver empleos en LinkedIn'], oQue: ['O que você vai procurar?', 'What will you look for?', '¿Qué vas a buscar?'],
+    jogarEvo: ['🤖 Jogar o Ensine o EVO', '🤖 Play Teach EVO', '🤖 Jugar Enseña a EVO'],
+    desenhar: ['🎨 Desenhar no AutoDraw', '🎨 Draw on AutoDraw', '🎨 Dibujar en AutoDraw'],
     seuAchado: ['Seus achados', 'Your findings', 'Tus hallazgos'],
   };
   const t = (k) => T3(D[k]);
@@ -62,13 +75,23 @@
   const nivelDe = (xp) => Math.min(4, Math.floor(xp / 200));
 
   function tipo(txt) {
-    const s = txt.toLowerCase();
+    const s = txt.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^[^\p{L}]+/u, '');
+    if (/\b(compartilhe|share|comparte)\b/.test(s)) return 'share';
     if (/\b(abra|abre|open)\b[^.]*\b(app|aplicativo|aplicaci[oó]n)/.test(s)) return 'app';
     if (/\b(pergunte-se|ask yourself|preg[uú]ntate)\b/.test(s)) return 'quiz';
-    if (/\b(compartilhe|share|comparte)\b/.test(s)) return 'share';
     if (/\b(escolha|choose|pick|elige|escoge)\b[^.]*\b(escreva|write|escribe|explain|explique|explica)\b/.test(s)) return 'escolha';
-    if (/\b(anote|write down|anota|liste|list)\b/.test(s)) return 'anota';
-    if (/\b(escreva|write|escribe|descreva|describe)\b/.test(s)) return 'texto';
+    if (/ensine o evo|teach evo|ense[nñ]a a evo/.test(s)) return 'evo';
+    if (/\b(cronometre|time it|stopwatch|cronometra|cronometr)/.test(s)) return 'crono';
+    if (/\b(calcule|calculate|calcula)\b/.test(s)) return 'calc';
+    if (/^(compare|compara)\b/.test(s)) return 'compare';
+    if (/^(peça|pe[cç]a a|pergunte diretamente|fa[cç]a uma pergunta|fa[cç]a a mesma pergunta|envie uma primeira|send a simple first|create the templates|ask the ai|ask an ai|ask for|ask a |ask the same|send a first|pide|haz una pregunta|haz la misma pregunta|env[ií]a un primer|pregunta directamente|preg[uú]ntale directamente|haz a la ia)/.test(s) && !/^(pe[cç]a para algu[eé]m|ask someone|pide a alguien)/.test(s)) return 'ia';
+    if (/(teste|test|prueba|pru[eé]balo)[^.]*\b(ferramenta de ia|ai tool|herramienta de ia)/.test(s)) return 'ia';
+    if (/^(crie uma conta|create an account|crea una cuenta|crie com ia|create with ai|crea con ia|gere |generate|genera )/.test(s)) return 'ia';
+    if (/^(pesquise|busque|search|look up|look for|busca|investiga|confira|verifique|check|verify|verifica|comprueba)\b/.test(s)) return 'busca';
+    if (/^(desenhe|draw|dibuja)\b/.test(s)) return 'desenho';
+    if (/\b(anote|write down|anota|liste|list|enumera|note)\b/.test(s)) return 'anota';
+    if (/\b(escreva|write|escribe|descreva|describe|reescreva|rewrite|reescribe)\b/.test(s)) return 'texto';
+    if (/^(escolha|choose|pick|elige|escoge|pense|think|piensa|defina|define|identifique|identify|identifica|divida|split|divide|imagine|imagina|especifique|specify|especifica|registre|record|registra|marque|mark|marca|explique|explain|explica|mostre|show|muestra|combine|agree|acuerda|simule|simulate|simula|encontre|find|encuentra|prepare|prepara|aplique|apply|aplica|corrija|fix|correct|corrige|revise|review|revisa|repita|repeat|repite|localize|locate|ubica|salve|save|guarda|releia|reread|quickly reread|relee|confirme|confirm|confirma|teach|run the|retome|go back|retoma|rename|renomeie|cambia el nombre|haz una lista|make a list|faça uma lista|junte|put it all|junta|pe[cç]a para algu[eé]m|ask someone|pide a alguien)\b/.test(s)) return 'texto';
     return 'feito';
   }
   function widget(tp, txt, i, est) {
@@ -81,15 +104,26 @@
     if (tp === 'quiz') return `<div class="ms-w" data-i="${i}"><div class="ms-quiz"><button type="button" class="ms-op" data-q="0">${e(t('pessoa'))}</button><button type="button" class="ms-op" data-q="1">${e(t('padrao'))}</button></div><p class="ms-fb" hidden></p></div>`;
     if (tp === 'anota') {
       const n = Math.min(5, Math.max(1, +((txt.match(/\b([1-5])\b/) || [])[1] || 3)));
-      return `<div class="ms-w" data-i="${i}"><div class="ms-notas">${Array.from({ length: n }, (_, k) => `<input class="ms-in" data-v="n${k}" maxlength="80" placeholder="${e(t('exemplo'))} ${k + 1}: ${e((T3(D.exAnota)[k]) || '')}" value="${e(v['n' + k] || '')}">`).join('')}</div><button type="button" class="ms-bt" data-ok="notas">${e(t('pronto'))}</button>${bFerr}</div>`;
+      const exIA = /(usou|used|usaste|usado|sem perceber|without noticing|sin darte cuenta)/i.test(txt);
+      return `<div class="ms-w" data-i="${i}"><div class="ms-notas">${Array.from({ length: n }, (_, k) => `<input class="ms-in" data-v="n${k}" maxlength="80" placeholder="${e(t('exemplo'))} ${k + 1}${exIA ? ': ' + e((T3(D.exAnota)[k]) || '') : ''}" value="${e(v['n' + k] || '')}">`).join('')}</div><button type="button" class="ms-bt" data-ok="notas">${e(t('pronto'))}</button>${bFerr}</div>`;
     }
     if (tp === 'escolha') {
       const notas = [0, 1, 2, 3, 4].map((k) => v['n' + k]).filter(Boolean);
       return `<div class="ms-w" data-i="${i}"><div class="ms-escs">${escs(v)}</div>
         <div class="ms-linha"><input class="ms-in" data-v="frase" maxlength="200" placeholder="${e(t('porque'))}" value="${e(v.frase || '')}"><button type="button" class="ms-bt" data-ok="frase">${e(t('pronto'))}</button></div></div>`;
     }
-    if (tp === 'texto') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><input class="ms-in" data-v="t${i}" maxlength="200" placeholder="${e(t('frase'))}..." value="${e(v['t' + i] || '')}"><button type="button" class="ms-bt" data-ok="t${i}">${e(t('pronto'))}</button>${bFerr}</div></div>`;
+    if (tp === 'texto') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><input class="ms-in" data-v="t${i}" maxlength="200" placeholder="${e(t('suaResp'))}..." value="${e(v['t' + i] || '')}"><button type="button" class="ms-bt" data-ok="t${i}">${e(t('pronto'))}</button>${bFerr}</div></div>`;
     if (tp === 'share') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><button type="button" class="ms-bt whats" data-share="w">💬 ${e(t('whats'))}</button><button type="button" class="ms-bt ghost" data-share="c">📋 ${e(t('copiar'))}</button></div></div>`;
+    if (tp === 'ia') { const q = (txt.match(/["“]([^"”]{6,})["”]/) || [])[1];
+      return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><a class="ms-bt" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">💬 Gemini ↗</a><a class="ms-bt ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>${q ? `<button type="button" class="ms-bt ghost" data-copia="${e(q)}">📋 ${e(t('pedir'))}</button>` : ''}</div>
+        <label class="ms-p" style="margin-top:10px">${e(t('resp'))}</label><div class="ms-linha"><input class="ms-in" data-v="r${i}" maxlength="200" value="${e(v['r' + i] || '')}"><button type="button" class="ms-bt" data-ok="r${i}">${e(t('pronto'))}</button></div><p class="ms-dica">${e(t('adulto'))}</p></div>`; }
+    if (tp === 'compare') return `<div class="ms-w" data-i="${i}"><div class="ms-quiz"><button type="button" class="ms-op" data-cmp="1">${e(t('bateu'))}</button><button type="button" class="ms-op" data-cmp="0">${e(t('difer'))}</button></div><p class="ms-fb" hidden></p><div class="ms-linha" style="margin-top:8px"><input class="ms-in" data-v="c${i}" maxlength="200" placeholder="${e(t('suaResp'))}..." value="${e(v['c' + i] || '')}"></div></div>`;
+    if (tp === 'crono') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><span class="ms-relogio" data-rel>${e(v['crono' + i] || '00:00')}</span><button type="button" class="ms-bt" data-crono>${e(t('iniciar'))}</button></div></div>`;
+    if (tp === 'calc') return `<div class="ms-w" data-i="${i}"><div class="ms-calc"><label>${e(t('antes'))}<input class="ms-in" type="number" min="0" inputmode="decimal" data-v="ca${i}" value="${e(v['ca' + i] || '')}"></label><label>${e(t('depois'))}<input class="ms-in" type="number" min="0" inputmode="decimal" data-v="cd${i}" value="${e(v['cd' + i] || '')}"></label><label>${e(t('vezes'))}<input class="ms-in" type="number" min="0" inputmode="decimal" data-v="cv${i}" value="${e(v['cv' + i] || '')}"></label></div><div class="ms-linha"><button type="button" class="ms-bt" data-calc>${e(t('calc'))}</button><b class="ms-res" data-res></b></div></div>`;
+    if (tp === 'busca') { const vaga = /vaga|job|empleo/i.test(txt);
+      return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><input class="ms-in" data-v="b${i}" maxlength="120" placeholder="${e(t('oQue'))}" value="${e(v['b' + i] || '')}"><button type="button" class="ms-bt" data-busca="${vaga ? 'li' : 'g'}">${e(t(vaga ? 'vagas' : 'buscar'))}</button></div></div>`; }
+    if (tp === 'evo') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><button type="button" class="ms-bt" data-lab="ensine">${e(t('jogarEvo'))}</button><button type="button" class="ms-bt ghost" data-ok="feito">${e(t('feito'))}</button></div></div>`;
+    if (tp === 'desenho') return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><a class="ms-bt" href="https://www.autodraw.com/" target="_blank" rel="noopener noreferrer">${e(t('desenhar'))}</a><button type="button" class="ms-bt ghost" data-ok="feito">${e(t('feito'))}</button></div></div>`;
     return `<div class="ms-w" data-i="${i}"><div class="ms-linha"><button type="button" class="ms-bt ghost" data-ok="feito">${e(t('feito'))}</button>${bFerr}</div></div>`;
   }
 
@@ -167,6 +201,15 @@
         const inp = w.querySelector(`[data-v="${o}"]`); if (!inp || !inp.value.trim()) { if (inp) { inp.classList.add('ms-falta'); inp.focus(); setTimeout(() => inp.classList.remove('ms-falta'), 800); } return; }
         marca(k, true);
       }));
+      w.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copia); b.textContent = '✓ ' + t('copiado'); } catch (_) {} }));
+      w.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => { const ok = b.dataset.cmp === '1', fb = w.querySelector('.ms-fb'); w.querySelectorAll('[data-cmp]').forEach((x) => x.classList.toggle('on', x === b)); fb.hidden = false; fb.className = 'ms-fb ' + (ok ? 'certo' : 'errado'); fb.textContent = t(ok ? 'bateuFb' : 'diferFb'); est.vals['cmp' + k] = ok ? 1 : 0; marca(k, true); }));
+      w.querySelectorAll('[data-crono]').forEach((b) => { let ini = 0, tm = null; const rel = w.querySelector('[data-rel]'); const fmt = (ms) => { const sg = Math.floor(ms / 1000); return String(Math.floor(sg / 60)).padStart(2, '0') + ':' + String(sg % 60).padStart(2, '0'); };
+        b.addEventListener('click', () => { if (!tm) { ini = Date.now(); tm = setInterval(() => { rel.textContent = fmt(Date.now() - ini); }, 250); b.textContent = t('parar'); } else { clearInterval(tm); tm = null; est.vals['crono' + k] = rel.textContent; b.textContent = t('iniciar'); marca(k, true); } }); });
+      w.querySelectorAll('[data-calc]').forEach((b) => b.addEventListener('click', () => { const g = (x) => parseFloat((w.querySelector(`[data-v="${x}${k}"]`) || {}).value); const a = g('ca'), d = g('cd'), n = g('cv'); const r = w.querySelector('[data-res]');
+        if ([a, d, n].some((x) => !(x >= 0))) { r.textContent = '—'; return; } const min = Math.max(0, (a - d) * n); r.textContent = `${t('economia')}: ${min.toFixed(0)} min (${(min / 60).toFixed(1)} h)`; est.vals['calc' + k] = r.textContent; marca(k, true); }));
+      w.querySelectorAll('[data-busca]').forEach((b) => b.addEventListener('click', () => { const inp = w.querySelector('.ms-in'); const q = (inp && inp.value.trim()) || ''; if (!q) { inp.classList.add('ms-falta'); inp.focus(); setTimeout(() => inp.classList.remove('ms-falta'), 800); return; }
+        window.open(b.dataset.busca === 'li' ? 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(q) : 'https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener'); marca(k, true); }));
+      w.querySelectorAll('[data-lab]').forEach((b) => b.addEventListener('click', () => { if (window.EA_LAB && EA_LAB.abrir) EA_LAB.abrir(b.dataset.lab); }));
       w.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', async () => {
         const frase = est.vals.frase || est.vals.esc || est.vals.viu || Object.keys(est.vals).filter((x) => /^t\d/.test(x)).map((x) => est.vals[x])[0] || '';
         const msg = t('msgShare') + (frase || it.textContent.trim().slice(0, 120));

@@ -1740,3 +1740,9 @@ html.ea-vercomo body{ padding-bottom:64px; }
 @keyframes msShake{ 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); } }
 @media (max-width:600px){ .check-item .ms-w{ margin-left:0; } .ms-apps{ grid-template-columns:repeat(3,1fr); } }
 [data-tema="claro"] .ms-in{ background:#fff; border-color:#c9d3d6; }
+.ms-relogio{ font:700 28px/1 'Poppins',sans-serif; letter-spacing:1px; padding:8px 14px; border-radius:12px; background:rgba(0,0,0,.25); min-width:110px; text-align:center; }
+.ms-calc{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:8px; }
+.ms-calc label{ display:flex; flex-direction:column; gap:4px; font-size:13px; opacity:.9; }
+.ms-res{ font-size:15px; color:#e2bf62; }
+@media (max-width:600px){ .ms-calc{ grid-template-columns:1fr; } }
+.ms-calc .ms-in{ flex:none; width:100%; }
