@@ -17,6 +17,7 @@
     boxF: ['🟢 Explicação fácil', '🟢 Easy explanation', '🟢 Explicación fácil'], boxD: ['🔴 Para ir mais fundo', '🔴 Going deeper', '🔴 Para profundizar'],
     completa: ['📖 Ver a explicação completa (nível Intermediário)', '📖 See the full explanation (Intermediate level)', '📖 Ver la explicación completa (nivel Intermedio)'],
     desenho: ['Desenho animado do EVO, feito pela Evolution America para esta aula.', 'EVO cartoon, made by Evolution America for this lesson.', 'Dibujo animado de EVO, hecho por Evolution America para esta clase.'],
+    facilV: ['Vídeo do nível Fácil: a aula com palavras do dia a dia e uma missão curta.', 'Easy level video: the lesson in everyday words with a short mission.', 'Video del nivel Fácil: la clase con palabras cotidianas y una misión corta.'],
     dificil: ['Vídeo do nível Difícil: a aula mais a fundo, com desafio no final.', 'Advanced level video: the lesson in more depth, with a challenge at the end.', 'Video del nivel Difícil: la clase más a fondo, con desafío al final.'],
     proprio: ['Vídeo da aula, produzido pela Evolution America com a narração natural.', 'Lesson video, produced by Evolution America with natural narration.', 'Video de la clase, producido por Evolution America con narración natural.'],
     comLegenda: ['Vídeo em inglês com legenda em português (se a legenda não aparecer, toque em CC no vídeo).', 'English video.', 'Video en inglés con subtítulos en español (si no aparecen, toca CC en el video).'],
@@ -85,7 +86,9 @@
     box.dataset.nivel = marca;
     if (!txt || n === 'intermediario') { if (!box.querySelector('.ea-nivel-sem')) { const s = document.createElement('span'); s.className = 'ea-nivel-sem'; s.hidden = true; box.prepend(s); } return; }
     const card = document.createElement('div'); card.className = 'ea-nivel-box ' + n; card.setAttribute('data-notr', '');
-    card.innerHTML = `<b>${e(t(n === 'facil' ? 'boxF' : 'boxD'))}</b><p>${e(txt[n === 'facil' ? 'f' : 'd'][I] || txt[n === 'facil' ? 'f' : 'd'][0])}</p>`;
+    const rot = ((window.EA_ROTEIROS || {})[n === 'facil' ? 'f' : 'd'] || {})[AULA];
+    const corpo = rot ? rot.slice(1).map((p, k, arr) => `<p class="${k === arr.length - 1 ? 'ea-nivel-desafio' : ''}">${e(p[I] || p[0])}</p>`).join('') : `<p>${e(txt[n === 'facil' ? 'f' : 'd'][I] || txt[n === 'facil' ? 'f' : 'd'][0])}</p>`;
+    card.innerHTML = `<b>${e(t(n === 'facil' ? 'boxF' : 'boxD'))}</b>${corpo}`;
     if (n === 'facil') {
       const d = document.createElement('details'); d.className = 'ea-nivel-completa'; d.open = true; // a explicação completa já aparece aberta (dá para recolher)
       d.innerHTML = `<summary>${e(t('completa'))}</summary>`;
@@ -116,6 +119,9 @@
   // nível Difícil: vídeo próprio com roteiro mais aprofundado (não repete o do Intermediário)
   const DIF_PRONTO = { 'pt-BR': 1, en: 1, es: 1 }; // idiomas com os vídeos do Difícil já gerados
   const PROPRIO_D = (key) => DIF_PRONTO[L] && /^m[1-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas-dificil/' + L + '/' + key + '.mp4?v=1', proprio: true, dificil: true, nivel: 'dificil' } : null;
+  // nível Fácil dos cursos a partir do IA Builder: vídeo próprio com linguagem do dia a dia
+  const FAC_PRONTO = {}; // idiomas com os vídeos do Fácil já gerados
+  const PROPRIO_F = (key) => FAC_PRONTO[L] && /^m[2-6]-l[1-5]$/.test(key) ? { tipo: 'mp4', src: 'video/aulas-facil/' + L + '/' + key + '.mp4?v=1', proprio: true, facilV: true, nivel: 'facil' } : null;
   function achaVideo(key, n) {
     const reg = (window.VIDEOS || (typeof VIDEOS !== 'undefined' ? VIDEOS : {}) || {});
     const pega = (k) => { const r = reg[k] || {}; return r[L] || r['pt-BR'] || null; };
@@ -129,6 +135,7 @@
       return sf ? { tipo: 'youtube', id: sf.id, cc: sf.cc || null, inicio: 0, sugestao: true, nivel: 'facil' } : (DESENHO(key) || PROPRIO(key));
     }
     if (n === 'dificil') { const pd = PROPRIO_D(key); if (pd) return pd; }
+    if (n === 'facil') { const pf = PROPRIO_F(key); if (pf) return pf; }
     const inter = pega(key);
     if (inter && inter.tipo !== 'nenhum') return { ...inter, nivel: 'intermediario', emprestado: n !== 'intermediario' };
     if (inter && inter.tipo === 'nenhum') return n === 'intermediario' ? { nenhum: true } : null;
@@ -148,7 +155,7 @@
         ${v && v.sugestao ? `<span class="ea-badge ouro">${e(t('sug'))}</span>` : ''}
       </div><p class="ea-dica" data-notr style="margin:4px 0 10px;">${e(t('dicaDono'))}</p>` : '';
     if (!v || v.nenhum) return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<div class="soon-box"><div class="ic">🎬</div><p>${e(t('semVideoNivel', { n: nm }))}</p></div></div>`;
-    if (v.tipo === 'mp4') return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<p class="ea-dica" style="margin:0 0 8px;">${v.desenho ? '🎨 ' + e(t('desenho')) : v.dificil ? '🔴 ' + e(t('dificil')) : '🎬 ' + e(t('proprio'))}</p><div class="ea-video-moldura"><video src="${e(v.src)}"${v.desenho || v.proprio ? ` poster="${e(v.src.replace('.mp4', '.jpg'))}"` : ''} controls preload="metadata" playsinline style="width:100%;height:100%;background:#0b1d22;border-radius:12px;"></video></div></div>`;
+    if (v.tipo === 'mp4') return `<div class="ea-video" data-k="${key}" data-notr>${acoes}<p class="ea-dica" style="margin:0 0 8px;">${v.desenho ? '🎨 ' + e(t('desenho')) : v.facilV ? '🟢 ' + e(t('facilV')) : v.dificil ? '🔴 ' + e(t('dificil')) : '🎬 ' + e(t('proprio'))}</p><div class="ea-video-moldura"><video src="${e(v.src)}"${v.desenho || v.proprio ? ` poster="${e(v.src.replace('.mp4', '.jpg'))}"` : ''} controls preload="metadata" playsinline style="width:100%;height:100%;background:#0b1d22;border-radius:12px;"></video></div></div>`;
     const src = v.tipo === 'vimeo' ? `https://player.vimeo.com/video/${v.id}` : `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1${v.inicio ? '&start=' + v.inicio : ''}${v.cc ? '&cc_load_policy=1&cc_lang_pref=' + v.cc + '&hl=' + v.cc : ''}`;
     return `<div class="ea-video" data-k="${key}" data-notr>${acoes}${v.emprestado ? `<p class="ea-dica" style="margin:0 0 8px;">ℹ️ ${e(t('usandoInter', { n: nm }))}</p>` : ''}${v.cc ? `<p class="ea-dica" style="margin:0 0 8px;">💬 ${e(t('comLegenda'))}</p>` : ''}<div class="ea-video-moldura"><iframe src="${src}" title="${e(typeof tituloAula === 'function' ? tituloAula(key) : key)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>`;
   }

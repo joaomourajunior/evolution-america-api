@@ -1746,3 +1746,5 @@ html.ea-vercomo body{ padding-bottom:64px; }
 .ms-res{ font-size:15px; color:#e2bf62; }
 @media (max-width:600px){ .ms-calc{ grid-template-columns:1fr; } }
 .ms-calc .ms-in{ flex:none; width:100%; }
+.ea-nivel-box p + p{ margin-top:10px; }
+.ea-nivel-box p.ea-nivel-desafio{ margin-top:14px; padding:10px 14px; border-radius:12px; background:rgba(226,191,98,.14); border-left:4px solid #e2bf62; font-weight:600; }
