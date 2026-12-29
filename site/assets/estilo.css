@@ -1682,3 +1682,8 @@ html.ea-vercomo body{ padding-bottom:64px; }
 .vc-janela .modal-card{ max-height:90vh; overflow:auto; }
 
 .lb-classe{ text-align:center; font-size:12.5px; color:var(--ink-300); margin:-6px 0 12px; } .lb-tipo{ color:#e2bf62; font-weight:700; font-size:13px; }
+/* 🔭 IA hoje e amanhã */
+.ih-box{ border:1px solid rgba(63,174,122,.5); background:linear-gradient(135deg, rgba(63,174,122,.12), rgba(226,191,98,.08)); border-radius:16px; padding:14px 16px; margin:0 0 16px; }
+.ih-tit{ display:block; font-family:var(--font-display); font-size:19px; margin-bottom:8px; } .ih-box h5{ margin:6px 0 4px; font-size:14px; color:#e2bf62; } .ih-box p{ margin:0; line-height:1.5; }
+.ih-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:760px){ .ih-cols{ grid-template-columns:1fr; } }
+.ih-box ul{ margin:4px 0 6px; padding-left:20px; line-height:1.55; } .ih-box small{ color:var(--ink-300); font-size:12px; }
