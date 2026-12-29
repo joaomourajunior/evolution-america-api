@@ -14,7 +14,8 @@
     bloq: ['🔒 Abre quando você aprovar o checkpoint das 4 aulas deste curso.', '🔒 Opens when you pass the checkpoint of all 4 lessons of this course.', '🔒 Se abre cuando apruebes el checkpoint de las 4 clases de este curso.'],
     escreva: ['Conte aqui o seu projeto (pode pedir ajuda da família para escrever)', 'Tell your project here (you can ask your family to help you write)', 'Cuenta aquí tu proyecto (puedes pedir ayuda a tu familia para escribir)'],
     foto: ['📷 Anexar foto ou PDF', '📷 Attach photo or PDF', '📷 Adjuntar foto o PDF'], tirar: ['Remover', 'Remove', 'Quitar'], enviar: ['Enviar para o professor', 'Send to my teacher', 'Enviar al profesor'], reenviar: ['Enviar nova versão', 'Send new version', 'Enviar nueva versión'],
-    enviado: ['⏳ Enviado! Seu professor vai avaliar.', '⏳ Sent! Your teacher will review it.', '⏳ ¡Enviado! Tu profesor lo evaluará.'], ajuste: ['↩ O professor pediu um ajuste', '↩ Your teacher asked for a change', '↩ El profesor pidió un ajuste'], aprovado: ['🏆 Projeto aprovado! +40 pontos', '🏆 Project approved! +40 points', '🏆 ¡Proyecto aprobado! +40 puntos'],
+    enviado: ['⏳ Enviado! Seu professor vai avaliar.', '⏳ Sent! Your teacher will review it.', '⏳ ¡Enviado! Tu profesor lo evaluará.'], ajuste: ['↩ O professor pediu um ajuste', '↩ Your teacher asked for a change', '↩ El profesor pidió un ajuste'], aprovado: ['🏆 Projeto aprovado! +40 pontos. Com a prova aprovada, o certificado do curso sai.', '🏆 Project approved! +40 points. With the exam passed, the course certificate is issued.', '🏆 ¡Proyecto aprobado! +40 puntos. Con el examen aprobado, sale el certificado del curso.'],
+    obrig: ['🎓 Obrigatório para o certificado do curso.', '🎓 Required for the course certificate.', '🎓 Obligatorio para el certificado del curso.'],
     seuEnvio: ['Seu envio', 'Your submission', 'Tu envío'], versao: ['versão {n}', 'version {n}', 'versión {n}'], anexo: ['📎 Ver anexo', '📎 View attachment', '📎 Ver adjunto'], novo: ['Novo!', 'New!', '¡Nuevo!'],
     curtinho: ['Escreva pelo menos 20 letras contando o seu projeto.', 'Write at least 20 letters about your project.', 'Escribe al menos 20 letras sobre tu proyecto.'], grande: ['Arquivo muito grande. Use até 4 MB.', 'File too large. Use up to 4 MB.', 'Archivo muy grande. Usa hasta 4 MB.'], tipo: ['Use imagem (JPG, PNG, WEBP) ou PDF.', 'Use an image (JPG, PNG, WEBP) or PDF.', 'Usa imagen (JPG, PNG, WEBP) o PDF.'],
     glos: ['📖 Glossário do curso', '📖 Course glossary', '📖 Glosario del curso'], fechar: ['Fechar', 'Close', 'Cerrar'], buscar: ['Buscar palavra…', 'Search a word…', 'Buscar palabra…'],
@@ -23,7 +24,7 @@
     projs: ['🎯 Projetos', '🎯 Projects', '🎯 Proyectos'], paraAvaliar: ['{n} para avaliar', '{n} to review', '{n} para evaluar'], nenhum: ['Nenhum projeto enviado ainda. Quando um estudante terminar as 4 aulas de um curso, ele envia o projeto e aparece aqui.', 'No projects sent yet. When a student finishes the 4 lessons of a course, they send the project and it shows up here.', 'Aún no hay proyectos. Cuando un estudiante termine las 4 clases de un curso, envía el proyecto y aparece aquí.'],
     st_enviado: ['⏳ Aguardando avaliação', '⏳ Waiting for review', '⏳ Esperando evaluación'], st_ajuste: ['↩ Ajuste pedido', '↩ Change requested', '↩ Ajuste pedido'], st_aprovado: ['✅ Aprovado', '✅ Approved', '✅ Aprobado'],
     avaliar: ['Avaliar', 'Review', 'Evaluar'], voltar: ['← Voltar', '← Back', '← Volver'], aprovar: ['✅ Aprovar', '✅ Approve', '✅ Aprobar'], pedir: ['↩ Pedir ajuste', '↩ Ask for a change', '↩ Pedir ajuste'],
-    recado: ['Recado para o estudante (no ajuste, diga o que melhorar)', 'Note to the student (for a change, say what to improve)', 'Mensaje para el estudiante (en el ajuste, di qué mejorar)'], feito: ['Avaliação enviada!', 'Review sent!', '¡Evaluación enviada!'], dizAjuste: ['Diga ao estudante o que ajustar.', 'Tell the student what to change.', 'Dile al estudiante qué ajustar.'],
+    recado: ['Recado para o estudante (no ajuste, diga o que melhorar)', 'Note to the student (for a change, say what to improve)', 'Mensaje para el estudiante (en el ajuste, di qué mejorar)'], feito: ['Avaliação enviada!', 'Review sent!', '¡Evaluación enviada!'], certSaiu: ['🎓 Certificado do curso emitido!', '🎓 Course certificate issued!', '🎓 ¡Certificado del curso emitido!'], dizAjuste: ['Diga ao estudante o que ajustar.', 'Tell the student what to change.', 'Dile al estudiante qué ajustar.'],
     historico: ['Histórico', 'History', 'Historial'],
   };
   const t = (k, v) => { let s = D[k][I] || D[k][0]; if (v) Object.keys(v).forEach((n) => { s = s.split('{' + n + '}').join(v[n]); }); return s; };
@@ -112,7 +113,7 @@
     box.innerHTML = `<div class="pj-cab"><h2>${e(t('proj'))}</h2><button type="button" class="btn-ghost mini" data-glos>${e(t('glos'))}</button></div>
       ${abas.length > 1 ? `<div class="pj-abas">${abas.map((k) => `<button type="button" class="${k === PJ_ATUAL ? 'on' : ''}" data-m="${k}">${e(nomeCurso(k))}${lista[k].projeto && lista[k].projeto.novo ? ' •' : ''}</button>`).join('')}</div>` : ''}
       <div class="pj-card ${st || (x.liberado ? 'aberto' : 'bloq')}">
-        <h3>${e(P.titulo)}</h3>
+        <h3>${e(P.titulo)}</h3><p class="pj-obrig">${e(t('obrig'))}</p>
         ${st === 'aprovado' ? `<div class="pj-faixa ok">${e(t('aprovado'))}</div>` : st === 'enviado' ? `<div class="pj-faixa esp">${e(t('enviado'))}</div>` : st === 'ajuste' ? `<div class="pj-faixa aj">${e(t('ajuste'))}</div>` : ''}
         ${ult ? `<div class="pj-fb"><span class="pj-emo">${e(ult.emoji)}</span><div><p>${e(ult.texto || '')}</p><small>${e(ult.de)}${ult.papel ? ' · ' + e(ult.papel) : ''} · ${e(quando(ult.em))}${p.novo ? ' · <b>' + e(t('novo')) + '</b>' : ''}</small></div></div>` : ''}
         <p class="pj-missao"><b>${e(t('missao'))}:</b> ${e(P.missao)}</p>
@@ -185,7 +186,7 @@
     card.querySelectorAll('[data-s]').forEach((b) => { b.onclick = async () => {
       const texto = card.querySelector('.pj-recado').value.trim();
       if (b.dataset.s === 'ajuste' && !texto) return toast('⚠️ ' + t('dizAjuste'));
-      try { await apiFetch('/projetos/' + sid + '/' + m + '/avaliar', { method: 'POST', body: JSON.stringify({ status: b.dataset.s, texto, emoji: emo }) }); toast(emo + ' ' + t('feito')); listaProjetos(cid, f); }
+      try { const rr = await apiFetch('/projetos/' + sid + '/' + m + '/avaliar', { method: 'POST', body: JSON.stringify({ status: b.dataset.s, texto, emoji: emo }) }); toast(rr && rr.certificado ? t('certSaiu') : emo + ' ' + t('feito')); listaProjetos(cid, f); }
       catch (err) { toast('⚠️ ' + ((err && err.message) || '')); }
     }; });
   }

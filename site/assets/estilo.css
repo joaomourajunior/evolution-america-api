@@ -1646,3 +1646,4 @@ html[data-tema="claro"] .lb-card{ background:#fff; box-shadow:0 10px 26px -20px 
 .lb-op{ display:flex; flex-direction:column; gap:8px; } .lb-op button{ text-align:left; padding:12px; border-radius:12px; border:1px solid rgba(201,169,97,.4); background:transparent; color:inherit; font:inherit; cursor:pointer; } .lb-op button:hover{ background:rgba(201,169,97,.12); }
 .lb-certa{ font-size:13px; line-height:1.5; margin-bottom:8px; color:var(--ink-300); }
 .lb-fim{ text-align:center; } .lb-grande{ font-size:72px; }
+.pj-obrig{ margin:-4px 0 10px; font-size:13px; font-weight:800; color:#e2bf62; }

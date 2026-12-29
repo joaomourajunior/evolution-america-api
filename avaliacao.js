@@ -156,9 +156,13 @@ function boletim(st, disp, lang) {
     if (provaMelhor != null) { sc += provaMelhor * PESO_PROVA; pc += PESO_PROVA; }
     const mediaCurso = pc ? Math.round(sc / pc) : null;
     const provaOk = !!((p && p.aprovado) || (legado && legado.passed));
+    // regra nova (29/12/2026): o certificado do curso também exige o 🎯 Projeto do curso aprovado pelo professor
+    const pj = (st.projetos || {})[m.id];
+    const projetoOk = !!(pj && pj.status === 'aprovado');
     return {
       id: m.id, nome: rotuloNivel(m, lang), aulas,
-      media: mediaCurso, conceito: conceitoDe(mediaCurso), elegivel: provaOk && mediaCurso != null && mediaCurso >= MINIMA,
+      media: mediaCurso, conceito: conceitoDe(mediaCurso), elegivel: (provaOk && projetoOk && mediaCurso != null && mediaCurso >= MINIMA) || !!(st.certs || {})[m.id],
+      projeto: { status: pj ? pj.status : null, aprovado: projetoOk }, notaOk: provaOk && mediaCurso != null && mediaCurso >= MINIMA,
       certificado: (st.certs || {})[m.id] || null,
       prova: { liberada: provaLiberada(st, m.id, disp), melhor: p ? p.melhor : (legado && legado.score != null ? legado.score : null), tentativas: p ? p.tentativas.length : 0, aprovado: !!((p && p.aprovado) || (legado && legado.passed)), reforco: !!(p && p.reforco) },
     };
@@ -169,7 +173,7 @@ function boletim(st, disp, lang) {
     if (m.prova.melhor != null) { soma += m.prova.melhor * PESO_PROVA; peso += PESO_PROVA; }
   });
   const media = peso ? Math.round(soma / peso) : null;
-  const provasOk = modulos.length > 0 && modulos.every((m) => m.prova.aprovado);
+  const provasOk = modulos.length > 0 && modulos.every((m) => m.prova.aprovado && (m.projeto.aprovado || !!m.certificado));
   const conceito = conceitoDe(media);
   return { minima: MINIMA, pesoProva: PESO_PROVA, modulos, media, conceito, elegivel: provasOk && media != null && media >= MINIMA, sequencia: sequencia(st), medalhas: medalhas(st, modulos), certificado: st.cert || null, certificados: Object.values(st.certs || {}) };
 }

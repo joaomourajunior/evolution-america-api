@@ -19,10 +19,11 @@ function respostas(t, acertar, lang = 'pt-BR') {
     return (typeof acertar === 'function' ? acertar(i) : acertar) ? certa : (certa + 1) % 3;
   });
 }
+let ADM;
 before(async () => {
   await seedIfEmpty(); app = createApp();
   const adm = (await request(app).post('/api/auth/login').send({ schoolSlug: 'colegio-atlas', username: 'admin', password: 'demo1234' })).body.token;
-  const A = (r) => r.set('Authorization', 'Bearer ' + adm);
+  const A = (r) => r.set('Authorization', 'Bearer ' + adm); ADM = A;
   const turma = (await A(request(app).post('/api/classes')).send({ name: 'T' })).body.class;
   await A(request(app).post(`/api/classes/${turma.id}/students`)).send({ name: 'Bia', username: 'bia', password: 'bia12345' });
   tk = (await request(app).post('/api/students/login').send({ schoolSlug: 'colegio-atlas', username: 'bia', password: 'bia12345' })).body.token;
@@ -86,6 +87,14 @@ test('certificado: com todos os módulos liberados aprovados, emite código conf
   // a escola deixa só o m1 ligado → a trilha da escola fica completa com a prova do m1
   const db = await require('../db').getDb();
   const sc = db.data.schools.find((s) => s.slug === 'colegio-atlas'); sc.enabledCourses = ['ia-m1']; await db.write();
+  // regra: sem o projeto do curso aprovado pelo professor, ainda não sai certificado
+  const b0 = (await S(request(app).get('/api/students/boletim'))).body.boletim;
+  assert.equal(b0.elegivel, false); assert.equal(b0.modulos.find((m) => m.id === 'm1').notaOk, true); assert.equal(b0.certificado, null);
+  assert.equal((await S(request(app).get('/api/students/certificado/m1'))).status, 400);
+  assert.equal((await S(request(app).post('/api/students/projetos/m1')).send({ texto: 'Meu robô ajudante rega as plantas da escola.' })).status, 201);
+  const st = sc.classes.flatMap((k) => k.students).find((x) => x.username === 'bia');
+  const ap = (await ADM(request(app).post('/api/projetos/' + st.id + '/m1/avaliar')).send({ status: 'aprovado', texto: 'Muito bem!' })).body;
+  assert.equal(ap.projeto.status, 'aprovado'); assert.equal(ap.certificado.curso, 'm1'); // o certificado sai na hora da aprovação
   const b = (await S(request(app).get('/api/students/boletim'))).body.boletim;
   assert.equal(b.elegivel, true); assert.match(b.certificado.codigo, /^[0-9A-F]{5}-[0-9A-F]{5}$/);
   const v = (await request(app).get('/api/certificados/' + b.certificado.codigo)).body;

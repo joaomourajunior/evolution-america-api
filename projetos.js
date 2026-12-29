@@ -1,7 +1,7 @@
 // projetos.js — Projeto do curso: a missão prática de cada curso, entregue pelo estudante e avaliada pelo professor.
 // O estudante envia texto (e uma foto ou PDF opcional) depois de aprovar o checkpoint das 4 aulas do curso.
 // O professor responde com ✅ Aprovado ou ↩ Pedir ajuste, um recado e um emoji. Tudo fica registrado.
-// Projeto aprovado soma 40 pontos no reconhecimento. Não muda a regra do certificado.
+// Projeto aprovado soma 40 pontos e é exigido para o certificado do curso (desde 29/12/2026; os certificados já emitidos continuam valendo).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -134,8 +134,15 @@ escola.post('/:sid/:m/avaliar', async (req, res) => {
   const agora = new Date().toISOString();
   p.avaliacoes.push({ status: b.status, texto, emoji, de: req.user.name || req.user.username, papel: PAPEL[req.user.role] || '', por: req.user.id, em: agora });
   p.status = b.status; p.avaliadoEm = agora; p.novoParaAluno = true;
+  // projeto aprovado completa o curso: se a prova e a média já estão ok, o certificado sai na hora
+  let certificado = null;
+  if (b.status === 'aprovado') {
+    const bol = AV.boletim(x.s, CAT.cursosDoAluno(req.db, req.school, x.k, x.s), 'pt-BR');
+    const novos = AV.emitirCertificadosCursos(x.s, req.school, bol); AV.emitirCertificado(x.s, req.school, bol);
+    certificado = novos.find((c) => c.curso === req.params.m) || null;
+  }
   await req.db.write();
-  res.json({ projeto: pub(p, false) });
+  res.json({ projeto: pub(p, false), certificado });
 });
 
 module.exports = { aluno, escola, aprovados };

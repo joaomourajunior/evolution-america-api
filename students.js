@@ -284,7 +284,7 @@ router.post('/prova/:m', requireStudentAuth, async (req, res) => {
 // GET /api/students/certificado/:m — dados completos do certificado do curso (o PDF é montado no aparelho)
 router.get('/certificado/:m', requireStudentAuth, async (req, res) => {
   const r = require('./certificado').montar(req.db, req.school, req.klass, req.student, req.params.m, req.lang);
-  if (r.erro) return res.status(r.erro).json({ error: r.erro === 404 ? 'Curso não encontrado' : 'O certificado sai quando o curso é concluído com média de pelo menos 70%.' });
+  if (r.erro) return res.status(r.erro).json({ error: r.erro === 404 ? 'Curso não encontrado' : 'O certificado sai quando o curso é concluído com média de pelo menos 70% e o projeto do curso aprovado pelo professor.' });
   await req.db.write();
   res.json({ certificado: r.dados });
 });
