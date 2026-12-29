@@ -1,5 +1,5 @@
 /* Evolution America — 🧪 Laboratório de IA: quatro desafios interativos, um para cada fase do caminho.
-   • 🤖 Ensine o robô (IA Explorer): a criança ensina com exemplos e vê o robô acertar ou errar no teste.
+   • 🤖 Ensine o EVO (IA Explorer): a criança ensina com exemplos e vê o robô acertar ou errar no teste.
    • ✍️ Laboratório de prompt (IA Builder): nota de 0 a 5 estrelas, com dicas, em 3 missões.
    • 🔎 Detetive de fatos (IA Creator): confiar ou conferir o que a IA disse.
    • 🔗 Monte o fluxo (IA Professional em diante): colocar as etapas de uma automação na ordem certa.
@@ -9,17 +9,18 @@
   const L = (window.EA && EA.lang) || 'pt-BR';
   const I = { 'pt-BR': 0, en: 1, es: 2 }[L] || 0;
   const T3 = (a) => a[I] || a[0];
+  const EVO_IMG = '<img class="lb-evo-mini" src="assets/evo-mascote.webp?v=1" alt="EVO">';
   const D = {
     lab: ['🧪 Laboratório de IA', '🧪 AI Lab', '🧪 Laboratorio de IA'], labDica: ['Desafios para aprender brincando. Vencer com 70% ou mais vale +10 pontos.', 'Challenges to learn by playing. Winning with 70% or more earns +10 points.', 'Desafíos para aprender jugando. Ganar con 70% o más vale +10 puntos.'],
     jogar: ['▶ Jogar', '▶ Play', '▶ Jugar'], deNovo: ['↻ Jogar de novo', '↻ Play again', '↻ Jugar otra vez'], fechar: ['Fechar', 'Close', 'Cerrar'], abreNo: ['🔒 Abre no {c}', '🔒 Opens in {c}', '🔒 Se abre en {c}'],
     melhor: ['Melhor: {p}%', 'Best: {p}%', 'Mejor: {p}%'], venceu: ['✅ Vencido', '✅ Won', '✅ Ganado'], ganhou: ['🎉 Desafio vencido! +10 pontos', '🎉 Challenge won! +10 points', '🎉 ¡Desafío ganado! +10 puntos'],
     resultado: ['Resultado: {a} de {t} ({p}%)', 'Result: {a} of {t} ({p}%)', 'Resultado: {a} de {t} ({p}%)'], quase: ['Quase! Com 70% você vence. Tente de novo.', 'Almost! You win with 70%. Try again.', '¡Casi! Con 70% ganas. Inténtalo otra vez.'], parabens: ['Parabéns! Você venceu este desafio.', 'Congratulations! You won this challenge.', '¡Felicidades! Ganaste este desafío.'],
     // ensine
-    e_t: ['🤖 Ensine o robô', '🤖 Teach the robot', '🤖 Enseña al robot'], e_d: ['Mostre exemplos e veja se o robô aprende a separar frutas e legumes.', 'Show examples and see if the robot learns to sort fruits and vegetables.', 'Muestra ejemplos y mira si el robot aprende a separar frutas y verduras.'],
-    e_fase1: ['Fase 1 · Ensinar: diga ao robô o que é cada um.', 'Step 1 · Teach: tell the robot what each one is.', 'Fase 1 · Enseñar: dile al robot qué es cada uno.'], e_fase2: ['Fase 2 · Teste: agora o robô tenta sozinho!', 'Step 2 · Test: now the robot tries alone!', 'Fase 2 · Prueba: ¡ahora el robot lo intenta solo!'],
-    fruta: ['🍎 Fruta', '🍎 Fruit', '🍎 Fruta'], legume: ['🥕 Legume ou verdura', '🥕 Vegetable', '🥕 Verdura'], robo: ['O robô acha que é:', 'The robot thinks it is:', 'El robot cree que es:'], certo: ['Certo!', 'Right!', '¡Correcto!'], errado: ['Errou! Era', 'Wrong! It was', '¡Falló! Era'], prox: ['Próximo ▶', 'Next ▶', 'Siguiente ▶'],
-    e_licao: ['💡 O robô só sabe o que aprendeu com os seus exemplos. Exemplos errados ou poucos exemplos fazem a IA errar. É assim com toda IA: ela aprende com dados!', '💡 The robot only knows what it learned from your examples. Wrong or few examples make AI fail. Every AI works like this: it learns from data!', '💡 El robot solo sabe lo que aprendió con tus ejemplos. Ejemplos equivocados o pocos ejemplos hacen fallar a la IA. ¡Así es toda IA: aprende con datos!'],
-    e_mais: ['Ensinar com 10 exemplos', 'Teach with 10 examples', 'Enseñar con 10 ejemplos'], pensando: ['🤖 pensando…', '🤖 thinking…', '🤖 pensando…'],
+    e_t: ['Ensine o EVO', 'Teach EVO', 'Enseña a EVO'], e_d: ['Mostre exemplos e veja se o EVO, nosso robô, aprende a separar frutas e legumes.', 'Show examples and see if EVO, our robot, learns to sort fruits and vegetables.', 'Muestra ejemplos y mira si EVO, nuestro robot, aprende a separar frutas y verduras.'],
+    e_fase1: ['Fase 1 · Ensinar: diga ao EVO o que é cada um.', 'Step 1 · Teach: tell EVO what each one is.', 'Fase 1 · Enseñar: dile a EVO qué es cada uno.'], e_fase2: ['Fase 2 · Teste: agora o EVO tenta sozinho!', 'Step 2 · Test: now EVO tries alone!', 'Fase 2 · Prueba: ¡ahora EVO lo intenta solo!'],
+    fruta: ['🍎 Fruta', '🍎 Fruit', '🍎 Fruta'], legume: ['🥕 Legume ou verdura', '🥕 Vegetable', '🥕 Verdura'], robo: ['O EVO acha que é:', 'EVO thinks it is:', 'EVO cree que es:'], certo: ['Certo!', 'Right!', '¡Correcto!'], errado: ['Errou! Era', 'Wrong! It was', '¡Falló! Era'], prox: ['Próximo ▶', 'Next ▶', 'Siguiente ▶'],
+    e_licao: ['💡 O EVO só sabe o que aprendeu com os seus exemplos. Exemplos errados ou poucos exemplos fazem a IA errar. É assim com toda IA: ela aprende com dados!', '💡 EVO only knows what it learned from your examples. Wrong or few examples make AI fail. Every AI works like this: it learns from data!', '💡 EVO solo sabe lo que aprendió con tus ejemplos. Ejemplos equivocados o pocos ejemplos hacen fallar a la IA. ¡Así es toda IA: aprende con datos!'],
+    e_mais: ['Ensinar com 10 exemplos', 'Teach with 10 examples', 'Enseñar con 10 ejemplos'], pensando: ['pensando…', 'thinking…', 'pensando…'],
     // prompt
     p_t: ['✍️ Laboratório de prompt', '✍️ Prompt lab', '✍️ Laboratorio de prompt'], p_d: ['Transforme pedidos fracos em prompts campeões. Ganhe 4 estrelas ou mais em cada missão.', 'Turn weak requests into champion prompts. Get 4 stars or more in each mission.', 'Convierte pedidos débiles en prompts campeones. Logra 4 estrellas o más en cada misión.'],
     p_missao: ['Missão {n} de 3 · melhore este pedido:', 'Mission {n} of 3 · improve this request:', 'Misión {n} de 3 · mejora este pedido:'], p_escreva: ['Escreva aqui o seu prompt melhorado…', 'Write your improved prompt here…', 'Escribe aquí tu prompt mejorado…'], p_avaliar: ['Avaliar meu prompt', 'Rate my prompt', 'Evaluar mi prompt'],
@@ -70,7 +71,7 @@
     [['Relatório de vendas', 'Sales report', 'Informe de ventas'], [['Toda sexta às 17h o fluxo começa sozinho', 'Every Friday at 5 pm the flow starts on its own', 'Cada viernes a las 17 h el flujo empieza solo'], ['Junta as vendas da semana da planilha', 'Collects the week’s sales from the spreadsheet', 'Junta las ventas de la semana de la hoja'], ['A IA resume os números e destaca mudanças', 'The AI summarizes the numbers and highlights changes', 'La IA resume los números y destaca cambios'], ['O gestor confere o resumo', 'The manager checks the summary', 'El gerente revisa el resumen'], ['O relatório é enviado para a equipe', 'The report is sent to the team', 'El informe se envía al equipo']]],
   ];
   const LABS = [
-    { id: 'ensine', m: 'm1', ic: '🤖', tit: 'e_t', desc: 'e_d', jogo: jogoEnsine },
+    { id: 'ensine', m: 'm1', ic: 'evo', tit: 'e_t', desc: 'e_d', jogo: jogoEnsine },
     { id: 'prompt', m: 'm2', ic: '✍️', tit: 'p_t', desc: 'p_d', jogo: jogoPrompt },
     { id: 'detetive', m: 'm3', ic: '🔎', tit: 'd_t', desc: 'd_d', jogo: jogoDetetive },
     { id: 'fluxo', m: 'm4', ic: '🔗', tit: 'f_t', desc: 'f_d', jogo: jogoFluxo },
@@ -104,9 +105,9 @@
     const passoEnsino = () => {
       if (i >= ensino.length) { i = 0; return passoTeste(0); }
       const it = ensino[i];
-      c.innerHTML = `<h2>${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase1'))} (${i + 1}/${ensino.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div>
+      c.innerHTML = `<h2>${EVO_IMG} ${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase1'))} (${i + 1}/${ensino.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div>
         <div class="lb-bts"><button type="button" class="btn-primary" data-r="1">${e(t('fruta'))}</button><button type="button" class="btn-primary" data-r="0">${e(t('legume'))}</button></div>
-        <div class="lb-mem">🤖 ${memoria.map((x) => `<span title="${e(nome(x.it))}">${x.it[0]}${x.r ? '🍎' : '🥕'}</span>`).join('')}</div>`;
+        <div class="lb-mem">${EVO_IMG} ${memoria.map((x) => `<span title="${e(nome(x.it))}">${x.it[0]}${x.r ? '🍎' : '🥕'}</span>`).join('')}</div>`;
       c.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { memoria.push({ it, r: Number(b.dataset.r) }); i++; passoEnsino(); }; });
     };
     let acertos = 0;
@@ -114,10 +115,10 @@
     const passoTeste = (j) => {
       if (j >= teste.length) return fim(c, lab, acertos, teste.length, t('e_licao'));
       const it = teste[j]; const g = palpite(it); const ok = g === it[2]; if (ok) acertos++;
-      c.innerHTML = `<h2>${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase2'))} (${j + 1}/${teste.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div><div class="lb-robo">${e(t('pensando'))}</div>`;
+      c.innerHTML = `<h2>${EVO_IMG} ${e(t('e_t'))}</h2><p class="lb-fase">${e(t('e_fase2'))} (${j + 1}/${teste.length})</p><div class="lb-item"><span>${it[0]}</span><b>${e(nome(it))}</b></div><div class="lb-robo">${EVO_IMG} ${e(t('pensando'))}</div>`;
       setTimeout(() => {
         const r = c.querySelector('.lb-robo'); if (!r) return;
-        r.innerHTML = `${e(t('robo'))} <b>${e(g ? t('fruta') : t('legume'))}</b><div class="lb-veredito ${ok ? 'ok' : 'erro'}">${ok ? '✅ ' + e(t('certo')) : '❌ ' + e(t('errado')) + ' ' + e(it[2] ? t('fruta') : t('legume'))}</div><button type="button" class="btn-primary">${e(t('prox'))}</button>`;
+        r.innerHTML = `${EVO_IMG} ${e(t('robo'))} <b>${e(g ? t('fruta') : t('legume'))}</b><div class="lb-veredito ${ok ? 'ok' : 'erro'}">${ok ? '✅ ' + e(t('certo')) : '❌ ' + e(t('errado')) + ' ' + e(it[2] ? t('fruta') : t('legume'))}</div><button type="button" class="btn-primary">${e(t('prox'))}</button>`;
         r.querySelector('button').onclick = () => passoTeste(j + 1);
       }, 700);
     };
@@ -199,7 +200,7 @@
     box.innerHTML = `<div class="lb-cab"><h2>${e(t('lab'))}</h2><small>${e(t('labDica'))}</small></div><div class="lb-grade">` + LABS.map((lb) => {
       const aberto = ['concluido', 'atual'].includes(st(lb.m)) || (lb.id === 'fluxo' && ['m5', 'm6'].some((m) => ['concluido', 'atual'].includes(st(m))));
       const r = LAB_RES[lb.id];
-      return `<div class="lb-card ${aberto ? '' : 'bloq'}"><span class="lb-ic">${lb.ic}</span><b>${e(t(lb.tit))}</b><small>${e(t(lb.desc))}</small>
+      return `<div class="lb-card ${aberto ? '' : 'bloq'}"><span class="lb-ic">${lb.ic === 'evo' ? '<img class="lb-evo" src="assets/evo-mascote.webp?v=1" alt="EVO">' : lb.ic}</span><b>${e(t(lb.tit))}</b><small>${e(t(lb.desc))}</small>
         ${r ? `<i>${r.ok ? e(t('venceu')) + ' · ' : ''}${e(t('melhor', { p: r.melhor }))}</i>` : ''}
         ${aberto ? `<button type="button" class="btn-primary mini" data-lab="${lb.id}">${e(r ? t('deNovo') : t('jogar'))}</button>` : `<em>${e(t('abreNo', { c: nomeC(lb.m) }))}</em>`}</div>`;
     }).join('') + '</div>';
@@ -219,5 +220,5 @@
     const _gp = renderGamePath;
     renderGamePath = function (modules) { const r = _gp.apply(this, arguments); setTimeout(() => montaPainel(modules), 80); return r; };
   }
-  window.EA_LAB = { notaPrompt, LABS };
+  window.EA_LAB = { notaPrompt, LABS, abrir: (id) => { const lb = LABS.find((x) => x.id === id); if (lb) lb.jogo(janela(), lb); } };
 })();

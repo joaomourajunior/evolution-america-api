@@ -84,7 +84,7 @@
     const card = document.createElement('div'); card.className = 'ea-nivel-box ' + n; card.setAttribute('data-notr', '');
     card.innerHTML = `<b>${e(t(n === 'facil' ? 'boxF' : 'boxD'))}</b><p>${e(txt[n === 'facil' ? 'f' : 'd'][I] || txt[n === 'facil' ? 'f' : 'd'][0])}</p>`;
     if (n === 'facil') {
-      const d = document.createElement('details'); d.className = 'ea-nivel-completa';
+      const d = document.createElement('details'); d.className = 'ea-nivel-completa'; d.open = true; // a explicação completa já aparece aberta (dá para recolher)
       d.innerHTML = `<summary>${e(t('completa'))}</summary>`;
       [...box.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains('ea-nivel-sem'))) d.appendChild(c); });
       box.appendChild(card); box.appendChild(d);

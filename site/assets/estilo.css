@@ -1660,3 +1660,16 @@ html[data-tema="claro"] .lb-card{ background:#fff; box-shadow:0 10px 26px -20px 
 h1 .ap-ic-mod{ width:1.5em; height:1.5em; } .ap-med > span .ap-ic-mod{ width:44px; height:44px; margin:0; }
 .ap-med-img{ width:58px; height:58px; object-fit:contain; display:block; margin:0 auto; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
 .ap-med-tit{ display:flex; align-items:center; gap:8px; } .ap-med-svg{ width:30px; height:39px; flex:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+
+/* explicação completa: botão bem visível */
+.ea-nivel-completa{ margin-top:14px; } .ea-nivel-completa > summary{ cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:12px; background:rgba(226,191,98,.16); border:1px solid rgba(226,191,98,.55); color:#e2bf62; font-weight:800; }
+.ea-nivel-completa > summary::-webkit-details-marker{ display:none; } .ea-nivel-completa > summary::after{ content:"▼"; font-size:11px; } .ea-nivel-completa[open] > summary::after{ content:"▲"; } .ea-nivel-completa[open] > summary{ margin-bottom:12px; }
+/* EVO mascote */
+.lb-evo{ width:56px; height:56px; border-radius:50%; object-fit:cover; box-shadow:0 4px 14px rgba(0,0,0,.35); } .lb-evo-mini{ width:30px; height:30px; border-radius:50%; object-fit:cover; vertical-align:middle; } .lb-corpo h2 .lb-evo-mini{ width:38px; height:38px; } .sp-evo{ width:48px; height:48px; border-radius:50%; object-fit:cover; }
+/* 🚀 Sinta na pele */
+.sp-box{ border:1px solid rgba(226,191,98,.5); background:linear-gradient(135deg, rgba(226,191,98,.14), rgba(63,174,122,.08)); border-radius:18px; padding:16px 18px; margin:0 0 18px; }
+.sp-cab{ display:flex; align-items:center; gap:12px; } .sp-ic{ font-size:38px; line-height:1; } .sp-cab b{ display:block; color:#e2bf62; font-size:13px; } .sp-cab strong{ font-family:var(--font-display); font-size:21px; }
+.sp-missao{ margin:12px 0 6px; font-size:15.5px; line-height:1.5; } .sp-passos{ margin:6px 0 12px; padding-left:22px; line-height:1.6; }
+.sp-bts{ display:flex; gap:10px; flex-wrap:wrap; } .sp-bts a, .sp-bts button{ text-decoration:none; display:inline-flex; align-items:center; min-height:44px; }
+.sp-nota{ margin:8px 0 0; font-size:13px; color:var(--ink-300); } .sp-sente{ margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.05); border-left:4px solid #e2bf62; } .sp-sente p{ margin:4px 0 0; font-style:italic; line-height:1.5; }
+html[data-tema="claro"] .sp-sente{ background:rgba(0,0,0,.04); }
