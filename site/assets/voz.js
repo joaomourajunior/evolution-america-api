@@ -5,7 +5,7 @@
 'use strict';
 (function () {
   const L = (window.EA && EA.lang) || 'pt-BR';
-  const VER = '3';
+  const VER = '4';
   const U = {
     titulo: { 'pt-BR': 'Voz da narração', en: 'Narration voice', es: 'Voz de la narración' },
     texto: { 'pt-BR': '6 vozes femininas e 6 masculinas, naturais, com som humano. Toque em ▶ para ouvir e em Usar para escolher. Fica salvo neste aparelho.', en: '6 female and 6 male natural, human-sounding voices. Tap ▶ to listen and Use to pick one. It is saved on this device.', es: '6 voces femeninas y 6 masculinas, naturales, con sonido humano. Toca ▶ para escuchar y Usar para elegir. Queda guardado en este dispositivo.' },
