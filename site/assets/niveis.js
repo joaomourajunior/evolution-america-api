@@ -15,6 +15,7 @@
     dicaI: ['Para quem já conhece um pouco: a aula completa.', 'For those who know a little: the full lesson.', 'Para quien ya conoce un poco: la clase completa.'],
     dicaD: ['Para quem já entende e quer ir mais fundo, com desafio.', 'For those who already understand and want to go deeper, with a challenge.', 'Para quien ya entiende y quiere profundizar, con desafío.'],
     boxF: ['🟢 Explicação fácil', '🟢 Easy explanation', '🟢 Explicación fácil'], boxD: ['🔴 Para ir mais fundo', '🔴 Going deeper', '🔴 Para profundizar'],
+    recolher: ['Recolher a explicação completa', 'Hide the full explanation', 'Ocultar la explicación completa'],
     completa: ['📖 Ver a explicação completa (nível Intermediário)', '📖 See the full explanation (Intermediate level)', '📖 Ver la explicación completa (nivel Intermedio)'],
     desenho: ['Desenho animado do EVO, feito pela Evolution America para esta aula.', 'EVO cartoon, made by Evolution America for this lesson.', 'Dibujo animado de EVO, hecho por Evolution America para esta clase.'],
     facilV: ['Vídeo do nível Fácil: a aula com palavras do dia a dia e uma missão curta.', 'Easy level video: the lesson in everyday words with a short mission.', 'Video del nivel Fácil: la clase con palabras cotidianas y una misión corta.'],
@@ -90,8 +91,10 @@
     const corpo = rot ? rot.slice(1).map((p, k, arr) => `<p class="${k === arr.length - 1 ? 'ea-nivel-desafio' : ''}">${e(p[I] || p[0])}</p>`).join('') : `<p>${e(txt[n === 'facil' ? 'f' : 'd'][I] || txt[n === 'facil' ? 'f' : 'd'][0])}</p>`;
     card.innerHTML = `<b>${e(t(n === 'facil' ? 'boxF' : 'boxD'))}</b>${corpo}`;
     if (n === 'facil') {
-      const d = document.createElement('details'); d.className = 'ea-nivel-completa'; d.open = true; // a explicação completa já aparece aberta (dá para recolher)
-      d.innerHTML = `<summary>${e(t('completa'))}</summary>`;
+      // começa fechada: um toque abre (o rótulo vira "Recolher") e a tela desce até o começo da explicação
+      const d = document.createElement('details'); d.className = 'ea-nivel-completa';
+      d.innerHTML = `<summary><span class="ea-ab">${e(t('completa'))}</span><span class="ea-fe">${e(t('recolher'))}</span></summary>`;
+      d.addEventListener('toggle', () => { if (d.open) { const alvo = d; setTimeout(() => { try { alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { alvo.scrollIntoView(); } }, 60); d.classList.add('ea-brilho'); setTimeout(() => d.classList.remove('ea-brilho'), 1200); } });
       [...box.childNodes].forEach((c) => { if (!(c.classList && c.classList.contains('ea-nivel-sem'))) d.appendChild(c); });
       box.appendChild(card); box.appendChild(d);
     } else box.prepend(card);
